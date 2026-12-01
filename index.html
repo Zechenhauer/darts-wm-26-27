@@ -868,6 +868,47 @@
       background: rgba(34, 197, 94, 0.14);
     }
 
+    /* Admin Session-Sperre Grid */
+    .session-lock-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .session-lock-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .session-lock-btn:hover {
+      border-color: rgba(234, 179, 8, 0.55);
+    }
+    .session-lock-btn.all-closed {
+      border-color: rgba(34, 197, 94, 0.5);
+      background: rgba(34, 197, 94, 0.12);
+    }
+    .session-badge-open {
+      color: #fbbf24;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .session-badge-closed {
+      color: #4ade80;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
     /* Mini-Tabellen-Kachel ganz unten */
     .bottom-standings-card {
       margin-top: 22px;
@@ -1150,6 +1191,14 @@
     </div>
 
     <div class="match-card" style="margin-bottom:14px;">
+      <h3 style="color:var(--gold-bright); font-size:15px; font-weight:800;">🔒 Sessions schnell sperren (Runde 1: S1 – S16)</h3>
+      <p style="font-size:12px; color:var(--muted);">
+        Sperrt oder öffnet alle 4 Spiele der gewählten Session mit einem Klick (bereits beendete Spiele bleiben unberührt).
+      </p>
+      <div class="session-lock-grid" id="adminSessionLockGrid"></div>
+    </div>
+
+    <div class="match-card" style="margin-bottom:14px;">
       <h3 style="color:var(--gold-bright); font-size:15px; font-weight:800;">⚙️ Turnier-Verwaltung (Admin)</h3>
       <p style="font-size:12px; color:var(--muted);">
         Initialisiert alle 127 Spiele inklusive Datum & MEZ-Anwurfzeiten aus dem offiziellen Session Guide. Ab Runde 2 kannst du hier das exakte Datum pro Spiel anpassen.
@@ -1256,22 +1305,22 @@
 
   // Exakter Session Guide (S1–S16 für Runde 1 M1–M64, umgerechnet in MEZ)
   const SESSION_GUIDE_R1 = [
-    { from: 1,  to: 4,  label: "Fr, 11.12. • 20:00 Uhr (S1)" },
-    { from: 5,  to: 8,  label: "Sa, 12.12. • 13:30 Uhr (S2)" },
-    { from: 9,  to: 12, label: "Sa, 12.12. • 20:00 Uhr (S3)" },
-    { from: 13, to: 16, label: "So, 13.12. • 13:30 Uhr (S4)" },
-    { from: 17, to: 20, label: "So, 13.12. • 20:00 Uhr (S5)" },
-    { from: 21, to: 24, label: "Mo, 14.12. • 20:00 Uhr (S6)" },
-    { from: 25, to: 28, label: "Di, 15.12. • 13:30 Uhr (S7)" },
-    { from: 29, to: 32, label: "Di, 15.12. • 20:00 Uhr (S8)" },
-    { from: 33, to: 36, label: "Mi, 16.12. • 13:30 Uhr (S9)" },
-    { from: 37, to: 40, label: "Mi, 16.12. • 20:00 Uhr (S10)" },
-    { from: 41, to: 44, label: "Do, 17.12. • 13:30 Uhr (S11)" },
-    { from: 45, to: 48, label: "Do, 17.12. • 20:00 Uhr (S12)" },
-    { from: 49, to: 52, label: "Fr, 18.12. • 13:30 Uhr (S13)" },
-    { from: 53, to: 56, label: "Fr, 18.12. • 20:00 Uhr (S14)" },
-    { from: 57, to: 60, label: "Sa, 19.12. • 13:30 Uhr (S15)" },
-    { from: 61, to: 64, label: "Sa, 19.12. • 20:00 Uhr (S16)" }
+    { code: "S1",  short: "Fr 11.12. 20:00", from: 1,  to: 4,  label: "Fr, 11.12. • 20:00 Uhr (S1)" },
+    { code: "S2",  short: "Sa 12.12. 13:30", from: 5,  to: 8,  label: "Sa, 12.12. • 13:30 Uhr (S2)" },
+    { code: "S3",  short: "Sa 12.12. 20:00", from: 9,  to: 12, label: "Sa, 12.12. • 20:00 Uhr (S3)" },
+    { code: "S4",  short: "So 13.12. 13:30", from: 13, to: 16, label: "So, 13.12. • 13:30 Uhr (S4)" },
+    { code: "S5",  short: "So 13.12. 20:00", from: 17, to: 20, label: "So, 13.12. • 20:00 Uhr (S5)" },
+    { code: "S6",  short: "Mo 14.12. 20:00", from: 21, to: 24, label: "Mo, 14.12. • 20:00 Uhr (S6)" },
+    { code: "S7",  short: "Di 15.12. 13:30", from: 25, to: 28, label: "Di, 15.12. • 13:30 Uhr (S7)" },
+    { code: "S8",  short: "Di 15.12. 20:00", from: 29, to: 32, label: "Di, 15.12. • 20:00 Uhr (S8)" },
+    { code: "S9",  short: "Mi 16.12. 13:30", from: 33, to: 36, label: "Mi, 16.12. • 13:30 Uhr (S9)" },
+    { code: "S10", short: "Mi 16.12. 20:00", from: 37, to: 40, label: "Mi, 16.12. • 20:00 Uhr (S10)" },
+    { code: "S11", short: "Do 17.12. 13:30", from: 41, to: 44, label: "Do, 17.12. • 13:30 Uhr (S11)" },
+    { code: "S12", short: "Do 17.12. 20:00", from: 45, to: 48, label: "Do, 17.12. • 20:00 Uhr (S12)" },
+    { code: "S13", short: "Fr 18.12. 13:30", from: 49, to: 52, label: "Fr, 18.12. • 13:30 Uhr (S13)" },
+    { code: "S14", short: "Fr 18.12. 20:00", from: 53, to: 56, label: "Fr, 18.12. • 20:00 Uhr (S14)" },
+    { code: "S15", short: "Sa 19.12. 13:30", from: 57, to: 60, label: "Sa, 19.12. • 13:30 Uhr (S15)" },
+    { code: "S16", short: "Sa 19.12. 20:00", from: 61, to: 64, label: "Sa, 19.12. • 20:00 Uhr (S16)" }
   ];
 
   function getDefaultMatchDate(round, matchOrder) {
@@ -1929,6 +1978,59 @@
     }).join('');
   }
 
+  window.toggleSessionLock = async (sessionCode, shouldLock) => {
+    const pin = prompt('Admin-PIN eingeben (1919):');
+    if (pin !== '1919') return;
+
+    const sess = SESSION_GUIDE_R1.find(s => s.code === sessionCode);
+    if (!sess) return;
+
+    const targetIds = state.matches
+      .filter(m => m.round === 1 && m.match_order >= sess.from && m.match_order <= sess.to && m.status !== 'finished')
+      .map(m => m.id);
+
+    if (targetIds.length === 0) {
+      alert(`Alle Spiele in ${sessionCode} sind bereits beendet.`);
+      return;
+    }
+
+    await sb.from('wm_matches')
+      .update({ status: shouldLock ? 'locked' : 'open' })
+      .in('id', targetIds);
+
+    await loadAllData();
+  };
+
+  function renderAdminSessionLocks() {
+    const grid = document.getElementById('adminSessionLockGrid');
+    const r1Matches = state.matches.filter(m => m.round === 1);
+
+    if (r1Matches.length === 0) {
+      grid.innerHTML = `<span style="font-size:12px; color:var(--muted);">Bitte zuerst die 127 WM-Spiele speichern.</span>`;
+      return;
+    }
+
+    grid.innerHTML = SESSION_GUIDE_R1.map(sess => {
+      const sessMatches = r1Matches.filter(m => m.match_order >= sess.from && m.match_order <= sess.to);
+      const openCount = sessMatches.filter(m => m.status === 'open').length;
+      const allClosed = openCount === 0;
+      const nextActionLock = !allClosed;
+
+      return `
+        <button
+          type="button"
+          class="session-lock-btn ${allClosed ? 'all-closed' : ''}"
+          onclick="toggleSessionLock('${sess.code}', ${nextActionLock})"
+        >
+          <span><b>${sess.code}</b> • ${sess.short}</span>
+          <span class="${allClosed ? 'session-badge-closed' : 'session-badge-open'}">
+            ${allClosed ? '✅ zu' : `🔒 ${openCount}/${sessMatches.length} offen`}
+          </span>
+        </button>
+      `;
+    }).join('');
+  }
+
   document.getElementById('btnSeedTournament').onclick = async () => {
     const pin = prompt('Admin-PIN zur Bestätigung eingeben (Standard: 1919):');
     if (pin !== '1919') {
@@ -1996,6 +2098,7 @@
 
   function renderAdminView() {
     renderAdminPaidList();
+    renderAdminSessionLocks();
     const grid = document.getElementById('adminMatchesGrid');
     const filtered = state.matches.filter(m => m.round === state.adminRound);
     const maxSets = getSetsToWin(state.adminRound);
