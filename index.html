@@ -174,6 +174,65 @@
       padding: 15px;
     }
 
+    /* Info-Feld (Aufklappbare Kurzanleitung) */
+    .info-card {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12) 0%, rgba(21, 30, 48, 0.96) 65%);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 14px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+    .info-toggle {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text);
+      padding: 11px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: left;
+    }
+    .info-toggle span.left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #7dd3fc;
+    }
+    .info-toggle span.arrow {
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .info-body {
+      padding: 0 15px 14px;
+      border-top: 1px solid rgba(56, 189, 248, 0.18);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      padding-top: 12px;
+    }
+    .info-step {
+      background: rgba(9, 13, 22, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .info-step strong {
+      display: block;
+      color: var(--gold-bright);
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
     /* Filter & Chips */
     .filter-bar {
       display: flex;
@@ -617,6 +676,37 @@
     tr:nth-child(even) td { background: rgba(255, 255, 255, 0.015); }
     tr:last-child td { border-bottom: none; }
 
+    /* Mini-Tabellen-Kachel ganz unten */
+    .bottom-standings-card {
+      margin-top: 22px;
+      background: linear-gradient(180deg, var(--surface) 0%, var(--bg-elevated) 100%);
+      border: 1.5px solid rgba(234, 179, 8, 0.42);
+      box-shadow:
+        var(--shadow-card),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .bottom-standings-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .bottom-standings-header h3 {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--gold-bright);
+    }
+    .mini-table th, .mini-table td {
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .me-highlight td {
+      background: rgba(234, 179, 8, 0.12) !important;
+    }
+
     /* Bottom Navigation */
     nav.bottom-nav {
       position: fixed;
@@ -694,7 +784,7 @@
       text-align: center;
       font-size: 11px;
       color: var(--muted);
-      margin-top: 26px;
+      margin-top: 18px;
       padding: 12px;
     }
     .hidden { display: none !important; }
@@ -727,6 +817,34 @@
 </header>
 
 <div class="container">
+
+  <!-- INFO-FELD: KURZANLEITUNG & REGELN -->
+  <div class="info-card">
+    <button class="info-toggle" id="btnToggleInfo" type="button">
+      <span class="left">ℹ️ Spielregeln, Anmeldung & Punktevergabe</span>
+      <span class="arrow" id="infoToggleArrow">Anzeigen ▾</span>
+    </button>
+    <div class="info-body hidden" id="infoBody">
+      <div class="info-step">
+        <strong>1. Anmelden</strong>
+        Oben rechts auf <b>„Anmelden“</b> klicken, deinen Namen und eine <b>4-stellige PIN</b> eingeben. Neue Namen werden beim ersten Login automatisch angelegt.
+      </div>
+      <div class="info-step">
+        <strong>2. Satzergebnis tippen</strong>
+        Ein Spieler muss exakt die Sieg-Sätze erreichen (R1/R2: <b>3</b> • R3/AF: <b>4</b> • VF: <b>5</b> • HF: <b>6</b> • Finale: <b>7</b>). Bis zur Sperre beliebig änderbar.
+      </div>
+      <div class="info-step">
+        <strong>3. Punktevergabe</strong>
+        <b>3 Punkte:</b> Exaktes Satzergebnis<br/>
+        <b>1 Punkt:</b> Richtiger Sieger (Tendenz)<br/>
+        <b>+5 Punkte:</b> Richtiger Weltmeister-Tipp
+      </div>
+      <div class="info-step">
+        <strong>4. Kollegen-Tipps & Zeiten</strong>
+        Bei gesperrten oder beendeten Spielen siehst du über <b>„Tipps (X)“</b> die Tipps der anderen. Alle Anwurfzeiten sind in <b>MEZ</b> angegeben.
+      </div>
+    </div>
+  </div>
 
   <!-- VIEW 1: TIPPEN & SPIELE -->
   <section id="view-matches">
@@ -833,6 +951,30 @@
     </div>
 
     <div class="matches-grid" id="adminMatchesGrid"></div>
+  </section>
+
+  <!-- KACHEL GANZ UNTEN: LIVE-TABELLE DER TIPPRUNDE -->
+  <section class="bottom-standings-card" id="bottomStandingsCard">
+    <div class="bottom-standings-header">
+      <h3>📊 Tabelle der Tipprunde</h3>
+      <button class="btn btn-outline" style="padding:5px 10px; font-size:11px;" onclick="switchToTab('leaderboard')">
+        Alle Details →
+      </button>
+    </div>
+    <div class="table-card" style="border:none; box-shadow:none;">
+      <table class="mini-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Mitspieler</th>
+            <th>WM-Tipp</th>
+            <th>Exakt</th>
+            <th>Punkte</th>
+          </tr>
+        </thead>
+        <tbody id="bottomLeaderboardBody"></tbody>
+      </table>
+    </div>
   </section>
 
   <footer>
@@ -1002,6 +1144,14 @@
     quickFilter: 'all',
     bracketHalf: 'left',
     adminRound: 1
+  };
+
+  // Info-Box Aufklappen
+  document.getElementById('btnToggleInfo').onclick = () => {
+    const body = document.getElementById('infoBody');
+    const arrow = document.getElementById('infoToggleArrow');
+    const isHidden = body.classList.toggle('hidden');
+    arrow.textContent = isHidden ? 'Anzeigen ▾' : 'Ausblenden ▴';
   };
 
   async function loadAllData() {
@@ -1382,19 +1532,44 @@
       }
 
       return { ...u, exact, tendency, points };
-    }).sort((a, b) => b.points - a.points || b.exact - a.exact);
+    }).sort((a, b) => b.points - a.points || b.exact - a.exact || a.name.localeCompare(b.name));
 
     const tbody = document.getElementById('leaderboardBody');
-    tbody.innerHTML = ranking.map((u, idx) => `
-      <tr>
-        <td><b>${idx + 1}.</b></td>
-        <td><b>${u.name}</b></td>
-        <td>${u.champion_pick || '-'}</td>
-        <td>${u.exact}</td>
-        <td>${u.tendency}</td>
-        <td style="color:var(--gold-bright); font-weight:900; font-size:15px;">${u.points}</td>
-      </tr>
-    `).join('');
+    const bottomBody = document.getElementById('bottomLeaderboardBody');
+
+    if (ranking.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted); text-align:center;">Noch keine Mitspieler angemeldet.</td></tr>`;
+      bottomBody.innerHTML = `<tr><td colspan="5" style="color:var(--muted); text-align:center;">Noch keine Mitspieler angemeldet.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = ranking.map((u, idx) => {
+      const isMe = state.currentUser && u.id === state.currentUser.id;
+      return `
+        <tr class="${isMe ? 'me-highlight' : ''}">
+          <td><b>${idx + 1}.</b></td>
+          <td><b>${u.name}</b>${isMe ? ' <span style="color:var(--gold-bright); font-size:11px;">(Du)</span>' : ''}</td>
+          <td>${u.champion_pick || '-'}</td>
+          <td>${u.exact}</td>
+          <td>${u.tendency}</td>
+          <td style="color:var(--gold-bright); font-weight:900; font-size:15px;">${u.points}</td>
+        </tr>
+      `;
+    }).join('');
+
+    bottomBody.innerHTML = ranking.map((u, idx) => {
+      const isMe = state.currentUser && u.id === state.currentUser.id;
+      const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `${idx + 1}.`));
+      return `
+        <tr class="${isMe ? 'me-highlight' : ''}">
+          <td><b>${medal}</b></td>
+          <td><b>${u.name}</b>${isMe ? ' <span style="color:var(--gold-bright); font-size:10px;">(Du)</span>' : ''}</td>
+          <td style="color:var(--muted);">${u.champion_pick || '-'}</td>
+          <td>${u.exact}</td>
+          <td style="color:var(--gold-bright); font-weight:900;">${u.points}</td>
+        </tr>
+      `;
+    }).join('');
   }
 
   document.getElementById('btnSeedTournament').onclick = async () => {
@@ -1536,16 +1711,20 @@
     await loadAllData();
   };
 
+  window.switchToTab = (tab) => {
+    document.querySelectorAll('.nav-item').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === tab);
+    });
+    ['matches', 'bracket', 'leaderboard', 'admin'].forEach(v => {
+      document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
+    });
+    document.getElementById('bottomStandingsCard').classList.toggle('hidden', tab === 'leaderboard');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    renderAllViews();
+  };
+
   document.querySelectorAll('.nav-item').forEach(btn => {
-    btn.onclick = () => {
-      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const tab = btn.dataset.tab;
-      ['matches', 'bracket', 'leaderboard', 'admin'].forEach(v => {
-        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
-      });
-      renderAllViews();
-    };
+    btn.onclick = () => switchToTab(btn.dataset.tab);
   });
 
   document.querySelectorAll('#roundFilterBar .chip').forEach(c => {
