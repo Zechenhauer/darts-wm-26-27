@@ -214,7 +214,7 @@
       padding: 0 15px 14px;
       border-top: 1px solid rgba(56, 189, 248, 0.18);
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
       gap: 10px;
       padding-top: 12px;
     }
@@ -231,6 +231,114 @@
       color: var(--gold-bright);
       font-size: 12px;
       margin-bottom: 4px;
+    }
+
+    /* Aufklappbarer Tipprunden-Chat */
+    .chat-card {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(21, 30, 48, 0.96) 65%);
+      border: 1px solid rgba(34, 197, 94, 0.36);
+      border-radius: 14px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+    .chat-toggle {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text);
+      padding: 11px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: left;
+    }
+    .chat-toggle span.left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #86efac;
+    }
+    .chat-count-pill {
+      background: var(--green-dim);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+    .chat-body {
+      padding: 12px 15px 14px;
+      border-top: 1px solid rgba(34, 197, 94, 0.18);
+    }
+    .chat-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 9px;
+    }
+    .chat-messages {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: rgba(9, 13, 22, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .chat-msg {
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+    .chat-msg.mine {
+      border-color: rgba(234, 179, 8, 0.45);
+      background: linear-gradient(90deg, rgba(234, 179, 8, 0.1), var(--surface-2));
+    }
+    .chat-msg-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 2px;
+      font-size: 11px;
+    }
+    .chat-msg-author {
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+    .chat-msg-time {
+      color: var(--muted);
+      font-size: 10px;
+    }
+    .chat-msg-text {
+      color: var(--text);
+      word-break: break-word;
+    }
+    .chat-form {
+      display: flex;
+      gap: 8px;
+    }
+    .chat-form input {
+      flex: 1;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+    .chat-form input:focus {
+      outline: none;
+      border-color: var(--gold-bright);
     }
 
     /* Filter & Chips */
@@ -361,6 +469,25 @@
     .badge-open { background: var(--green-dim); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
     .badge-locked { background: var(--orange-dim); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
     .badge-finished { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.25); }
+
+    .paid-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      margin-left: 6px;
+      display: inline-block;
+    }
+    .paid-yes {
+      background: var(--green-dim);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    .paid-no {
+      background: var(--orange-dim);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
 
     .players-row { display: flex; flex-direction: column; gap: 7px; }
     .player-line {
@@ -692,6 +819,31 @@
     tr:nth-child(even) td { background: rgba(255, 255, 255, 0.015); }
     tr:last-child td { border-bottom: none; }
 
+    /* Admin Bezahl-Liste */
+    .paid-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .paid-chip-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .paid-chip-btn.is-paid {
+      border-color: rgba(34, 197, 94, 0.55);
+      background: rgba(34, 197, 94, 0.14);
+    }
+
     /* Mini-Tabellen-Kachel ganz unten */
     .bottom-standings-card {
       margin-top: 22px;
@@ -837,7 +989,7 @@
   <!-- INFO-FELD: KURZANLEITUNG & REGELN -->
   <div class="info-card">
     <button class="info-toggle" id="btnToggleInfo" type="button">
-      <span class="left">ℹ️ Spielregeln, Anmeldung & Punktevergabe</span>
+      <span class="left">ℹ️ Spielregeln, 5 € Einsatz & Punktevergabe</span>
       <span class="arrow" id="infoToggleArrow">Anzeigen ▾</span>
     </button>
     <div class="info-body hidden" id="infoBody">
@@ -856,9 +1008,28 @@
         <b>+5 Punkte:</b> Richtiger Weltmeister-Tipp
       </div>
       <div class="info-step">
-        <strong>4. Kollegen-Tipps & Zeiten</strong>
-        Bei offenen Spielen siehst du, wer schon getippt hat – ab Sperre/Ende über <b>„Tipps (X)“</b> auch die genauen Tipps. Alle Zeiten in <b>MEZ</b>.
+        <strong>4. 5 € Einsatz & Chat</strong>
+        Der Einsatz beträgt <b>5 Euro</b>. Im Chat darunter könnt ihr kurz Zahlungen absprechen – keine sensiblen Daten (wie vollständige IBANs) dort posten.
       </div>
+    </div>
+  </div>
+
+  <!-- AUFKLAPPBARER CHAT FÜR ABSPRACHEN & 5 € EINSATZ -->
+  <div class="chat-card">
+    <button class="chat-toggle" id="btnToggleChat" type="button">
+      <span class="left">
+        💬 Tipprunden-Chat (5 € Einsatz & Absprachen)
+        <span class="chat-count-pill" id="chatCountPill">0</span>
+      </span>
+      <span class="arrow" id="chatToggleArrow">Anzeigen ▾</span>
+    </button>
+    <div class="chat-body hidden" id="chatBody">
+      <p class="chat-hint">Kurz absprechen, wer schon bezahlt hat (PayPal / bar / Überweisung) – bitte keine sensiblen Kontodaten öffentlich posten.</p>
+      <div class="chat-messages" id="chatMessages"></div>
+      <form class="chat-form" id="chatForm">
+        <input type="text" id="chatInput" maxlength="300" placeholder="Nachricht an die Runde schreiben..." autocomplete="off" />
+        <button class="btn" type="submit" id="btnSendChat">Senden</button>
+      </form>
     </div>
   </div>
 
@@ -922,8 +1093,8 @@
   <section id="view-leaderboard" class="hidden">
     <div class="match-card" style="margin-bottom:12px;">
       <div style="font-size:12px; color:var(--muted);">
-        <strong style="color:var(--gold-bright);">Punkteregeln:</strong>
-        3 Punkte = Exaktes Satzergebnis • 1 Punkt = Richtiger Sieger • +5 Punkte = Weltmeister-Tipp
+        <strong style="color:var(--gold-bright);">Punkteregeln & Einsatz:</strong>
+        3 Punkte = Exaktes Satzergebnis • 1 Punkt = Richtiger Sieger • +5 Punkte = Weltmeister-Tipp • Einsatz: <b>5 €</b>
       </div>
     </div>
     <div class="table-card">
@@ -945,6 +1116,14 @@
 
   <!-- VIEW 4: ADMIN -->
   <section id="view-admin" class="hidden">
+    <div class="match-card" style="margin-bottom:14px;">
+      <h3 style="color:var(--gold-bright); font-size:15px; font-weight:800;">💶 5 € Einsatz – Bezahlstatus</h3>
+      <p style="font-size:12px; color:var(--muted);">
+        Klicke auf einen Mitspieler, um den 5-€-Bezahlstatus zwischen offen und bezahlt umzuschalten.
+      </p>
+      <div class="paid-list" id="adminPaidList"></div>
+    </div>
+
     <div class="match-card" style="margin-bottom:14px;">
       <h3 style="color:var(--gold-bright); font-size:15px; font-weight:800;">⚙️ Turnier-Verwaltung (Admin)</h3>
       <p style="font-size:12px; color:var(--muted);">
@@ -1155,6 +1334,7 @@
     users: [],
     matches: [],
     predictions: [],
+    chatMessages: [],
     openPeers: {},
     selectedRound: 1,
     quickFilter: 'all',
@@ -1170,16 +1350,30 @@
     arrow.textContent = isHidden ? 'Anzeigen ▾' : 'Ausblenden ▴';
   };
 
+  // Chat-Box Aufklappen
+  document.getElementById('btnToggleChat').onclick = () => {
+    const body = document.getElementById('chatBody');
+    const arrow = document.getElementById('chatToggleArrow');
+    const isHidden = body.classList.toggle('hidden');
+    arrow.textContent = isHidden ? 'Anzeigen ▾' : 'Ausblenden ▴';
+    if (!isHidden) {
+      const list = document.getElementById('chatMessages');
+      list.scrollTop = list.scrollHeight;
+    }
+  };
+
   async function loadAllData() {
-    const [uRes, mRes, pRes] = await Promise.all([
+    const [uRes, mRes, pRes, cRes] = await Promise.all([
       sb.from('wm_users').select('*').order('name'),
       sb.from('wm_matches').select('*').order('round').order('match_order'),
-      sb.from('wm_predictions').select('*')
+      sb.from('wm_predictions').select('*'),
+      sb.from('wm_chat').select('*').order('created_at', { ascending: false }).limit(50)
     ]);
 
     if (uRes.data) state.users = uRes.data;
     if (mRes.data) state.matches = mRes.data;
     if (pRes.data) state.predictions = pRes.data;
+    if (cRes && cRes.data) state.chatMessages = [...cRes.data].reverse();
 
     if (state.currentUser) {
       const fresh = state.users.find(u => u.id === state.currentUser.id);
@@ -1199,8 +1393,71 @@
       .on('postgres_changes', { event: '*', schema: 'public', table: 'wm_matches' }, loadAllData)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'wm_predictions' }, loadAllData)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'wm_users' }, loadAllData)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'wm_chat' }, loadAllData)
       .subscribe();
   }
+
+  function formatTimeShort(isoStr) {
+    if (!isoStr) return '';
+    const d = new Date(isoStr);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function renderChatView() {
+    const pill = document.getElementById('chatCountPill');
+    const box = document.getElementById('chatMessages');
+    pill.textContent = String(state.chatMessages.length);
+
+    if (state.chatMessages.length === 0) {
+      box.innerHTML = `<div style="color:var(--muted); font-size:12px; text-align:center; padding:8px;">Noch keine Nachrichten – macht den Anfang zur 5-€-Runde!</div>`;
+      return;
+    }
+
+    box.innerHTML = state.chatMessages.map(msg => {
+      const isMine = state.currentUser && msg.user_id === state.currentUser.id;
+      const safeText = String(msg.message || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      return `
+        <div class="chat-msg ${isMine ? 'mine' : ''}">
+          <div class="chat-msg-head">
+            <span class="chat-msg-author">${msg.user_name || 'Mitspieler'}</span>
+            <span class="chat-msg-time">${formatTimeShort(msg.created_at)}</span>
+          </div>
+          <div class="chat-msg-text">${safeText}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('chatForm').onsubmit = async (e) => {
+    e.preventDefault();
+    if (!state.currentUser) {
+      document.getElementById('authModal').classList.add('open');
+      return;
+    }
+    const inp = document.getElementById('chatInput');
+    const text = inp.value.trim();
+    if (!text) return;
+
+    inp.value = '';
+    const { error } = await sb.from('wm_chat').insert({
+      user_id: state.currentUser.id,
+      user_name: state.currentUser.name,
+      message: text.slice(0, 300)
+    });
+
+    if (error) {
+      alert('Chat-Nachricht konnte nicht gesendet werden: ' + error.message);
+      inp.value = text;
+      return;
+    }
+    await loadAllData();
+    const list = document.getElementById('chatMessages');
+    list.scrollTop = list.scrollHeight;
+  };
 
   function updateUserHeader() {
     const btn = document.getElementById('btnUserModal');
@@ -1244,7 +1501,7 @@
       state.currentUser = existing;
     } else {
       const { data: created, error } = await sb.from('wm_users')
-        .insert({ name, pin })
+        .insert({ name, pin, paid: false })
         .select()
         .single();
       if (error) {
@@ -1572,10 +1829,13 @@
 
     tbody.innerHTML = ranking.map((u, idx) => {
       const isMe = state.currentUser && u.id === state.currentUser.id;
+      const paidTag = u.paid
+        ? `<span class="paid-badge paid-yes">5 € ✓</span>`
+        : `<span class="paid-badge paid-no">5 € offen</span>`;
       return `
         <tr class="${isMe ? 'me-highlight' : ''}">
           <td><b>${idx + 1}.</b></td>
-          <td><b>${u.name}</b>${isMe ? ' <span style="color:var(--gold-bright); font-size:11px;">(Du)</span>' : ''}</td>
+          <td><b>${u.name}</b>${isMe ? ' <span style="color:var(--gold-bright); font-size:11px;">(Du)</span>' : ''}${paidTag}</td>
           <td>${u.champion_pick || '-'}</td>
           <td>${u.exact}</td>
           <td>${u.tendency}</td>
@@ -1587,14 +1847,41 @@
     bottomBody.innerHTML = ranking.map((u, idx) => {
       const isMe = state.currentUser && u.id === state.currentUser.id;
       const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `${idx + 1}.`));
+      const paidTag = u.paid
+        ? `<span class="paid-badge paid-yes">5 € ✓</span>`
+        : `<span class="paid-badge paid-no">5 € offen</span>`;
       return `
         <tr class="${isMe ? 'me-highlight' : ''}">
           <td><b>${medal}</b></td>
-          <td><b>${u.name}</b>${isMe ? ' <span style="color:var(--gold-bright); font-size:10px;">(Du)</span>' : ''}</td>
+          <td><b>${u.name}</b>${isMe ? ' <span style="color:var(--gold-bright); font-size:10px;">(Du)</span>' : ''}${paidTag}</td>
           <td style="color:var(--muted);">${u.champion_pick || '-'}</td>
           <td>${u.exact}</td>
           <td style="color:var(--gold-bright); font-weight:900;">${u.points}</td>
         </tr>
+      `;
+    }).join('');
+  }
+
+  window.togglePaidStatus = async (userId, currentPaid) => {
+    const pin = prompt('Admin-PIN eingeben (1919):');
+    if (pin !== '1919') return;
+    await sb.from('wm_users').update({ paid: !currentPaid }).eq('id', userId);
+    await loadAllData();
+  };
+
+  function renderAdminPaidList() {
+    const list = document.getElementById('adminPaidList');
+    if (state.users.length === 0) {
+      list.innerHTML = `<span style="font-size:12px; color:var(--muted);">Noch keine Mitspieler vorhanden.</span>`;
+      return;
+    }
+    list.innerHTML = state.users.map(u => {
+      const isPaid = !!u.paid;
+      return `
+        <button type="button" class="paid-chip-btn ${isPaid ? 'is-paid' : ''}" onclick="togglePaidStatus('${u.id}', ${isPaid})">
+          <span>${u.name}</span>
+          <span>${isPaid ? '✅ 5 € bezahlt' : '⏳ 5 € offen'}</span>
+        </button>
       `;
     }).join('');
   }
@@ -1665,6 +1952,7 @@
   };
 
   function renderAdminView() {
+    renderAdminPaidList();
     const grid = document.getElementById('adminMatchesGrid');
     const filtered = state.matches.filter(m => m.round === state.adminRound);
     const maxSets = getSetsToWin(state.adminRound);
@@ -1791,6 +2079,7 @@
   });
 
   function renderAllViews() {
+    renderChatView();
     renderMatchesView();
     renderBracketView();
     renderLeaderboard();
