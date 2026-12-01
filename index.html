@@ -489,6 +489,30 @@
       border: 1px solid rgba(245, 158, 11, 0.35);
     }
 
+    /* Pott-Zähler */
+    .pot-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(125deg, rgba(234, 179, 8, 0.18) 0%, rgba(34, 197, 94, 0.12) 100%);
+      border: 1px solid rgba(234, 179, 8, 0.48);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+    .pot-amount {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--gold-bright);
+    }
+    .pot-meta {
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
     .players-row { display: flex; flex-direction: column; gap: 7px; }
     .player-line {
       display: flex;
@@ -1091,6 +1115,7 @@
 
   <!-- VIEW 3: RANGLISTE -->
   <section id="view-leaderboard" class="hidden">
+    <div class="pot-banner" id="leaderboardPotBanner"></div>
     <div class="match-card" style="margin-bottom:12px;">
       <div style="font-size:12px; color:var(--muted);">
         <strong style="color:var(--gold-bright);">Punkteregeln & Einsatz:</strong>
@@ -1156,6 +1181,7 @@
         Alle Details →
       </button>
     </div>
+    <div class="pot-banner" id="bottomPotBanner" style="margin-bottom:10px; padding:8px 11px;"></div>
     <div class="table-card" style="border:none; box-shadow:none;">
       <table class="mini-table">
         <thead>
@@ -1495,7 +1521,7 @@
     const { data: existing } = await sb.from('wm_users').select('*').ilike('name', name).maybeSingle();
     if (existing) {
       if (existing.pin !== pin) {
-        alert('Falsche PIN für diesen Namen!');
+        alert('Dieser Name ist schon vergeben! Falls es dein Konto ist, gib deine PIN ein – sonst wähle bitte einen anderen Namen (z. B. mit Nachnamen-Kürzel).');
         return;
       }
       state.currentUser = existing;
@@ -1569,6 +1595,19 @@
     const predWinner = pred.pred1 > pred.pred2 ? 1 : 2;
     if (actualWinner === predWinner) return 1;
     return 0;
+  }
+
+  function renderPotBannerHtml() {
+    const stakePerUser = 5;
+    const totalUsers = state.users.length;
+    const paidUsers = state.users.filter(u => !!u.paid).length;
+    const currentPot = paidUsers * stakePerUser;
+    const maxPot = totalUsers * stakePerUser;
+
+    return `
+      <span class="pot-amount">💶 Im Pott: ${currentPot} €</span>
+      <span class="pot-meta">${paidUsers} von ${totalUsers} bezahlt • max. ${maxPot} €</span>
+    `;
   }
 
   window.togglePeersPanel = (matchId) => {
@@ -1791,6 +1830,10 @@
   }
 
   function renderLeaderboard() {
+    const potHtml = renderPotBannerHtml();
+    document.getElementById('leaderboardPotBanner').innerHTML = potHtml;
+    document.getElementById('bottomPotBanner').innerHTML = potHtml;
+
     const finalMatch = state.matches.find(m => m.round === 7 && m.status === 'finished');
     let worldChampion = null;
     if (finalMatch) {
