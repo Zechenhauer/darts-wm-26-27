@@ -423,6 +423,22 @@
     }
     .tip-inputs input:disabled { opacity: 0.45; }
 
+    /* Status-Zeile: Wer hat schon getippt? */
+    .who-tipped-line {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+      padding: 2px 2px 0;
+    }
+    .who-tipped-line b.names {
+      color: #e2e8f0;
+      font-weight: 700;
+    }
+    .who-tipped-line .dot-check {
+      color: var(--green);
+      font-weight: 800;
+    }
+
     /* Kollegen-Tipps Accordion */
     .peers-btn {
       background: rgba(56, 189, 248, 0.12);
@@ -841,7 +857,7 @@
       </div>
       <div class="info-step">
         <strong>4. Kollegen-Tipps & Zeiten</strong>
-        Bei gesperrten oder beendeten Spielen siehst du über <b>„Tipps (X)“</b> die Tipps der anderen. Alle Anwurfzeiten sind in <b>MEZ</b> angegeben.
+        Bei offenen Spielen siehst du, wer schon getippt hat – ab Sperre/Ende über <b>„Tipps (X)“</b> auch die genauen Tipps. Alle Zeiten in <b>MEZ</b>.
       </div>
     </div>
   </div>
@@ -1360,6 +1376,16 @@
 
       let ptsBadge = pts !== null ? `<span class="points-pill pts-${pts}">+${pts} Pkt</span>` : '';
 
+      let whoTippedHtml = '';
+      if (!canInspectPeers) {
+        if (matchPreds.length === 0) {
+          whoTippedHtml = `<div class="who-tipped-line">Noch keine Tipps abgegeben</div>`;
+        } else {
+          const namesStr = matchPreds.map(mp => mp.name).join(', ');
+          whoTippedHtml = `<div class="who-tipped-line"><span class="dot-check">✓</span> Getippt (${matchPreds.length}): <b class="names">${namesStr}</b></div>`;
+        }
+      }
+
       let peersHtml = '';
       if (canInspectPeers && isPanelOpen) {
         if (matchPreds.length === 0) {
@@ -1408,6 +1434,7 @@
             ${!isLocked ? `<button class="btn" onclick="savePrediction('${m.id}', ${maxSets})">Tippen</button>` : ''}
             ${canInspectPeers ? `<button class="peers-btn" onclick="togglePeersPanel('${m.id}')">${isPanelOpen ? 'Tipps zu' : `Tipps (${matchPreds.length})`}</button>` : ''}
           </div>
+          ${whoTippedHtml}
           ${peersHtml}
         </div>
       `;
