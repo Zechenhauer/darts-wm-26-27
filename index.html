@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Webdesign Jürgen Schützendorf – Darts WM 2026/27 Tippspiel</title>
+  <link rel="icon" type="image/png" href="./logo01.png" />
+  <link rel="apple-touch-icon" href="./logo01.png" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #090d16;
+      --bg-elevated: #0f1624;
+      --surface: #151e30;
+      --surface-2: #1d283e;
+      --border: #2c3b57;
+      --border-soft: rgba(212, 175, 55, 0.26);
+      --gold: #eab308;
+      --gold-bright: #facc15;
+      --gold-dim: rgba(234, 179, 8, 0.16);
+      --gold-grad: linear-gradient(135deg, #facc15 0%, #d4af37 55%, #b4881d 100%);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --green-dim: rgba(34, 197, 94, 0.17);
+      --orange: #f59e0b;
+      --orange-dim: rgba(245, 158, 11, 0.17);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.17);
+      --cyan: #38bdf8;
+      --purple: #a855f7;
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.36);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(234, 179, 8, 0.12), transparent 38%),
+        radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.08), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.06), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(180deg, rgba(21, 30, 48, 0.96) 0%, rgba(11, 16, 27, 0.96) 100%);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+    .header-top {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .brand-logo-wrap {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(250, 204, 21, 0.2), rgba(21, 30, 48, 0.95));
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 0 16px rgba(234, 179, 8, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 3px;
+    }
+    .brand-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      display: block;
+    }
+    .brand-fallback {
+      font-size: 21px;
+      line-height: 1;
+    }
+    .brand h1 {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      background: var(--gold-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Deutlicher Anmelde-Button */
+    .login-cta {
+      border: none;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
+      flex-shrink: 0;
+    }
+    .login-cta:active { transform: scale(0.97); }
+    .login-cta.logged-out {
+      background: var(--gold-grad);
+      color: #090d16;
+      box-shadow: 0 0 18px rgba(234, 179, 8, 0.45);
+      border: 1px solid var(--gold-bright);
+      animation: pulseGold 2.4s infinite;
+    }
+    .login-cta.logged-in {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.22), var(--surface-2));
+      color: var(--text);
+      border: 1px solid rgba(34, 197, 94, 0.6);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+    }
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 14px rgba(234, 179, 8, 0.35); }
+      50% { box-shadow: 0 0 24px rgba(250, 204, 21, 0.68); }
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .login-cta.logged-out .status-dot {
+      background: #090d16;
+      box-shadow: 0 0 0 2px rgba(9, 13, 22, 0.25);
+    }
+    .login-cta.logged-in .status-dot {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 15px;
+    }
+
+    /* Filter & Chips */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .chip:hover {
+      border-color: rgba(234, 179, 8, 0.55);
+      color: var(--text);
+    }
+    .chip.active {
+      background: var(--gold-grad);
+      border-color: var(--gold-bright);
+      color: #090d16;
+      box-shadow: 0 4px 14px rgba(234, 179, 8, 0.3);
+    }
+
+    /* Champion Pick Banner */
+    .champion-box {
+      background:
+        linear-gradient(125deg, rgba(234, 179, 8, 0.2) 0%, rgba(21, 30, 48, 0.96) 52%, rgba(34, 197, 94, 0.08) 100%);
+      border: 1px solid rgba(234, 179, 8, 0.52);
+      box-shadow: var(--shadow-card);
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .champion-box h3 { font-size: 14px; font-weight: 800; color: var(--gold-bright); }
+    .champion-box p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .champion-box select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 210px;
+    }
+
+    /* Match Cards mit dezentem Doppel-Rahmen */
+    .matches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(325px, 1fr));
+      gap: 14px;
+    }
+    .match-card {
+      background: linear-gradient(180deg, var(--surface) 0%, var(--bg-elevated) 100%);
+      border: 1.5px solid rgba(148, 163, 184, 0.26);
+      box-shadow:
+        var(--shadow-card),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+        0 0 0 1px rgba(234, 179, 8, 0.12);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    }
+    .match-card:hover {
+      border-color: rgba(234, 179, 8, 0.55);
+      box-shadow:
+        var(--shadow-card),
+        inset 0 0 0 1px rgba(250, 204, 21, 0.12),
+        0 0 14px rgba(234, 179, 8, 0.14);
+    }
+    .match-card.german-highlight {
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      border-left: 4px solid var(--gold-bright);
+      background: linear-gradient(90deg, rgba(234, 179, 8, 0.09) 0%, var(--surface) 28%, var(--bg-elevated) 100%);
+      box-shadow:
+        var(--shadow-card),
+        inset 0 0 0 1px rgba(250, 204, 21, 0.1);
+    }
+    .match-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(56, 189, 248, 0.11);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #7dd3fc;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      width: fit-content;
+    }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .badge-open { background: var(--green-dim); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .badge-locked { background: var(--orange-dim); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-finished { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.25); }
+
+    .players-row { display: flex; flex-direction: column; gap: 7px; }
+    .player-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .player-line.winner {
+      background: linear-gradient(90deg, rgba(34, 197, 94, 0.18), var(--surface-2));
+      border-color: rgba(34, 197, 94, 0.55);
+      font-weight: 800;
+    }
+    .seed {
+      display: inline-block;
+      min-width: 24px;
+      font-size: 11px;
+      color: var(--gold-bright);
+      font-weight: 800;
+    }
+    .ger-tag { font-size: 12px; margin-left: 6px; }
+    .actual-score {
+      font-weight: 900;
+      font-size: 15px;
+      color: var(--gold-bright);
+      min-width: 18px;
+      text-align: right;
+    }
+
+    /* Tip Input Row */
+    .tip-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tip-inputs { display: flex; align-items: center; gap: 6px; }
+    .tip-inputs input {
+      width: 46px;
+      height: 36px;
+      text-align: center;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .tip-inputs input:focus {
+      outline: none;
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.18);
+    }
+    .tip-inputs input:disabled { opacity: 0.45; }
+
+    /* Kollegen-Tipps Accordion */
+    .peers-btn {
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .peers-btn:hover {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.6);
+    }
+    .peers-panel {
+      background: rgba(9, 13, 22, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+    }
+    .peer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .peer-row:last-child { border-bottom: none; }
+    .peer-score {
+      font-weight: 900;
+      color: var(--gold-bright);
+      background: var(--surface-2);
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .btn {
+      background: var(--gold-grad);
+      color: #090d16;
+      border: 1px solid var(--gold-bright);
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 12px rgba(234, 179, 8, 0.25);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .btn:hover { filter: brightness(1.06); }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+    .btn-outline {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    .points-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .pts-3 { background: var(--green-dim); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .pts-1 { background: var(--gold-dim); color: var(--gold-bright); border: 1px solid rgba(234, 179, 8, 0.4); }
+    .pts-0 { background: var(--red-dim); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+
+    /* =====================================================================
+       TURNIERBAUM
+       ===================================================================== */
+    .bracket-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      background: linear-gradient(90deg, rgba(21, 30, 48, 0.95), rgba(29, 40, 62, 0.85));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .bracket-wrapper {
+      overflow-x: auto;
+      padding: 6px 4px 18px;
+      background:
+        linear-gradient(180deg, rgba(15, 22, 36, 0.65), rgba(9, 13, 22, 0.85));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+    }
+    .bracket-grid {
+      display: flex;
+      gap: 28px;
+      min-width: 1360px;
+      padding: 10px 14px;
+      align-items: stretch;
+    }
+    .bracket-col {
+      flex: 1;
+      min-width: 192px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .bracket-col-title {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      border: 1px solid transparent;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .r-col-1 .bracket-col-title { background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), var(--surface-2)); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.45); }
+    .r-col-2 .bracket-col-title { background: linear-gradient(135deg, rgba(45, 212, 191, 0.22), var(--surface-2)); color: #5eead4; border-color: rgba(45, 212, 191, 0.45); }
+    .r-col-3 .bracket-col-title { background: linear-gradient(135deg, rgba(168, 85, 247, 0.22), var(--surface-2)); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.45); }
+    .r-col-4 .bracket-col-title { background: linear-gradient(135deg, rgba(244, 114, 182, 0.22), var(--surface-2)); color: #f9a8d4; border-color: rgba(244, 114, 182, 0.45); }
+    .r-col-5 .bracket-col-title { background: linear-gradient(135deg, rgba(251, 146, 60, 0.24), var(--surface-2)); color: #fdba74; border-color: rgba(251, 146, 60, 0.5); }
+    .r-col-6 .bracket-col-title { background: linear-gradient(135deg, rgba(234, 179, 8, 0.26), var(--surface-2)); color: var(--gold-bright); border-color: rgba(234, 179, 8, 0.55); }
+    .r-col-7 .bracket-col-title { background: var(--gold-grad); color: #090d16; border-color: var(--gold-bright); box-shadow: 0 0 18px rgba(234, 179, 8, 0.35); }
+
+    .bracket-nodes {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: 9px;
+    }
+
+    .b-node {
+      background: linear-gradient(160deg, #19243a 0%, #111929 100%);
+      border: 1.5px solid rgba(148, 163, 184, 0.32);
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 11px;
+      position: relative;
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.32),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .b-node:hover {
+      transform: translateX(2px);
+      border-color: rgba(250, 204, 21, 0.65);
+      box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.42),
+        inset 0 0 0 1px rgba(250, 204, 21, 0.14);
+    }
+    .b-date {
+      font-size: 9.5px;
+      color: #7dd3fc;
+      font-weight: 700;
+      margin-bottom: 3px;
+      padding-left: 4px;
+      opacity: 0.9;
+    }
+
+    .bracket-col:not(.r-col-7) .b-node::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: -16px;
+      width: 15px;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(148, 163, 184, 0.45), rgba(234, 179, 8, 0.55));
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+    .bracket-col:not(.r-col-7) .b-node.has-winner::after {
+      background: var(--gold-bright);
+      box-shadow: 0 0 6px rgba(250, 204, 21, 0.5);
+    }
+
+    .b-node.ger {
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      border-left: 3.5px solid var(--gold-bright);
+      background: linear-gradient(90deg, rgba(234, 179, 8, 0.14) 0%, #19243a 30%, #111929 100%);
+    }
+    .b-node.final-node {
+      border: 1.5px solid var(--gold-bright);
+      background: linear-gradient(145deg, rgba(234, 179, 8, 0.2), #151e30 65%);
+      box-shadow:
+        0 0 24px rgba(234, 179, 8, 0.24),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+      padding: 10px 11px;
+    }
+
+    .b-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 6px;
+      border-radius: 6px;
+      margin: 1px 0;
+    }
+    .b-row.win {
+      background: linear-gradient(90deg, rgba(34, 197, 94, 0.24), rgba(34, 197, 94, 0.05));
+      color: #4ade80;
+      font-weight: 800;
+      border-left: 2.5px solid var(--green);
+    }
+    .b-row.loser { opacity: 0.58; }
+    .b-score {
+      font-weight: 900;
+      color: var(--gold-bright);
+      min-width: 14px;
+      text-align: right;
+    }
+    .b-row.win .b-score { color: #4ade80; }
+
+    /* Rangliste */
+    .table-card {
+      background: var(--surface);
+      border: 1.5px solid rgba(148, 163, 184, 0.26);
+      box-shadow: var(--shadow-card);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+    th {
+      background: var(--surface-2);
+      color: var(--gold-bright);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    tr:nth-child(even) td { background: rgba(255, 255, 255, 0.015); }
+    tr:last-child td { border-bottom: none; }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(12, 18, 30, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-soft);
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.55);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px 10px;
+      z-index: 60;
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 5px 12px;
+      border-radius: 10px;
+      transition: all 0.15s ease;
+    }
+    .nav-item.active {
+      color: var(--gold-bright);
+      background: var(--gold-dim);
+    }
+    .nav-item span.icon { font-size: 18px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 13, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: linear-gradient(180deg, var(--surface) 0%, var(--bg-elevated) 100%);
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 400px;
+    }
+    .modal h2 { font-size: 18px; font-weight: 900; color: var(--gold-bright); margin-bottom: 6px; }
+    .modal p { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: #cbd5e1; }
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .form-group input:focus { outline: none; border-color: var(--gold-bright); }
+
+    footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 26px;
+      padding: 12px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-logo-wrap">
+        <img
+          src="./logo01.png"
+          alt="Webdesign Jürgen Schützendorf Logo"
+          class="brand-logo-img"
+          onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+        />
+        <span class="brand-fallback hidden">🎯</span>
+      </div>
+      <div>
+        <h1>Webdesign Jürgen Schützendorf</h1>
+        <small>Darts WM 2026/27 • Tippspiel & Turnierbaum</small>
+      </div>
+    </div>
+    <button class="login-cta logged-out" id="btnUserModal">
+      <span class="status-dot" id="userDot"></span>
+      <span id="currentUserLabel">Anmelden</span>
+    </button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- VIEW 1: TIPPEN & SPIELE -->
+  <section id="view-matches">
+    <div class="champion-box">
+      <div>
+        <h3>🏆 Weltmeister-Bonustipp (+5 Punkte)</h3>
+        <p id="champStatusText">Wähle deinen Turniersieger (möglich bis Beginn Runde 2).</p>
+      </div>
+      <select id="championSelect">
+        <option value="">-- Weltmeister wählen --</option>
+      </select>
+    </div>
+
+    <div class="filter-bar" id="roundFilterBar">
+      <button class="chip active" data-round="1">Runde 1 (Bo5)</button>
+      <button class="chip" data-round="2">Runde 2 (Bo5)</button>
+      <button class="chip" data-round="3">Runde 3 (Bo7)</button>
+      <button class="chip" data-round="4">Achtelfinale (Bo7)</button>
+      <button class="chip" data-round="5">Viertelfinale (Bo9)</button>
+      <button class="chip" data-round="6">Halbfinale (Bo11)</button>
+      <button class="chip" data-round="7">Finale (Bo13)</button>
+    </div>
+
+    <div class="filter-bar" id="quickFilterBar">
+      <button class="chip active" data-qfilter="all">Alle Spiele</button>
+      <button class="chip" data-qfilter="german">🇩🇪 Deutsche Spieler (9)</button>
+      <button class="chip" data-qfilter="open">🟢 Noch offen</button>
+      <button class="chip" data-qfilter="finished">🏁 Beendet</button>
+    </div>
+
+    <div id="emptyNotice" class="match-card hidden" style="text-align:center; padding:24px;">
+      <p style="color:var(--gold-bright); font-weight:800; margin-bottom:6px;">Turnierbaum noch leer</p>
+      <p style="font-size:12px; color:var(--muted);">Bitte wechsle unten rechts in den <b>Admin</b>-Tab und klicke einmal auf „1. Alle 127 WM-Spiele + Termine speichern“.</p>
+    </div>
+
+    <div class="matches-grid" id="matchesGrid"></div>
+  </section>
+
+  <!-- VIEW 2: TURNIERBAUM -->
+  <section id="view-bracket" class="hidden">
+    <div class="filter-bar" id="bracketHalfBar">
+      <button class="chip active" data-half="left">Linke Baumhälfte (Littler / Humphries / Clayton / Wade)</button>
+      <button class="chip" data-half="right">Rechte Baumhälfte (van Veen / Price / MvG / Smith)</button>
+      <button class="chip" data-half="german">🇩🇪 Nur Spiele mit deutscher Beteiligung</button>
+    </div>
+
+    <div class="bracket-legend">
+      <span class="legend-item"><i class="legend-swatch" style="background: var(--gold-bright);"></i> Deutscher Spieler / Gold-Pfad</span>
+      <span class="legend-item"><i class="legend-swatch" style="background: var(--green);"></i> Sieger & Satzstand</span>
+      <span class="legend-item"><i class="legend-swatch" style="background: var(--cyan);"></i> Termin (MEZ)</span>
+    </div>
+
+    <div class="bracket-wrapper">
+      <div class="bracket-grid" id="bracketGrid"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: RANGLISTE -->
+  <section id="view-leaderboard" class="hidden">
+    <div class="match-card" style="margin-bottom:12px;">
+      <div style="font-size:12px; color:var(--muted);">
+        <strong style="color:var(--gold-bright);">Punkteregeln:</strong>
+        3 Punkte = Exaktes Satzergebnis • 1 Punkt = Richtiger Sieger • +5 Punkte = Weltmeister-Tipp
+      </div>
+    </div>
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Mitspieler</th>
+            <th>WM-Tipp</th>
+            <th>Exakt</th>
+            <th>Tendenz</th>
+            <th>Punkte</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboardBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- VIEW 4: ADMIN -->
+  <section id="view-admin" class="hidden">
+    <div class="match-card" style="margin-bottom:14px;">
+      <h3 style="color:var(--gold-bright); font-size:15px; font-weight:800;">⚙️ Turnier-Verwaltung (Admin)</h3>
+      <p style="font-size:12px; color:var(--muted);">
+        Initialisiert alle 127 Spiele inklusive Datum & MEZ-Anwurfzeiten aus dem offiziellen Session Guide. Ab Runde 2 kannst du hier das exakte Datum pro Spiel anpassen.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;">
+        <button class="btn" id="btnSeedTournament">1. Alle 127 WM-Spiele + Termine speichern</button>
+        <button class="btn btn-outline" id="btnLockRound1">Runde 1 komplett sperren</button>
+      </div>
+    </div>
+
+    <div class="filter-bar" id="adminRoundBar">
+      <button class="chip active" data-around="1">R1</button>
+      <button class="chip" data-around="2">R2</button>
+      <button class="chip" data-around="3">R3</button>
+      <button class="chip" data-around="4">AF</button>
+      <button class="chip" data-around="5">VF</button>
+      <button class="chip" data-around="6">HF</button>
+      <button class="chip" data-around="7">Finale</button>
+    </div>
+
+    <div class="matches-grid" id="adminMatchesGrid"></div>
+  </section>
+
+  <footer>
+    Webdesign Jürgen Schützendorf • Darts WM 2026/27 Tippspiel
+  </footer>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-tab="matches">
+    <span class="icon">🎯</span>
+    <span>Tippen</span>
+  </button>
+  <button class="nav-item" data-tab="bracket">
+    <span class="icon">🏆</span>
+    <span>Turnierbaum</span>
+  </button>
+  <button class="nav-item" data-tab="leaderboard">
+    <span class="icon">📊</span>
+    <span>Tabelle</span>
+  </button>
+  <button class="nav-item" data-tab="admin">
+    <span class="icon">🛠️</span>
+    <span>Admin</span>
+  </button>
+</nav>
+
+<!-- LOGIN / REGISTER MODAL -->
+<div class="modal-backdrop" id="authModal">
+  <div class="modal">
+    <h2>Mitspieler-Login</h2>
+    <p>Gib deinen Namen und eine 4-stellige PIN ein. Neue Namen werden automatisch angelegt.</p>
+    <div class="form-group">
+      <label>Dein Name (z. B. Jürgen)</label>
+      <input type="text" id="loginName" placeholder="Name eingeben..." />
+    </div>
+    <div class="form-group">
+      <label>4-stellige PIN</label>
+      <input type="password" id="loginPin" maxlength="4" inputmode="numeric" placeholder="****" />
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn btn-outline" id="btnCloseModal">Abbrechen</button>
+      <button class="btn" id="btnLoginSubmit">Speichern & Einloggen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://lhusylpjnujlqomougmg.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_yXEueWILvAq-Vm2VfTuYyg_BIQeE1KK';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const GERMAN_PLAYERS = [
+    "Gabriel Clemens", "Ricardo Pietreczko", "Daniel Klose",
+    "Paul Krohne", "Martin Schindler", "Lukas Wenig",
+    "Niko Springer", "Leon Weber", "Max Hopp"
+  ];
+
+  // Exakter Session Guide (S1–S16 für Runde 1 M1–M64, umgerechnet in MEZ)
+  const SESSION_GUIDE_R1 = [
+    { from: 1,  to: 4,  label: "Fr, 11.12. • 20:00 Uhr (S1)" },
+    { from: 5,  to: 8,  label: "Sa, 12.12. • 13:30 Uhr (S2)" },
+    { from: 9,  to: 12, label: "Sa, 12.12. • 20:00 Uhr (S3)" },
+    { from: 13, to: 16, label: "So, 13.12. • 13:30 Uhr (S4)" },
+    { from: 17, to: 20, label: "So, 13.12. • 20:00 Uhr (S5)" },
+    { from: 21, to: 24, label: "Mo, 14.12. • 20:00 Uhr (S6)" },
+    { from: 25, to: 28, label: "Di, 15.12. • 13:30 Uhr (S7)" },
+    { from: 29, to: 32, label: "Di, 15.12. • 20:00 Uhr (S8)" },
+    { from: 33, to: 36, label: "Mi, 16.12. • 13:30 Uhr (S9)" },
+    { from: 37, to: 40, label: "Mi, 16.12. • 20:00 Uhr (S10)" },
+    { from: 41, to: 44, label: "Do, 17.12. • 13:30 Uhr (S11)" },
+    { from: 45, to: 48, label: "Do, 17.12. • 20:00 Uhr (S12)" },
+    { from: 49, to: 52, label: "Fr, 18.12. • 13:30 Uhr (S13)" },
+    { from: 53, to: 56, label: "Fr, 18.12. • 20:00 Uhr (S14)" },
+    { from: 57, to: 60, label: "Sa, 19.12. • 13:30 Uhr (S15)" },
+    { from: 61, to: 64, label: "Sa, 19.12. • 20:00 Uhr (S16)" }
+  ];
+
+  function getDefaultMatchDate(round, matchOrder) {
+    if (round === 1) {
+      const s = SESSION_GUIDE_R1.find(x => matchOrder >= x.from && matchOrder <= x.to);
+      return s ? s.label : "11.–19.12.2026";
+    }
+    if (round === 2) return "So, 20.12. – Mi, 23.12. (S17–S24)";
+    if (round === 3) return "So, 27.12. – Di, 29.12. (S25–S30)";
+    if (round === 4) return "Di, 29.12. – Mi, 30.12. (S30–S32)";
+    if (round === 5) return "Fr, 01.01. • 13:30 / 20:00 Uhr (S33–S34)";
+    if (round === 6) return "Sa, 02.01. • 20:30 Uhr (S35)";
+    if (round === 7) return "So, 03.01. • 21:00 Uhr (S36)";
+    return "";
+  }
+
+  const ROUND1_DRAW = [
+    { p1: "Luke Littler", s1: 1, p2: "Christian Kist", s2: null },
+    { p1: "Maik Kuivenhoven", s1: null, p2: "Adam Sevada", s2: null },
+    { p1: "Joe Cullen", s1: 32, p2: "Tommy Morris", s2: null },
+    { p1: "Scott Williams", s1: null, p2: "Jeffrey de Zwaan", s2: null },
+    { p1: "Chris Dobey", s1: 16, p2: "Cor Dekker", s2: null },
+    { p1: "Ian White", s1: null, p2: "Kam Weng Cheng", s2: null },
+    { p1: "Kevin Doets", s1: 17, p2: "Dawid Herberg", s2: null },
+    { p1: "Connor Scutt", s1: null, p2: "Carl Wilson", s2: null },
+    { p1: "James Wade", s1: 8, p2: "Beau Greaves", s2: null },
+    { p1: "Gabriel Clemens", s1: null, p2: "Mal Cuming", s2: null },
+    { p1: "Cameron Menzies", s1: 25, p2: "Jack Drayton", s2: null },
+    { p1: "Jeffrey de Graaf", s1: null, p2: "David Fidler", s2: null },
+    { p1: "Nathan Aspinall", s1: 9, p2: "Jimmy van Schie", s2: null },
+    { p1: "Callan Rydz", s1: null, p2: "Kaya Baysal", s2: null },
+    { p1: "Rob Cross", s1: 24, p2: "Derek Coulson", s2: null },
+    { p1: "Ricardo Pietreczko", s1: null, p2: "Daniel Klose", s2: null },
+    { p1: "Luke Humphries", s1: 4, p2: "Owen Bates", s2: null },
+    { p1: "Bradley Brooks", s1: null, p2: "Paul Krohne", s2: null },
+    { p1: "William O'Connor", s1: 29, p2: "Lihao Wen", s2: null },
+    { p1: "Ritchie Edhouse", s1: null, p2: "Darius Labanauskas", s2: null },
+    { p1: "Josh Rock", s1: 13, p2: "Adam Gawlas", s2: null },
+    { p1: "James Hurrell", s1: null, p2: "Charlie Manby", s2: null },
+    { p1: "Jermaine Wattimena", s1: 20, p2: "Jesus Salate", s2: null },
+    { p1: "Ricky Evans", s1: null, p2: "Darryl Pilgrim", s2: null },
+    { p1: "Jonny Clayton", s1: 5, p2: "Joe Hunt", s2: null },
+    { p1: "Cristo Reyes", s1: null, p2: "Archie Self", s2: null },
+    { p1: "Andrew Gilding", s1: 28, p2: "Lok Yin Lee", s2: null },
+    { p1: "Kim Huybrechts", s1: null, p2: "Haruki Muramatsu", s2: null },
+    { p1: "Martin Schindler", s1: 12, p2: "Mario Vandenbogaerde", s2: null },
+    { p1: "Karel Sedlacek", s1: null, p2: "David Munyua", s2: null },
+    { p1: "Krzysztof Ratajski", s1: 21, p2: "Jim Long", s2: null },
+    { p1: "Sebastian Bialecki", s1: null, p2: "Christian Perez", s2: null },
+    { p1: "Gian van Veen", s1: 2, p2: "Fred Krueger", s2: null },
+    { p1: "Peter Wright", s1: null, p2: "Henry Coates", s2: null },
+    { p1: "Daryl Gurney", s1: 31, p2: "Andras Borbely", s2: null },
+    { p1: "Mensur Suljovic", s1: null, p2: "Stef Kosters", s2: null },
+    { p1: "Danny Noppert", s1: 15, p2: "Brayden Hall", s2: null },
+    { p1: "Justin Hood", s1: null, p2: "Daniel Larsson", s2: null },
+    { p1: "Gary Anderson", s1: 18, p2: "Jurjen van der Velde", s2: null },
+    { p1: "Michael Smith", s1: null, p2: "Brody Klinge", s2: null },
+    { p1: "Ross Smith", s1: 7, p2: "Rusty-Jake Rodriguez", s2: null },
+    { p1: "Rob Owen", s1: null, p2: "David Cameron", s2: null },
+    { p1: "Niels Zonneveld", s1: 26, p2: "Gary Mawson", s2: null },
+    { p1: "Madars Razma", s1: null, p2: "Paolo Nebrida", s2: null },
+    { p1: "Stephen Bunting", s1: 10, p2: "Motomu Sakai", s2: null },
+    { p1: "Lukas Wenig", s1: null, p2: "Vicky Pruim", s2: null },
+    { p1: "Dirk van Duijvenbode", s1: 23, p2: "Rudie van Staden", s2: null },
+    { p1: "Raymond van Barneveld", s1: null, p2: "Gemma Hayter", s2: null },
+    { p1: "Gerwyn Price", s1: 3, p2: "Raymond Smith", s2: null },
+    { p1: "Alan Soutar", s1: null, p2: "Alexander Merkx", s2: null },
+    { p1: "Niko Springer", s1: 30, p2: "Tom Bissell", s2: null },
+    { p1: "Brendan Dolan", s1: null, p2: "Ryuta Arihara", s2: null },
+    { p1: "Ryan Searle", s1: 14, p2: "Tom Sykes", s2: null },
+    { p1: "Mickey Mansell", s1: null, p2: "Cam Crabtree", s2: null },
+    { p1: "Luke Woodhouse", s1: 19, p2: "Ben Robb", s2: null },
+    { p1: "Richard Veenstra", s1: null, p2: "Man Lok Leung", s2: null },
+    { p1: "Michael van Gerwen", s1: 6, p2: "Jose Marques", s2: null },
+    { p1: "Keane Barry", s1: null, p2: "Fallon Sherrock", s2: null },
+    { p1: "Ryan Joyce", s1: 27, p2: "Leon Weber", s2: null },
+    { p1: "Mike De Decker", s1: null, p2: "Nitin Kumar", s2: null },
+    { p1: "Wessel Nijman", s1: 11, p2: "Jamai van den Herik", s2: null },
+    { p1: "Max Hopp", s1: null, p2: "Greg Ritchie", s2: null },
+    { p1: "Damon Heta", s1: 22, p2: "Anton Ostlund", s2: null },
+    { p1: "Dave Chisnall", s1: null, p2: "Lisa Ashton", s2: null }
+  ];
+
+  let state = {
+    currentUser: JSON.parse(localStorage.getItem('wm_user') || 'null'),
+    users: [],
+    matches: [],
+    predictions: [],
+    openPeers: {},
+    selectedRound: 1,
+    quickFilter: 'all',
+    bracketHalf: 'left',
+    adminRound: 1
+  };
+
+  async function loadAllData() {
+    const [uRes, mRes, pRes] = await Promise.all([
+      sb.from('wm_users').select('*').order('name'),
+      sb.from('wm_matches').select('*').order('round').order('match_order'),
+      sb.from('wm_predictions').select('*')
+    ]);
+
+    if (uRes.data) state.users = uRes.data;
+    if (mRes.data) state.matches = mRes.data;
+    if (pRes.data) state.predictions = pRes.data;
+
+    if (state.currentUser) {
+      const fresh = state.users.find(u => u.id === state.currentUser.id);
+      if (fresh) {
+        state.currentUser = fresh;
+        localStorage.setItem('wm_user', JSON.stringify(fresh));
+      }
+    }
+
+    updateUserHeader();
+    populateChampionSelect();
+    renderAllViews();
+  }
+
+  function setupRealtime() {
+    sb.channel('wm-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'wm_matches' }, loadAllData)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'wm_predictions' }, loadAllData)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'wm_users' }, loadAllData)
+      .subscribe();
+  }
+
+  function updateUserHeader() {
+    const btn = document.getElementById('btnUserModal');
+    const lbl = document.getElementById('currentUserLabel');
+    if (state.currentUser) {
+      lbl.textContent = `${state.currentUser.name} • Konto`;
+      btn.classList.remove('logged-out');
+      btn.classList.add('logged-in');
+    } else {
+      lbl.textContent = 'Anmelden';
+      btn.classList.remove('logged-in');
+      btn.classList.add('logged-out');
+    }
+  }
+
+  document.getElementById('btnUserModal').onclick = () => {
+    if (state.currentUser) {
+      document.getElementById('loginName').value = state.currentUser.name;
+      document.getElementById('loginPin').value = '';
+    }
+    document.getElementById('authModal').classList.add('open');
+  };
+  document.getElementById('btnCloseModal').onclick = () => {
+    document.getElementById('authModal').classList.remove('open');
+  };
+
+  document.getElementById('btnLoginSubmit').onclick = async () => {
+    const name = document.getElementById('loginName').value.trim();
+    const pin = document.getElementById('loginPin').value.trim();
+    if (!name || pin.length < 4) {
+      alert('Bitte Namen und eine 4-stellige PIN eingeben.');
+      return;
+    }
+
+    const { data: existing } = await sb.from('wm_users').select('*').ilike('name', name).maybeSingle();
+    if (existing) {
+      if (existing.pin !== pin) {
+        alert('Falsche PIN für diesen Namen!');
+        return;
+      }
+      state.currentUser = existing;
+    } else {
+      const { data: created, error } = await sb.from('wm_users')
+        .insert({ name, pin })
+        .select()
+        .single();
+      if (error) {
+        alert('Fehler beim Anlegen: ' + error.message);
+        return;
+      }
+      state.currentUser = created;
+    }
+
+    localStorage.setItem('wm_user', JSON.stringify(state.currentUser));
+    document.getElementById('authModal').classList.remove('open');
+    await loadAllData();
+  };
+
+  function populateChampionSelect() {
+    const sel = document.getElementById('championSelect');
+    const allPlayers = [];
+    ROUND1_DRAW.forEach(m => { allPlayers.push(m.p1, m.p2); });
+    allPlayers.sort();
+
+    sel.innerHTML = '<option value="">-- Weltmeister wählen --</option>' +
+      allPlayers.map(p => `<option value="${p}">${p}${GERMAN_PLAYERS.includes(p) ? ' 🇩🇪' : ''}</option>`).join('');
+
+    if (state.currentUser?.champion_pick) {
+      sel.value = state.currentUser.champion_pick;
+    }
+
+    const r2Started = state.matches.some(m => m.round >= 2 && m.status !== 'open');
+    sel.disabled = !state.currentUser || r2Started;
+  }
+
+  document.getElementById('championSelect').onchange = async (e) => {
+    if (!state.currentUser) {
+      alert('Bitte melde dich zuerst oben rechts über „Anmelden“ an!');
+      return;
+    }
+    const pick = e.target.value;
+    await sb.from('wm_users').update({ champion_pick: pick }).eq('id', state.currentUser.id);
+    await loadAllData();
+  };
+
+  function isGermanMatch(m) {
+    return GERMAN_PLAYERS.includes(m.player1) || GERMAN_PLAYERS.includes(m.player2);
+  }
+
+  function formatPlayer(name, seed) {
+    if (!name) return '<span style="color:var(--muted)">TBD</span>';
+    const sHtml = seed ? `<span class="seed">(${seed})</span>` : `<span class="seed"></span>`;
+    const gHtml = GERMAN_PLAYERS.includes(name) ? `<span class="ger-tag">🇩🇪</span>` : '';
+    return `${sHtml}${name}${gHtml}`;
+  }
+
+  function getSetsToWin(round) {
+    if (round <= 2) return 3;
+    if (round <= 4) return 4;
+    if (round === 5) return 5;
+    if (round === 6) return 6;
+    return 7;
+  }
+
+  function calcMatchPoints(match, pred) {
+    if (!pred || match.status !== 'finished' || match.score1 === null || match.score2 === null) return null;
+    if (match.score1 === pred.pred1 && match.score2 === pred.pred2) return 3;
+    const actualWinner = match.score1 > match.score2 ? 1 : 2;
+    const predWinner = pred.pred1 > pred.pred2 ? 1 : 2;
+    if (actualWinner === predWinner) return 1;
+    return 0;
+  }
+
+  window.togglePeersPanel = (matchId) => {
+    state.openPeers[matchId] = !state.openPeers[matchId];
+    renderMatchesView();
+  };
+
+  function renderMatchesView() {
+    const grid = document.getElementById('matchesGrid');
+    const emptyNotice = document.getElementById('emptyNotice');
+
+    if (state.matches.length === 0) {
+      emptyNotice.classList.remove('hidden');
+      grid.innerHTML = '';
+      return;
+    }
+    emptyNotice.classList.add('hidden');
+
+    let filtered = state.matches.filter(m => m.round === state.selectedRound);
+    if (state.quickFilter === 'german') filtered = filtered.filter(isGermanMatch);
+    if (state.quickFilter === 'open') filtered = filtered.filter(m => m.status === 'open');
+    if (state.quickFilter === 'finished') filtered = filtered.filter(m => m.status === 'finished');
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div class="match-card"><p style="color:var(--muted); font-size:13px;">Keine Spiele für diesen Filter in dieser Runde vorhanden.</p></div>`;
+      return;
+    }
+
+    const maxSets = getSetsToWin(state.selectedRound);
+
+    grid.innerHTML = filtered.map(m => {
+      const myPred = state.currentUser
+        ? state.predictions.find(p => p.user_id === state.currentUser.id && p.match_id === m.id)
+        : null;
+
+      const pts = calcMatchPoints(m, myPred);
+      const isLocked = m.status !== 'open' || !m.player1 || !m.player2;
+      const canInspectPeers = m.status === 'locked' || m.status === 'finished';
+      const p1Win = m.status === 'finished' && m.score1 > m.score2;
+      const p2Win = m.status === 'finished' && m.score2 > m.score1;
+      const dateStr = m.match_date || getDefaultMatchDate(m.round, m.match_order);
+
+      const matchPreds = state.predictions
+        .filter(p => p.match_id === m.id)
+        .map(p => {
+          const u = state.users.find(x => x.id === p.user_id);
+          const pPts = calcMatchPoints(m, p);
+          return {
+            name: u ? u.name : 'Mitspieler',
+            pred1: p.pred1,
+            pred2: p.pred2,
+            pts: pPts
+          };
+        })
+        .sort((a, b) => (b.pts ?? -1) - (a.pts ?? -1) || a.name.localeCompare(b.name));
+
+      const isPanelOpen = !!state.openPeers[m.id];
+
+      let statusBadge = `<span class="badge badge-open">Offen</span>`;
+      if (m.status === 'locked') statusBadge = `<span class="badge badge-locked">Gesperrt</span>`;
+      if (m.status === 'finished') statusBadge = `<span class="badge badge-finished">Beendet</span>`;
+
+      let ptsBadge = pts !== null ? `<span class="points-pill pts-${pts}">+${pts} Pkt</span>` : '';
+
+      let peersHtml = '';
+      if (canInspectPeers && isPanelOpen) {
+        if (matchPreds.length === 0) {
+          peersHtml = `<div class="peers-panel"><span style="color:var(--muted);">Noch keine Tipps zu diesem Spiel abgegeben.</span></div>`;
+        } else {
+          peersHtml = `<div class="peers-panel">` + matchPreds.map(mp => {
+            const mpBadge = mp.pts !== null ? `<span class="points-pill pts-${mp.pts}">+${mp.pts}</span>` : '';
+            return `
+              <div class="peer-row">
+                <span><b>${mp.name}</b></span>
+                <span style="display:inline-flex; align-items:center; gap:6px;">
+                  <span class="peer-score">${mp.pred1} : ${mp.pred2}</span>
+                  ${mpBadge}
+                </span>
+              </div>
+            `;
+          }).join('') + `</div>`;
+        }
+      }
+
+      return `
+        <div class="match-card ${isGermanMatch(m) ? 'german-highlight' : ''}">
+          <div class="match-meta">
+            <span>Spiel #${m.match_order} • First to ${maxSets} Sets</span>
+            ${statusBadge}
+          </div>
+          <div class="date-pill">📅 ${dateStr}</div>
+          <div class="players-row">
+            <div class="player-line ${p1Win ? 'winner' : ''}">
+              <span>${formatPlayer(m.player1, m.seed1)}</span>
+              <span class="actual-score">${m.score1 !== null ? m.score1 : '-'}</span>
+            </div>
+            <div class="player-line ${p2Win ? 'winner' : ''}">
+              <span>${formatPlayer(m.player2, m.seed2)}</span>
+              <span class="actual-score">${m.score2 !== null ? m.score2 : '-'}</span>
+            </div>
+          </div>
+          <div class="tip-bar">
+            <div class="tip-inputs">
+              <span style="font-size:11px; color:var(--muted);">Mein Tipp:</span>
+              <input type="number" min="0" max="${maxSets}" id="p1_${m.id}" value="${myPred ? myPred.pred1 : ''}" ${isLocked ? 'disabled' : ''} />
+              <span>:</span>
+              <input type="number" min="0" max="${maxSets}" id="p2_${m.id}" value="${myPred ? myPred.pred2 : ''}" ${isLocked ? 'disabled' : ''} />
+            </div>
+            ${ptsBadge}
+            ${!isLocked ? `<button class="btn" onclick="savePrediction('${m.id}', ${maxSets})">Tippen</button>` : ''}
+            ${canInspectPeers ? `<button class="peers-btn" onclick="togglePeersPanel('${m.id}')">${isPanelOpen ? 'Tipps zu' : `Tipps (${matchPreds.length})`}</button>` : ''}
+          </div>
+          ${peersHtml}
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.savePrediction = async (matchId, maxSets) => {
+    if (!state.currentUser) {
+      document.getElementById('authModal').classList.add('open');
+      return;
+    }
+    const v1 = parseInt(document.getElementById(`p1_${matchId}`).value, 10);
+    const v2 = parseInt(document.getElementById(`p2_${matchId}`).value, 10);
+
+    if (isNaN(v1) || isNaN(v2) || v1 < 0 || v2 < 0 || v1 > maxSets || v2 > maxSets || (v1 !== maxSets && v2 !== maxSets) || v1 === v2) {
+      alert(`Bitte ein gültiges Satzergebnis eingeben (ein Spieler muss exakt ${maxSets} Sätze gewinnen, z. B. ${maxSets}:1).`);
+      return;
+    }
+
+    const { error } = await sb.from('wm_predictions').upsert({
+      user_id: state.currentUser.id,
+      match_id: matchId,
+      pred1: v1,
+      pred2: v2,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id,match_id' });
+
+    if (error) {
+      alert('Fehler beim Speichern: ' + error.message);
+      return;
+    }
+    await loadAllData();
+  };
+
+  function renderBracketView() {
+    const grid = document.getElementById('bracketGrid');
+    const roundNames = ["Runde 1", "Runde 2", "Runde 3", "Achtelfinale", "Viertelfinale", "Halbfinale", "🏆 Finale"];
+
+    if (state.bracketHalf === 'german') {
+      const gerMatches = state.matches.filter(isGermanMatch);
+      grid.style.minWidth = '100%';
+      grid.innerHTML = `<div class="matches-grid" style="width:100%">` + gerMatches.map(m => {
+        const dateStr = m.match_date || getDefaultMatchDate(m.round, m.match_order);
+        return `
+          <div class="match-card german-highlight">
+            <div class="match-meta"><span>${roundNames[m.round - 1]}</span><span>${m.status}</span></div>
+            <div class="date-pill">📅 ${dateStr}</div>
+            <div class="player-line ${m.status === 'finished' && m.score1 > m.score2 ? 'winner' : ''}">
+              <span>${formatPlayer(m.player1, m.seed1)}</span><b>${m.score1 ?? '-'}</b>
+            </div>
+            <div class="player-line ${m.status === 'finished' && m.score2 > m.score1 ? 'winner' : ''}">
+              <span>${formatPlayer(m.player2, m.seed2)}</span><b>${m.score2 ?? '-'}</b>
+            </div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+      return;
+    }
+
+    grid.style.minWidth = '1360px';
+    let html = '';
+    for (let r = 1; r <= 7; r++) {
+      const colMatches = state.matches.filter(m =>
+        m.round === r && (m.half === state.bracketHalf || m.half === 'final')
+      );
+      html += `
+        <div class="bracket-col r-col-${r}">
+          <div class="bracket-col-title">${roundNames[r - 1]}</div>
+          <div class="bracket-nodes">
+            ${colMatches.map(m => {
+              const hasWin = m.status === 'finished' && m.score1 !== null && m.score2 !== null;
+              const w1 = hasWin && m.score1 > m.score2;
+              const w2 = hasWin && m.score2 > m.score1;
+              const g1 = GERMAN_PLAYERS.includes(m.player1) ? ' 🇩🇪' : '';
+              const g2 = GERMAN_PLAYERS.includes(m.player2) ? ' 🇩🇪' : '';
+              const rawDate = m.match_date || getDefaultMatchDate(m.round, m.match_order);
+              const shortDate = rawDate.split('(')[0].trim();
+              return `
+                <div class="b-node ${isGermanMatch(m) ? 'ger' : ''} ${hasWin ? 'has-winner' : ''} ${r === 7 ? 'final-node' : ''}">
+                  <div class="b-date">📅 ${shortDate}</div>
+                  <div class="b-row ${w1 ? 'win' : (hasWin ? 'loser' : '')}">
+                    <span>${w1 ? '▸ ' : ''}${m.seed1 ? '<b style="color:var(--gold-bright)">('+m.seed1+')</b> ' : ''}${m.player1 || '<span style="color:var(--muted)">TBD</span>'}${g1}</span>
+                    <span class="b-score">${m.score1 ?? ''}</span>
+                  </div>
+                  <div class="b-row ${w2 ? 'win' : (hasWin ? 'loser' : '')}">
+                    <span>${w2 ? '▸ ' : ''}${m.seed2 ? '<b style="color:var(--gold-bright)">('+m.seed2+')</b> ' : ''}${m.player2 || '<span style="color:var(--muted)">TBD</span>'}${g2}</span>
+                    <span class="b-score">${m.score2 ?? ''}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+    grid.innerHTML = html;
+  }
+
+  function renderLeaderboard() {
+    const finalMatch = state.matches.find(m => m.round === 7 && m.status === 'finished');
+    let worldChampion = null;
+    if (finalMatch) {
+      worldChampion = finalMatch.score1 > finalMatch.score2 ? finalMatch.player1 : finalMatch.player2;
+    }
+
+    const ranking = state.users.map(u => {
+      let exact = 0;
+      let tendency = 0;
+      let points = 0;
+
+      const userPreds = state.predictions.filter(p => p.user_id === u.id);
+      userPreds.forEach(p => {
+        const m = state.matches.find(x => x.id === p.match_id);
+        if (!m) return;
+        const pts = calcMatchPoints(m, p);
+        if (pts === 3) { exact++; points += 3; }
+        else if (pts === 1) { tendency++; points += 1; }
+      });
+
+      if (worldChampion && u.champion_pick === worldChampion) {
+        points += 5;
+      }
+
+      return { ...u, exact, tendency, points };
+    }).sort((a, b) => b.points - a.points || b.exact - a.exact);
+
+    const tbody = document.getElementById('leaderboardBody');
+    tbody.innerHTML = ranking.map((u, idx) => `
+      <tr>
+        <td><b>${idx + 1}.</b></td>
+        <td><b>${u.name}</b></td>
+        <td>${u.champion_pick || '-'}</td>
+        <td>${u.exact}</td>
+        <td>${u.tendency}</td>
+        <td style="color:var(--gold-bright); font-weight:900; font-size:15px;">${u.points}</td>
+      </tr>
+    `).join('');
+  }
+
+  document.getElementById('btnSeedTournament').onclick = async () => {
+    const pin = prompt('Admin-PIN zur Bestätigung eingeben (Standard: 1919):');
+    if (pin !== '1919') {
+      alert('Falsche Admin-PIN.');
+      return;
+    }
+
+    const rows = [];
+    ROUND1_DRAW.forEach((pair, idx) => {
+      const num = idx + 1;
+      const nextNum = Math.ceil(num / 2);
+      rows.push({
+        id: `R1_${String(num).padStart(2, '0')}`,
+        round: 1,
+        half: num <= 32 ? 'left' : 'right',
+        match_order: num,
+        match_date: getDefaultMatchDate(1, num),
+        player1: pair.p1,
+        seed1: pair.s1,
+        player2: pair.p2,
+        seed2: pair.s2,
+        status: 'open',
+        next_match_id: `R2_${String(nextNum).padStart(2, '0')}`,
+        next_slot: num % 2 === 1 ? 1 : 2
+      });
+    });
+
+    const counts = { 2: 32, 3: 16, 4: 8, 5: 4, 6: 2, 7: 1 };
+    for (let r = 2; r <= 7; r++) {
+      const cnt = counts[r];
+      for (let i = 1; i <= cnt; i++) {
+        const nextNum = Math.ceil(i / 2);
+        rows.push({
+          id: `R${r}_${String(i).padStart(2, '0')}`,
+          round: r,
+          half: r === 7 ? 'final' : (i <= cnt / 2 ? 'left' : 'right'),
+          match_order: i,
+          match_date: getDefaultMatchDate(r, i),
+          player1: null,
+          seed1: null,
+          player2: null,
+          seed2: null,
+          status: 'open',
+          next_match_id: r < 7 ? `R${r + 1}_${String(nextNum).padStart(2, '0')}` : null,
+          next_slot: r < 7 ? (i % 2 === 1 ? 1 : 2) : null
+        });
+      }
+    }
+
+    const { error } = await sb.from('wm_matches').upsert(rows);
+    if (error) {
+      alert('Fehler beim Initialisieren: ' + error.message);
+    } else {
+      alert('Alle 127 WM-Spiele inklusive Session-Guide-Terminen wurden gespeichert!');
+      await loadAllData();
+    }
+  };
+
+  document.getElementById('btnLockRound1').onclick = async () => {
+    const pin = prompt('Admin-PIN eingeben (1919):');
+    if (pin !== '1919') return;
+    await sb.from('wm_matches').update({ status: 'locked' }).eq('round', 1).eq('status', 'open');
+    await loadAllData();
+  };
+
+  function renderAdminView() {
+    const grid = document.getElementById('adminMatchesGrid');
+    const filtered = state.matches.filter(m => m.round === state.adminRound);
+    const maxSets = getSetsToWin(state.adminRound);
+
+    grid.innerHTML = filtered.map(m => {
+      const currentDate = m.match_date || getDefaultMatchDate(m.round, m.match_order);
+      return `
+        <div class="match-card ${isGermanMatch(m) ? 'german-highlight' : ''}">
+          <div class="match-meta">
+            <span>${m.id} • Status: <b>${m.status}</b></span>
+            <button class="btn btn-outline" style="padding:3px 8px; font-size:10px;" onclick="toggleLock('${m.id}', '${m.status}')">
+              ${m.status === 'open' ? '🔒 Sperren' : '🔓 Öffnen'}
+            </button>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="text" id="admDate_${m.id}" value="${currentDate}" placeholder="Datum & Uhrzeit..." style="flex:1; background:var(--bg); color:#7dd3fc; border:1px solid var(--border); border-radius:7px; padding:5px 8px; font-size:11px; font-weight:700;" />
+            <button class="btn btn-outline" style="padding:5px 8px; font-size:11px;" onclick="saveAdminDate('${m.id}')">Termin 💾</button>
+          </div>
+          <div class="player-line">
+            <span>${formatPlayer(m.player1, m.seed1)}</span>
+            <input type="number" min="0" max="${maxSets}" id="adm1_${m.id}" value="${m.score1 ?? ''}" style="width:46px; text-align:center; background:var(--bg); color:#fff; border:1px solid var(--border); border-radius:7px; padding:4px;" />
+          </div>
+          <div class="player-line">
+            <span>${formatPlayer(m.player2, m.seed2)}</span>
+            <input type="number" min="0" max="${maxSets}" id="adm2_${m.id}" value="${m.score2 ?? ''}" style="width:46px; text-align:center; background:var(--bg); color:#fff; border:1px solid var(--border); border-radius:7px; padding:4px;" />
+          </div>
+          <button class="btn" onclick="saveAdminResult('${m.id}')">Ergebnis speichern & Sieger vorrücken</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.saveAdminDate = async (matchId) => {
+    const newDate = document.getElementById(`admDate_${matchId}`).value.trim();
+    await sb.from('wm_matches').update({ match_date: newDate }).eq('id', matchId);
+    await loadAllData();
+  };
+
+  window.toggleLock = async (matchId, currentStatus) => {
+    const nextStatus = currentStatus === 'open' ? 'locked' : 'open';
+    await sb.from('wm_matches').update({ status: nextStatus }).eq('id', matchId);
+    await loadAllData();
+  };
+
+  window.saveAdminResult = async (matchId) => {
+    const match = state.matches.find(m => m.id === matchId);
+    const s1 = parseInt(document.getElementById(`adm1_${matchId}`).value, 10);
+    const s2 = parseInt(document.getElementById(`adm2_${matchId}`).value, 10);
+
+    if (isNaN(s1) || isNaN(s2) || s1 === s2) {
+      alert('Bitte gültige Satzzahlen für beide Spieler eingeben.');
+      return;
+    }
+
+    await sb.from('wm_matches').update({
+      score1: s1,
+      score2: s2,
+      status: 'finished'
+    }).eq('id', matchId);
+
+    if (match.next_match_id) {
+      const winnerName = s1 > s2 ? match.player1 : match.player2;
+      const winnerSeed = s1 > s2 ? match.seed1 : match.seed2;
+      const updatePayload = match.next_slot === 1
+        ? { player1: winnerName, seed1: winnerSeed }
+        : { player2: winnerName, seed2: winnerSeed };
+
+      await sb.from('wm_matches').update(updatePayload).eq('id', match.next_match_id);
+    }
+
+    await loadAllData();
+  };
+
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const tab = btn.dataset.tab;
+      ['matches', 'bracket', 'leaderboard', 'admin'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
+      });
+      renderAllViews();
+    };
+  });
+
+  document.querySelectorAll('#roundFilterBar .chip').forEach(c => {
+    c.onclick = () => {
+      document.querySelectorAll('#roundFilterBar .chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+      state.selectedRound = parseInt(c.dataset.round, 10);
+      renderMatchesView();
+    };
+  });
+
+  document.querySelectorAll('#quickFilterBar .chip').forEach(c => {
+    c.onclick = () => {
+      document.querySelectorAll('#quickFilterBar .chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+      state.quickFilter = c.dataset.qfilter;
+      renderMatchesView();
+    };
+  });
+
+  document.querySelectorAll('#bracketHalfBar .chip').forEach(c => {
+    c.onclick = () => {
+      document.querySelectorAll('#bracketHalfBar .chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+      state.bracketHalf = c.dataset.half;
+      renderBracketView();
+    };
+  });
+
+  document.querySelectorAll('#adminRoundBar .chip').forEach(c => {
+    c.onclick = () => {
+      document.querySelectorAll('#adminRoundBar .chip').forEach(x => x.classList.remove('active'));
+      c.classList.add('active');
+      state.adminRound = parseInt(c.dataset.around, 10);
+      renderAdminView();
+    };
+  });
+
+  function renderAllViews() {
+    renderMatchesView();
+    renderBracketView();
+    renderLeaderboard();
+    renderAdminView();
+  }
+
+  loadAllData();
+  setupRealtime();
+</script>
+</body>
+</html>
