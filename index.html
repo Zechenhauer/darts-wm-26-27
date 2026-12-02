@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090d16" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Webdesign Jürgen Schützendorf – Darts WM 2026/27 Tippspiel</title>
+  <title>Darts WM 2026/27 • Tippspiel & Turnierbaum – Webmanagement Jürgen Schützendorf</title>
   <link rel="icon" type="image/png" href="./logo01.png" />
   <link rel="apple-touch-icon" href="./logo01.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -76,28 +76,28 @@
       min-width: 0;
     }
     .brand-logo-wrap {
-      width: 46px;
       height: 46px;
-      border-radius: 12px;
-      background: linear-gradient(145deg, rgba(250, 204, 21, 0.2), rgba(21, 30, 48, 0.95));
-      border: 1.5px solid var(--gold);
-      box-shadow: 0 0 16px rgba(234, 179, 8, 0.24);
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
       flex-shrink: 0;
-      padding: 3px;
+      background: none;
+      border: none;
+      box-shadow: none;
+      padding: 0;
     }
     .brand-logo-img {
-      width: 100%;
       height: 100%;
+      width: auto;
+      max-width: 72px;
       object-fit: contain;
-      border-radius: 8px;
       display: block;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
     }
     .brand-fallback {
-      font-size: 21px;
+      font-size: 22px;
       line-height: 1;
     }
     .brand h1 {
@@ -211,12 +211,16 @@
       border-radius: 999px;
     }
     .info-body {
-      padding: 0 15px 14px;
+      padding: 12px 15px 14px;
       border-top: 1px solid rgba(56, 189, 248, 0.18);
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 10px;
-      padding-top: 12px;
+    }
+    @media (min-width: 960px) {
+      .info-body {
+        grid-template-columns: repeat(5, 1fr);
+      }
     }
     .info-step {
       background: rgba(9, 13, 22, 0.55);
@@ -525,6 +529,23 @@
       border: 1px solid rgba(245, 158, 11, 0.35);
     }
 
+    .award-col-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.24), rgba(168, 85, 247, 0.18));
+      color: var(--gold-bright);
+      border: 1px solid rgba(250, 204, 21, 0.48);
+    }
+    .award-col-empty {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
     /* Pott-Zähler */
     .pot-banner {
       display: flex;
@@ -546,6 +567,95 @@
     }
     .pot-meta {
       color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    /* Auszeichnungen S1-S16 & Runden */
+    .awards-card {
+      margin-top: 16px;
+      background: linear-gradient(180deg, var(--surface) 0%, var(--bg-elevated) 100%);
+      border: 1.5px solid rgba(250, 204, 21, 0.38);
+      box-shadow: var(--shadow-card);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .awards-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .awards-header h3 {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--gold-bright);
+    }
+    .awards-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .awards-section-title {
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #7dd3fc;
+      margin: 12px 0 7px;
+    }
+    .awards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 8px;
+    }
+    .award-tile {
+      background: var(--surface-2);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .award-tile.won {
+      border-color: rgba(250, 204, 21, 0.52);
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.13), var(--surface-2));
+    }
+    .award-tile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+    .award-tile-games {
+      color: #7dd3fc;
+      font-weight: 700;
+    }
+    .award-tile-time {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .award-tile-winner {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      margin-top: 2px;
+    }
+    .award-tile-pending {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      font-style: italic;
+      margin-top: 2px;
+    }
+    .award-tile-pts {
+      font-size: 10.5px;
+      color: #86efac;
       font-weight: 700;
     }
 
@@ -901,16 +1011,17 @@
       border: 1.5px solid rgba(148, 163, 184, 0.26);
       box-shadow: var(--shadow-card);
       border-radius: 14px;
-      overflow: hidden;
+      overflow-x: auto;
     }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
     th {
       background: var(--surface-2);
       color: var(--gold-bright);
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.4px;
+      white-space: nowrap;
     }
     tr:nth-child(even) td { background: rgba(255, 255, 255, 0.015); }
     tr:last-child td { border-bottom: none; }
@@ -1005,7 +1116,7 @@
       color: var(--gold-bright);
     }
     .mini-table th, .mini-table td {
-      padding: 8px 10px;
+      padding: 8px 9px;
       font-size: 12px;
     }
     .me-highlight td {
@@ -1103,15 +1214,15 @@
       <div class="brand-logo-wrap">
         <img
           src="./logo01.png"
-          alt="Webdesign Jürgen Schützendorf Logo"
+          alt="Webmanagement Jürgen Schützendorf Logo"
           class="brand-logo-img"
           onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
         />
         <span class="brand-fallback hidden">🎯</span>
       </div>
       <div>
-        <h1>Webdesign Jürgen Schützendorf</h1>
-        <small>Darts WM 2026/27 • Tippspiel & Turnierbaum</small>
+        <h1>Darts WM 2026/27 • Tippspiel & Turnierbaum</h1>
+        <small>Webmanagement Jürgen Schützendorf</small>
       </div>
     </div>
     <button class="login-cta logged-out" id="btnUserModal">
@@ -1147,6 +1258,10 @@
       <div class="info-step">
         <strong>4. 5 € Einsatz & Chat</strong>
         Der Einsatz beträgt <b>5 Euro</b>. Im Chat darunter könnt ihr kurz Zahlungen absprechen – keine sensiblen Daten (wie vollständige IBANs) dort posten.
+      </div>
+      <div class="info-step">
+        <strong>5. 🏅 Session- & Rundensiege</strong>
+        Wer in einer Session (<b>S1–S16</b>) oder Runde (<b>R1–Finale</b>) die meisten Punkte holt, erhält einen <b>🏅 Orden</b> (bei Gleichstand zählen zuerst exakte Tipps). Die Spalte <b>„🏅 Siege“</b> zählt alle Orden zusammen.
       </div>
     </div>
   </div>
@@ -1256,6 +1371,7 @@
             <th>#</th>
             <th>Mitspieler</th>
             <th>WM-Tipp</th>
+            <th>🏅 Siege</th>
             <th>Exakt</th>
             <th>Tendenz</th>
             <th>Punkte</th>
@@ -1324,6 +1440,7 @@
             <th>#</th>
             <th>Mitspieler</th>
             <th>WM-Tipp</th>
+            <th>🏅 Siege</th>
             <th>Exakt</th>
             <th>Punkte</th>
           </tr>
@@ -1333,8 +1450,22 @@
     </div>
   </section>
 
+  <!-- KACHEL FÜR SESSION- & RUNDEN-AUSZEICHNUNGEN (IMMER SICHTBAR UNTER DER TABELLE) -->
+  <section class="awards-card" id="awardsCard">
+    <div class="awards-header">
+      <h3>🏅 Session- & Runden-Auszeichnungen</h3>
+      <span class="awards-sub">Gleichstand: zuerst exakte Tipps im Abschnitt</span>
+    </div>
+
+    <div class="awards-section-title">Runde 1 Sessions (S1 – S16)</div>
+    <div class="awards-grid" id="sessionAwardsGrid"></div>
+
+    <div class="awards-section-title">Turnierrunden (Runde 1 – Finale)</div>
+    <div class="awards-grid" id="roundAwardsGrid"></div>
+  </section>
+
   <footer>
-    Webdesign Jürgen Schützendorf • Darts WM 2026/27 Tippspiel
+    Webmanagement Jürgen Schützendorf • Darts WM 2026/27 Tippspiel
   </footer>
 </div>
 
@@ -1353,7 +1484,7 @@
     <span>Tabelle</span>
   </button>
   <button class="nav-item" data-tab="admin">
-    <span class="icon">🛠️</span>
+    <span class="icon">🔒</span>
     <span>Admin</span>
   </button>
 </nav>
@@ -1383,6 +1514,8 @@
   const SUPABASE_ANON_KEY = 'sb_publishable_yXEueWILvAq-Vm2VfTuYyg_BIQeE1KK';
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+  const ADMIN_PIN = '1919';
+
   const GERMAN_PLAYERS = [
     "Gabriel Clemens", "Ricardo Pietreczko", "Daniel Klose",
     "Paul Krohne", "Martin Schindler", "Lukas Wenig",
@@ -1407,6 +1540,16 @@
     { code: "S14", short: "Fr 18.12. 20:00", from: 53, to: 56, label: "Fr, 18.12. • 20:00 Uhr (S14)" },
     { code: "S15", short: "Sa 19.12. 13:30", from: 57, to: 60, label: "Sa, 19.12. • 13:30 Uhr (S15)" },
     { code: "S16", short: "Sa 19.12. 20:00", from: 61, to: 64, label: "Sa, 19.12. • 20:00 Uhr (S16)" }
+  ];
+
+  const ROUND_META = [
+    { round: 1, title: "Runde 1 (gesamt)", sub: "64 Spiele • Bo5" },
+    { round: 2, title: "Runde 2", sub: "32 Spiele • Bo5" },
+    { round: 3, title: "Runde 3", sub: "16 Spiele • Bo7" },
+    { round: 4, title: "Achtelfinale", sub: "8 Spiele • Bo7" },
+    { round: 5, title: "Viertelfinale", sub: "4 Spiele • Bo9" },
+    { round: 6, title: "Halbfinale", sub: "2 Spiele • Bo11" },
+    { round: 7, title: "🏆 Finale", sub: "1 Spiel • Bo13" }
   ];
 
   function getDefaultMatchDate(round, matchOrder) {
@@ -1492,6 +1635,7 @@
 
   let state = {
     currentUser: JSON.parse(localStorage.getItem('wm_user') || 'null'),
+    adminUnlocked: sessionStorage.getItem('wm_admin_unlocked') === '1',
     users: [],
     matches: [],
     predictions: [],
@@ -1502,6 +1646,13 @@
     bracketHalf: 'left',
     adminRound: 1
   };
+
+  function updateAdminNavIcon() {
+    const iconEl = document.querySelector('.nav-item[data-tab="admin"] .icon');
+    if (iconEl) {
+      iconEl.textContent = state.adminUnlocked ? '🛠️' : '🔒';
+    }
+  }
 
   // Info-Box Aufklappen
   document.getElementById('btnToggleInfo').onclick = () => {
@@ -1545,6 +1696,7 @@
     }
 
     updateUserHeader();
+    updateAdminNavIcon();
     populatePlayerSelects();
     renderAllViews();
   }
@@ -1775,6 +1927,134 @@
     const predWinner = pred.pred1 > pred.pred2 ? 1 : 2;
     if (actualWinner === predWinner) return 1;
     return 0;
+  }
+
+  function evaluateSliceWinners(sliceMatches) {
+    const finishedInSlice = sliceMatches.filter(m => m.status === 'finished');
+    if (finishedInSlice.length === 0 || state.users.length === 0) {
+      return { status: 'pending', winners: [], points: 0, exact: 0 };
+    }
+
+    const stats = state.users.map(u => {
+      let pts = 0;
+      let exact = 0;
+      finishedInSlice.forEach(m => {
+        const p = state.predictions.find(x => x.user_id === u.id && x.match_id === m.id);
+        const mPts = calcMatchPoints(m, p);
+        if (mPts === 3) {
+          pts += 3;
+          exact += 1;
+        } else if (mPts === 1) {
+          pts += 1;
+        }
+      });
+      return { userId: u.id, name: u.name, pts, exact };
+    });
+
+    const best = [...stats].sort((a, b) => b.pts - a.pts || b.exact - a.exact)[0];
+    if (!best || best.pts <= 0) {
+      return { status: 'pending', winners: [], points: 0, exact: 0 };
+    }
+
+    const winners = stats.filter(s => s.pts === best.pts && s.exact === best.exact);
+    return {
+      status: 'won',
+      winners,
+      points: best.pts,
+      exact: best.exact
+    };
+  }
+
+  function computeUserAwardCounts() {
+    const counts = {};
+    state.users.forEach(u => { counts[u.id] = 0; });
+
+    const r1Matches = state.matches.filter(m => m.round === 1);
+    SESSION_GUIDE_R1.forEach(sess => {
+      const sessMatches = r1Matches.filter(m => m.match_order >= sess.from && m.match_order <= sess.to);
+      const res = evaluateSliceWinners(sessMatches);
+      if (res.status === 'won') {
+        res.winners.forEach(w => { counts[w.userId] = (counts[w.userId] || 0) + 1; });
+      }
+    });
+
+    ROUND_META.forEach(rm => {
+      const rMatches = state.matches.filter(m => m.round === rm.round);
+      const res = evaluateSliceWinners(rMatches);
+      if (res.status === 'won') {
+        res.winners.forEach(w => { counts[w.userId] = (counts[w.userId] || 0) + 1; });
+      }
+    });
+
+    return counts;
+  }
+
+  function renderAwardsSection() {
+    const sessGrid = document.getElementById('sessionAwardsGrid');
+    const roundGrid = document.getElementById('roundAwardsGrid');
+    const r1Matches = state.matches.filter(m => m.round === 1);
+
+    sessGrid.innerHTML = SESSION_GUIDE_R1.map(sess => {
+      const sessMatches = r1Matches.filter(m => m.match_order >= sess.from && m.match_order <= sess.to);
+      const gameCount = sessMatches.length > 0 ? sessMatches.length : (sess.to - sess.from + 1);
+      const gameLabel = `${gameCount} ${gameCount === 1 ? 'Spiel' : 'Spiele'}`;
+      const res = evaluateSliceWinners(sessMatches);
+
+      if (res.status !== 'won') {
+        return `
+          <div class="award-tile">
+            <div class="award-tile-top">
+              <span>${sess.code} <span class="award-tile-games">• ${gameLabel}</span></span>
+              <span class="award-tile-time">${sess.short}</span>
+            </div>
+            <div class="award-tile-pending">Noch kein Sieger</div>
+          </div>
+        `;
+      }
+
+      const namesText = res.winners.map(w => w.name).join(' & ');
+      const tieNote = res.winners.length > 1 ? ' (geteilt)' : '';
+      return `
+        <div class="award-tile won">
+          <div class="award-tile-top">
+            <span>🏅 ${sess.code} <span class="award-tile-games">• ${gameLabel}</span></span>
+            <span class="award-tile-time">${sess.short}</span>
+          </div>
+          <div class="award-tile-winner">${namesText}${tieNote}</div>
+          <div class="award-tile-pts">${res.points} Pkt • ${res.exact}x exakt</div>
+        </div>
+      `;
+    }).join('');
+
+    roundGrid.innerHTML = ROUND_META.map(rm => {
+      const rMatches = state.matches.filter(m => m.round === rm.round);
+      const res = evaluateSliceWinners(rMatches);
+
+      if (res.status !== 'won') {
+        return `
+          <div class="award-tile">
+            <div class="award-tile-top">
+              <span>${rm.title}</span>
+              <span class="award-tile-time">${rm.sub}</span>
+            </div>
+            <div class="award-tile-pending">Noch kein Sieger</div>
+          </div>
+        `;
+      }
+
+      const namesText = res.winners.map(w => w.name).join(' & ');
+      const tieNote = res.winners.length > 1 ? ' (geteilt)' : '';
+      return `
+        <div class="award-tile won">
+          <div class="award-tile-top">
+            <span>🏆 ${rm.title}</span>
+            <span class="award-tile-time">${rm.sub}</span>
+          </div>
+          <div class="award-tile-winner">${namesText}${tieNote}</div>
+          <div class="award-tile-pts">${res.points} Pkt • ${res.exact}x exakt</div>
+        </div>
+      `;
+    }).join('');
   }
 
   function renderPotBannerHtml() {
@@ -2042,6 +2322,9 @@
     document.getElementById('leaderboardPotBanner').innerHTML = potHtml;
     document.getElementById('bottomPotBanner').innerHTML = potHtml;
 
+    const awardCounts = computeUserAwardCounts();
+    renderAwardsSection();
+
     const finalMatch = state.matches.find(m => m.round === 7 && m.status === 'finished');
     let worldChampion = null;
     if (finalMatch) {
@@ -2066,15 +2349,15 @@
         points += 5;
       }
 
-      return { ...u, exact, tendency, points };
-    }).sort((a, b) => b.points - a.points || b.exact - a.exact || a.name.localeCompare(b.name));
+      return { ...u, exact, tendency, points, awards: awardCounts[u.id] || 0 };
+    }).sort((a, b) => b.points - a.points || b.exact - a.exact || b.awards - a.awards || a.name.localeCompare(b.name));
 
     const tbody = document.getElementById('leaderboardBody');
     const bottomBody = document.getElementById('bottomLeaderboardBody');
 
     if (ranking.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted); text-align:center;">Noch keine Mitspieler angemeldet.</td></tr>`;
-      bottomBody.innerHTML = `<tr><td colspan="5" style="color:var(--muted); text-align:center;">Noch keine Mitspieler angemeldet.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted); text-align:center;">Noch keine Mitspieler angemeldet.</td></tr>`;
+      bottomBody.innerHTML = `<tr><td colspan="6" style="color:var(--muted); text-align:center;">Noch keine Mitspieler angemeldet.</td></tr>`;
       return;
     }
 
@@ -2083,11 +2366,15 @@
       const paidTag = u.paid
         ? `<span class="paid-badge paid-yes">5 € ✓</span>`
         : `<span class="paid-badge paid-no">5 € offen</span>`;
+      const awardCell = u.awards > 0
+        ? `<span class="award-col-pill">🏅 ${u.awards}</span>`
+        : `<span class="award-col-empty">–</span>`;
       return `
         <tr class="${isMe ? 'me-highlight' : ''}">
           <td><b>${idx + 1}.</b></td>
           <td><b>${u.name}</b>${isMe ? ' <span style="color:var(--gold-bright); font-size:11px;">(Du)</span>' : ''}${paidTag}</td>
           <td>${u.champion_pick || '-'}</td>
+          <td>${awardCell}</td>
           <td>${u.exact}</td>
           <td>${u.tendency}</td>
           <td style="color:var(--gold-bright); font-weight:900; font-size:15px;">${u.points}</td>
@@ -2101,11 +2388,15 @@
       const paidTag = u.paid
         ? `<span class="paid-badge paid-yes">5 € ✓</span>`
         : `<span class="paid-badge paid-no">5 € offen</span>`;
+      const awardCell = u.awards > 0
+        ? `<span class="award-col-pill">🏅 ${u.awards}</span>`
+        : `<span class="award-col-empty">–</span>`;
       return `
         <tr class="${isMe ? 'me-highlight' : ''}">
           <td><b>${medal}</b></td>
           <td><b>${u.name}</b>${isMe ? ' <span style="color:var(--gold-bright); font-size:10px;">(Du)</span>' : ''}${paidTag}</td>
           <td style="color:var(--muted);">${u.champion_pick || '-'}</td>
+          <td>${awardCell}</td>
           <td>${u.exact}</td>
           <td style="color:var(--gold-bright); font-weight:900;">${u.points}</td>
         </tr>
@@ -2114,8 +2405,7 @@
   }
 
   window.togglePaidStatus = async (userId, currentPaid) => {
-    const pin = prompt('Admin-PIN eingeben (1919):');
-    if (pin !== '1919') return;
+    if (!state.adminUnlocked) return;
     await sb.from('wm_users').update({ paid: !currentPaid }).eq('id', userId);
     await loadAllData();
   };
@@ -2138,8 +2428,7 @@
   }
 
   window.toggleSessionLock = async (sessionCode, shouldLock) => {
-    const pin = prompt('Admin-PIN eingeben (1919):');
-    if (pin !== '1919') return;
+    if (!state.adminUnlocked) return;
 
     const sess = SESSION_GUIDE_R1.find(s => s.code === sessionCode);
     if (!sess) return;
@@ -2191,11 +2480,7 @@
   }
 
   document.getElementById('btnSeedTournament').onclick = async () => {
-    const pin = prompt('Admin-PIN zur Bestätigung eingeben (Standard: 1919):');
-    if (pin !== '1919') {
-      alert('Falsche Admin-PIN.');
-      return;
-    }
+    if (!state.adminUnlocked) return;
 
     const rows = [];
     ROUND1_DRAW.forEach((pair, idx) => {
@@ -2249,8 +2534,7 @@
   };
 
   document.getElementById('btnLockRound1').onclick = async () => {
-    const pin = prompt('Admin-PIN eingeben (1919):');
-    if (pin !== '1919') return;
+    if (!state.adminUnlocked) return;
     await sb.from('wm_matches').update({ status: 'locked' }).eq('round', 1).eq('status', 'open');
     await loadAllData();
   };
@@ -2291,18 +2575,21 @@
   }
 
   window.saveAdminDate = async (matchId) => {
+    if (!state.adminUnlocked) return;
     const newDate = document.getElementById(`admDate_${matchId}`).value.trim();
     await sb.from('wm_matches').update({ match_date: newDate }).eq('id', matchId);
     await loadAllData();
   };
 
   window.toggleLock = async (matchId, currentStatus) => {
+    if (!state.adminUnlocked) return;
     const nextStatus = currentStatus === 'open' ? 'locked' : 'open';
     await sb.from('wm_matches').update({ status: nextStatus }).eq('id', matchId);
     await loadAllData();
   };
 
   window.saveAdminResult = async (matchId) => {
+    if (!state.adminUnlocked) return;
     const match = state.matches.find(m => m.id === matchId);
     const s1 = parseInt(document.getElementById(`adm1_${matchId}`).value, 10);
     const s2 = parseInt(document.getElementById(`adm2_${matchId}`).value, 10);
@@ -2332,6 +2619,17 @@
   };
 
   window.switchToTab = (tab) => {
+    if (tab === 'admin' && !state.adminUnlocked) {
+      const entered = prompt('Admin-Passwort eingeben:');
+      if (entered !== ADMIN_PIN) {
+        if (entered !== null) alert('Falsches Admin-Passwort.');
+        return;
+      }
+      state.adminUnlocked = true;
+      sessionStorage.setItem('wm_admin_unlocked', '1');
+      updateAdminNavIcon();
+    }
+
     document.querySelectorAll('.nav-item').forEach(b => {
       b.classList.toggle('active', b.dataset.tab === tab);
     });
@@ -2339,6 +2637,7 @@
       document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
     });
     document.getElementById('bottomStandingsCard').classList.toggle('hidden', tab === 'leaderboard');
+    document.getElementById('awardsCard').classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     renderAllViews();
   };
