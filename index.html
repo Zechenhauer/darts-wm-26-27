@@ -438,7 +438,7 @@
     /* Match Cards mit dezentem Doppel-Rahmen */
     .matches-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(325px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(335px, 1fr));
       gap: 14px;
     }
     .match-card {
@@ -491,6 +491,13 @@
       color: var(--muted);
       font-weight: 600;
     }
+    .sub-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .date-pill {
       display: inline-flex;
       align-items: center;
@@ -503,6 +510,16 @@
       font-size: 11px;
       font-weight: 700;
       width: fit-content;
+    }
+    .tipico-source-tag {
+      font-size: 10px;
+      font-weight: 800;
+      color: #fda4af;
+      background: rgba(225, 29, 72, 0.15);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      padding: 2px 7px;
+      border-radius: 7px;
+      letter-spacing: 0.2px;
     }
     .badge {
       padding: 3px 9px;
@@ -670,12 +687,43 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       background: var(--surface-2);
       border: 1px solid rgba(148, 163, 184, 0.14);
       padding: 8px 11px;
       border-radius: 10px;
       font-size: 14px;
     }
+    .player-name-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+    .player-right-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .odds-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      padding: 2px 7px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #cbd5e1;
+    }
+    .odds-pill.odds-fav {
+      background: rgba(225, 29, 72, 0.16);
+      border-color: rgba(244, 63, 94, 0.48);
+      color: #fda4af;
+    }
+
     .player-line.fav-player {
       background: linear-gradient(90deg, rgba(56, 189, 248, 0.24), var(--surface-2));
       border-color: rgba(56, 189, 248, 0.72);
@@ -1449,7 +1497,7 @@
     <div class="match-card" style="margin-bottom:14px;">
       <h3 style="color:var(--gold-bright); font-size:15px; font-weight:800;">⚙️ Turnier-Verwaltung (Admin)</h3>
       <p style="font-size:12px; color:var(--muted);">
-        Initialisiert alle 127 Spiele inklusive Datum & MEZ-Anwurfzeiten aus dem offiziellen Session Guide. Ab Runde 2 kannst du hier das exakte Datum pro Spiel anpassen.
+        Initialisiert alle 127 Spiele inklusive Datum, MEZ-Anwurfzeiten und Tipico-Quoten. Ab Runde 2 kannst du hier Termine und neue Tipico-Quoten pro Spiel anpassen.
       </p>
       <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;">
         <button class="btn" id="btnSeedTournament">1. Alle 127 WM-Spiele + Termine speichern</button>
@@ -1511,7 +1559,7 @@
   </section>
 
   <footer>
-    Webmanagement Jürgen Schützendorf • Darts WM 2026/27 Tippspiel
+    Webmanagement Jürgen Schützendorf • Darts WM 2026/27 Tippspiel • Quoten: Tipico (Stand 02.12.2026)
   </footer>
 </div>
 
@@ -1612,71 +1660,72 @@
     return "";
   }
 
+  // Runde 1 inklusive Tipico-Quoten (o1 / o2, Stand 02.12.2026)
   const ROUND1_DRAW = [
-    { p1: "Luke Littler", s1: 1, p2: "Christian Kist", s2: null },
-    { p1: "Maik Kuivenhoven", s1: null, p2: "Adam Sevada", s2: null },
-    { p1: "Joe Cullen", s1: 32, p2: "Tommy Morris", s2: null },
-    { p1: "Scott Williams", s1: null, p2: "Jeffrey de Zwaan", s2: null },
-    { p1: "Chris Dobey", s1: 16, p2: "Cor Dekker", s2: null },
-    { p1: "Ian White", s1: null, p2: "Kam Weng Cheng", s2: null },
-    { p1: "Kevin Doets", s1: 17, p2: "Dawid Herberg", s2: null },
-    { p1: "Connor Scutt", s1: null, p2: "Carl Wilson", s2: null },
-    { p1: "James Wade", s1: 8, p2: "Beau Greaves", s2: null },
-    { p1: "Gabriel Clemens", s1: null, p2: "Mal Cuming", s2: null },
-    { p1: "Cameron Menzies", s1: 25, p2: "Jack Drayton", s2: null },
-    { p1: "Jeffrey de Graaf", s1: null, p2: "David Fidler", s2: null },
-    { p1: "Nathan Aspinall", s1: 9, p2: "Jimmy van Schie", s2: null },
-    { p1: "Callan Rydz", s1: null, p2: "Kaya Baysal", s2: null },
-    { p1: "Rob Cross", s1: 24, p2: "Derek Coulson", s2: null },
-    { p1: "Ricardo Pietreczko", s1: null, p2: "Daniel Klose", s2: null },
-    { p1: "Luke Humphries", s1: 4, p2: "Owen Bates", s2: null },
-    { p1: "Bradley Brooks", s1: null, p2: "Paul Krohne", s2: null },
-    { p1: "William O'Connor", s1: 29, p2: "Lihao Wen", s2: null },
-    { p1: "Ritchie Edhouse", s1: null, p2: "Darius Labanauskas", s2: null },
-    { p1: "Josh Rock", s1: 13, p2: "Adam Gawlas", s2: null },
-    { p1: "James Hurrell", s1: null, p2: "Charlie Manby", s2: null },
-    { p1: "Jermaine Wattimena", s1: 20, p2: "Jesus Salate", s2: null },
-    { p1: "Ricky Evans", s1: null, p2: "Darryl Pilgrim", s2: null },
-    { p1: "Jonny Clayton", s1: 5, p2: "Joe Hunt", s2: null },
-    { p1: "Cristo Reyes", s1: null, p2: "Archie Self", s2: null },
-    { p1: "Andrew Gilding", s1: 28, p2: "Lok Yin Lee", s2: null },
-    { p1: "Kim Huybrechts", s1: null, p2: "Haruki Muramatsu", s2: null },
-    { p1: "Martin Schindler", s1: 12, p2: "Mario Vandenbogaerde", s2: null },
-    { p1: "Karel Sedlacek", s1: null, p2: "David Munyua", s2: null },
-    { p1: "Krzysztof Ratajski", s1: 21, p2: "Jim Long", s2: null },
-    { p1: "Sebastian Bialecki", s1: null, p2: "Christian Perez", s2: null },
-    { p1: "Gian van Veen", s1: 2, p2: "Fred Krueger", s2: null },
-    { p1: "Peter Wright", s1: null, p2: "Henry Coates", s2: null },
-    { p1: "Daryl Gurney", s1: 31, p2: "Andras Borbely", s2: null },
-    { p1: "Mensur Suljovic", s1: null, p2: "Stef Kosters", s2: null },
-    { p1: "Danny Noppert", s1: 15, p2: "Brayden Hall", s2: null },
-    { p1: "Justin Hood", s1: null, p2: "Daniel Larsson", s2: null },
-    { p1: "Gary Anderson", s1: 18, p2: "Jurjen van der Velde", s2: null },
-    { p1: "Michael Smith", s1: null, p2: "Brody Klinge", s2: null },
-    { p1: "Ross Smith", s1: 7, p2: "Rusty-Jake Rodriguez", s2: null },
-    { p1: "Rob Owen", s1: null, p2: "David Cameron", s2: null },
-    { p1: "Niels Zonneveld", s1: 26, p2: "Gary Mawson", s2: null },
-    { p1: "Madars Razma", s1: null, p2: "Paolo Nebrida", s2: null },
-    { p1: "Stephen Bunting", s1: 10, p2: "Motomu Sakai", s2: null },
-    { p1: "Lukas Wenig", s1: null, p2: "Vicky Pruim", s2: null },
-    { p1: "Dirk van Duijvenbode", s1: 23, p2: "Rudie van Staden", s2: null },
-    { p1: "Raymond van Barneveld", s1: null, p2: "Gemma Hayter", s2: null },
-    { p1: "Gerwyn Price", s1: 3, p2: "Raymond Smith", s2: null },
-    { p1: "Alan Soutar", s1: null, p2: "Alexander Merkx", s2: null },
-    { p1: "Niko Springer", s1: 30, p2: "Tom Bissell", s2: null },
-    { p1: "Brendan Dolan", s1: null, p2: "Ryuta Arihara", s2: null },
-    { p1: "Ryan Searle", s1: 14, p2: "Tom Sykes", s2: null },
-    { p1: "Mickey Mansell", s1: null, p2: "Cam Crabtree", s2: null },
-    { p1: "Luke Woodhouse", s1: 19, p2: "Ben Robb", s2: null },
-    { p1: "Richard Veenstra", s1: null, p2: "Man Lok Leung", s2: null },
-    { p1: "Michael van Gerwen", s1: 6, p2: "Jose Marques", s2: null },
-    { p1: "Keane Barry", s1: null, p2: "Fallon Sherrock", s2: null },
-    { p1: "Ryan Joyce", s1: 27, p2: "Leon Weber", s2: null },
-    { p1: "Mike De Decker", s1: null, p2: "Nitin Kumar", s2: null },
-    { p1: "Wessel Nijman", s1: 11, p2: "Jamai van den Herik", s2: null },
-    { p1: "Max Hopp", s1: null, p2: "Greg Ritchie", s2: null },
-    { p1: "Damon Heta", s1: 22, p2: "Anton Ostlund", s2: null },
-    { p1: "Dave Chisnall", s1: null, p2: "Lisa Ashton", s2: null }
+    { p1: "Luke Littler", s1: 1, o1: "1,04", p2: "Christian Kist", s2: null, o2: "10,00" },
+    { p1: "Maik Kuivenhoven", s1: null, o1: "1,37", p2: "Adam Sevada", s2: null, o2: "3,00" },
+    { p1: "Joe Cullen", s1: 32, o1: "2,20", p2: "Tommy Morris", s2: null, o2: "1,65" },
+    { p1: "Scott Williams", s1: null, o1: "1,52", p2: "Jeffrey de Zwaan", s2: null, o2: "2,50" },
+    { p1: "Chris Dobey", s1: 16, o1: "1,17", p2: "Cor Dekker", s2: null, o2: "4,90" },
+    { p1: "Ian White", s1: null, o1: "1,22", p2: "Kam Weng Cheng", s2: null, o2: "4,20" },
+    { p1: "Kevin Doets", s1: 17, o1: "1,04", p2: "Dawid Herberg", s2: null, o2: "10,00" },
+    { p1: "Connor Scutt", s1: null, o1: "1,35", p2: "Carl Wilson", s2: null, o2: "3,10" },
+    { p1: "James Wade", s1: 8, o1: "1,42", p2: "Beau Greaves", s2: null, o2: "2,80" },
+    { p1: "Gabriel Clemens", s1: null, o1: "1,37", p2: "Mal Cuming", s2: null, o2: "3,00" },
+    { p1: "Cameron Menzies", s1: 25, o1: "1,30", p2: "Jack Drayton", s2: null, o2: "3,40" },
+    { p1: "Jeffrey de Graaf", s1: null, o1: "1,15", p2: "David Fidler", s2: null, o2: "5,20" },
+    { p1: "Nathan Aspinall", s1: 9, o1: "1,22", p2: "Jimmy van Schie", s2: null, o2: "4,20" },
+    { p1: "Callan Rydz", s1: null, o1: "1,18", p2: "Kaya Baysal", s2: null, o2: "4,70" },
+    { p1: "Rob Cross", s1: 24, o1: "1,40", p2: "Derek Coulson", s2: null, o2: "2,90" },
+    { p1: "Ricardo Pietreczko", s1: null, o1: "1,75", p2: "Daniel Klose", s2: null, o2: "2,05" },
+    { p1: "Luke Humphries", s1: 4, o1: "1,07", p2: "Owen Bates", s2: null, o2: "8,00" },
+    { p1: "Bradley Brooks", s1: null, o1: "1,45", p2: "Paul Krohne", s2: null, o2: "2,70" },
+    { p1: "William O'Connor", s1: 29, o1: "1,11", p2: "Lihao Wen", s2: null, o2: "6,20" },
+    { p1: "Ritchie Edhouse", s1: null, o1: "2,05", p2: "Darius Labanauskas", s2: null, o2: "1,75" },
+    { p1: "Josh Rock", s1: 13, o1: "1,25", p2: "Adam Gawlas", s2: null, o2: "3,90" },
+    { p1: "James Hurrell", s1: null, o1: "2,15", p2: "Charlie Manby", s2: null, o2: "1,67" },
+    { p1: "Jermaine Wattimena", s1: 20, o1: "1,07", p2: "Jesus Salate", s2: null, o2: "7,80" },
+    { p1: "Ricky Evans", s1: null, o1: "1,72", p2: "Darryl Pilgrim", s2: null, o2: "2,10" },
+    { p1: "Jonny Clayton", s1: 5, o1: "1,22", p2: "Joe Hunt", s2: null, o2: "4,10" },
+    { p1: "Cristo Reyes", s1: null, o1: "1,67", p2: "Archie Self", s2: null, o2: "2,15" },
+    { p1: "Andrew Gilding", s1: 28, o1: "1,15", p2: "Lok Yin Lee", s2: null, o2: "5,20" },
+    { p1: "Kim Huybrechts", s1: null, o1: "1,25", p2: "Haruki Muramatsu", s2: null, o2: "3,90" },
+    { p1: "Martin Schindler", s1: 12, o1: "1,22", p2: "Mario Vandenbogaerde", s2: null, o2: "4,10" },
+    { p1: "Karel Sedlacek", s1: null, o1: "1,13", p2: "David Munyua", s2: null, o2: "5,70" },
+    { p1: "Krzysztof Ratajski", s1: 21, o1: "1,22", p2: "Jim Long", s2: null, o2: "4,20" },
+    { p1: "Sebastian Bialecki", s1: null, o1: "1,25", p2: "Christian Perez", s2: null, o2: "3,80" },
+    { p1: "Gian van Veen", s1: 2, o1: "1,09", p2: "Fred Krueger", s2: null, o2: "7,00" },
+    { p1: "Peter Wright", s1: null, o1: "2,90", p2: "Henry Coates", s2: null, o2: "1,40" },
+    { p1: "Daryl Gurney", s1: 31, o1: "1,15", p2: "Andras Borbely", s2: null, o2: "5,20" },
+    { p1: "Mensur Suljovic", s1: null, o1: "1,30", p2: "Stef Kosters", s2: null, o2: "3,40" },
+    { p1: "Danny Noppert", s1: 15, o1: "1,10", p2: "Brayden Hall", s2: null, o2: "6,50" },
+    { p1: "Justin Hood", s1: null, o1: "1,35", p2: "Daniel Larsson", s2: null, o2: "3,10" },
+    { p1: "Gary Anderson", s1: 18, o1: "1,17", p2: "Jurjen van der Velde", s2: null, o2: "4,90" },
+    { p1: "Michael Smith", s1: null, o1: "1,14", p2: "Brody Klinge", s2: null, o2: "5,50" },
+    { p1: "Ross Smith", s1: 7, o1: "1,17", p2: "Rusty-Jake Rodriguez", s2: null, o2: "4,90" },
+    { p1: "Rob Owen", s1: null, o1: "1,50", p2: "David Cameron", s2: null, o2: "2,55" },
+    { p1: "Niels Zonneveld", s1: 26, o1: "1,12", p2: "Gary Mawson", s2: null, o2: "6,00" },
+    { p1: "Madars Razma", s1: null, o1: "1,32", p2: "Paolo Nebrida", s2: null, o2: "3,30" },
+    { p1: "Stephen Bunting", s1: 10, o1: "1,12", p2: "Motomu Sakai", s2: null, o2: "6,00" },
+    { p1: "Lukas Wenig", s1: null, o1: "1,08", p2: "Vicky Pruim", s2: null, o2: "7,50" },
+    { p1: "Dirk van Duijvenbode", s1: 23, o1: "1,04", p2: "Rudie van Staden", s2: null, o2: "10,00" },
+    { p1: "Raymond van Barneveld", s1: null, o1: "1,17", p2: "Gemma Hayter", s2: null, o2: "4,90" },
+    { p1: "Gerwyn Price", s1: 3, o1: "1,06", p2: "Raymond Smith", s2: null, o2: "8,50" },
+    { p1: "Alan Soutar", s1: null, o1: "1,40", p2: "Alexander Merkx", s2: null, o2: "2,90" },
+    { p1: "Niko Springer", s1: 30, o1: "1,75", p2: "Tom Bissell", s2: null, o2: "2,05" },
+    { p1: "Brendan Dolan", s1: null, o1: "1,25", p2: "Ryuta Arihara", s2: null, o2: "3,90" },
+    { p1: "Ryan Searle", s1: 14, o1: "1,20", p2: "Tom Sykes", s2: null, o2: "4,40" },
+    { p1: "Mickey Mansell", s1: null, o1: "2,25", p2: "Cam Crabtree", s2: null, o2: "1,62" },
+    { p1: "Luke Woodhouse", s1: 19, o1: "1,15", p2: "Ben Robb", s2: null, o2: "5,20" },
+    { p1: "Richard Veenstra", s1: null, o1: "1,28", p2: "Man Lok Leung", s2: null, o2: "3,60" },
+    { p1: "Michael van Gerwen", s1: 6, o1: "1,05", p2: "Jose Marques", s2: null, o2: "9,50" },
+    { p1: "Keane Barry", s1: null, o1: "1,45", p2: "Fallon Sherrock", s2: null, o2: "2,70" },
+    { p1: "Ryan Joyce", s1: 27, o1: "1,30", p2: "Leon Weber", s2: null, o2: "3,40" },
+    { p1: "Mike De Decker", s1: null, o1: "1,08", p2: "Nitin Kumar", s2: null, o2: "7,50" },
+    { p1: "Wessel Nijman", s1: 11, o1: "1,13", p2: "Jamai van den Herik", s2: null, o2: "5,70" },
+    { p1: "Max Hopp", s1: null, o1: "1,67", p2: "Greg Ritchie", s2: null, o2: "2,15" },
+    { p1: "Damon Heta", s1: 22, o1: "1,12", p2: "Anton Ostlund", s2: null, o2: "6,00" },
+    { p1: "Dave Chisnall", s1: null, o1: "1,14", p2: "Lisa Ashton", s2: null, o2: "5,50" }
   ];
 
   let state = {
@@ -1686,12 +1735,34 @@
     matches: [],
     predictions: [],
     chatMessages: [],
+    localOdds: JSON.parse(localStorage.getItem('wm_tipico_odds') || '{}'),
     openPeers: {},
     selectedRound: 1,
     quickFilter: 'all',
     bracketHalf: 'left',
     adminRound: 1
   };
+
+  function getMatchOdds(m) {
+    const manual = state.localOdds[m.id];
+    if (manual && (manual.o1 || manual.o2)) {
+      return { o1: manual.o1 || '', o2: manual.o2 || '' };
+    }
+    if (m.odds1 || m.odds2) {
+      return { o1: m.odds1 || '', o2: m.odds2 || '' };
+    }
+    if (m.round === 1 && m.match_order >= 1 && m.match_order <= ROUND1_DRAW.length) {
+      const r1 = ROUND1_DRAW[m.match_order - 1];
+      return { o1: r1.o1 || '', o2: r1.o2 || '' };
+    }
+    return { o1: '', o2: '' };
+  }
+
+  function parseOddFloat(str) {
+    if (!str) return null;
+    const val = parseFloat(String(str).replace(',', '.'));
+    return isNaN(val) ? null : val;
+  }
 
   function updateAdminNavIcon() {
     const iconEl = document.querySelector('.nav-item[data-tab="admin"] .icon');
@@ -2194,6 +2265,17 @@
       const p2Win = m.status === 'finished' && m.score2 > m.score1;
       const dateStr = m.match_date || getDefaultMatchDate(m.round, m.match_order);
 
+      const { o1, o2 } = getMatchOdds(m);
+      const f1 = parseOddFloat(o1);
+      const f2 = parseOddFloat(o2);
+      const o1IsFav = f1 !== null && (f2 === null || f1 <= f2);
+      const o2IsFav = f2 !== null && (f1 === null || f2 < f1);
+      const hasOdds = Boolean(o1 || o2);
+
+      const o1Html = o1 ? `<span class="odds-pill ${o1IsFav ? 'odds-fav' : ''}" title="Tipico Siegquote">${o1}</span>` : '';
+      const o2Html = o2 ? `<span class="odds-pill ${o2IsFav ? 'odds-fav' : ''}" title="Tipico Siegquote">${o2}</span>` : '';
+      const tipicoTagHtml = hasOdds ? `<span class="tipico-source-tag">Tipico</span>` : '';
+
       const matchPreds = state.predictions
         .filter(p => p.match_id === m.id)
         .map(p => {
@@ -2273,15 +2355,24 @@
             <span>Spiel #${m.match_order} • First to ${maxSets} Sets</span>
             ${statusBadge}
           </div>
-          <div class="date-pill">📅 ${dateStr}</div>
+          <div class="sub-meta-row">
+            <div class="date-pill">📅 ${dateStr}</div>
+            ${tipicoTagHtml}
+          </div>
           <div class="players-row">
             <div class="${p1Classes}">
-              <span>${formatPlayer(m.player1, m.seed1)}</span>
-              <span class="actual-score">${m.score1 !== null ? m.score1 : '-'}</span>
+              <span class="player-name-wrap">${formatPlayer(m.player1, m.seed1)}</span>
+              <span class="player-right-group">
+                ${o1Html}
+                <span class="actual-score">${m.score1 !== null ? m.score1 : '-'}</span>
+              </span>
             </div>
             <div class="${p2Classes}">
-              <span>${formatPlayer(m.player2, m.seed2)}</span>
-              <span class="actual-score">${m.score2 !== null ? m.score2 : '-'}</span>
+              <span class="player-name-wrap">${formatPlayer(m.player2, m.seed2)}</span>
+              <span class="player-right-group">
+                ${o2Html}
+                <span class="actual-score">${m.score2 !== null ? m.score2 : '-'}</span>
+              </span>
             </div>
           </div>
           <div class="tip-bar">
@@ -2339,6 +2430,9 @@
       grid.style.minWidth = '100%';
       grid.innerHTML = `<div class="matches-grid" style="width:100%">` + gerMatches.map(m => {
         const dateStr = m.match_date || getDefaultMatchDate(m.round, m.match_order);
+        const { o1, o2 } = getMatchOdds(m);
+        const o1Html = o1 ? `<span class="odds-pill">${o1}</span>` : '';
+        const o2Html = o2 ? `<span class="odds-pill">${o2}</span>` : '';
         const p1Fav = isFavoritePlayer(m.player1);
         const p2Fav = isFavoritePlayer(m.player2);
         const p1Champ = isChampionPick(m.player1);
@@ -2354,12 +2448,17 @@
         return `
           <div class="${cardCls}">
             <div class="match-meta"><span>${roundNames[m.round - 1]}</span><span>${m.status}</span></div>
-            <div class="date-pill">📅 ${dateStr}</div>
+            <div class="sub-meta-row">
+              <div class="date-pill">📅 ${dateStr}</div>
+              ${(o1 || o2) ? `<span class="tipico-source-tag">Tipico</span>` : ''}
+            </div>
             <div class="${r1Cls}">
-              <span>${formatPlayer(m.player1, m.seed1)}</span><b>${m.score1 ?? '-'}</b>
+              <span class="player-name-wrap">${formatPlayer(m.player1, m.seed1)}</span>
+              <span class="player-right-group">${o1Html}<b>${m.score1 ?? '-'}</b></span>
             </div>
             <div class="${r2Cls}">
-              <span>${formatPlayer(m.player2, m.seed2)}</span><b>${m.score2 ?? '-'}</b>
+              <span class="player-name-wrap">${formatPlayer(m.player2, m.seed2)}</span>
+              <span class="player-right-group">${o2Html}<b>${m.score2 ?? '-'}</b></span>
             </div>
           </div>
         `;
@@ -2655,6 +2754,7 @@
 
     grid.innerHTML = filtered.map(m => {
       const currentDate = m.match_date || getDefaultMatchDate(m.round, m.match_order);
+      const { o1, o2 } = getMatchOdds(m);
       return `
         <div class="match-card ${isGermanMatch(m) ? 'german-highlight' : ''}">
           <div class="match-meta">
@@ -2666,6 +2766,12 @@
           <div style="display:flex; gap:6px; align-items:center;">
             <input type="text" id="admDate_${m.id}" value="${currentDate}" placeholder="Datum & Uhrzeit..." style="flex:1; background:var(--bg); color:#7dd3fc; border:1px solid var(--border); border-radius:7px; padding:5px 8px; font-size:11px; font-weight:700;" />
             <button class="btn btn-outline" style="padding:5px 8px; font-size:11px;" onclick="saveAdminDate('${m.id}')">Termin 💾</button>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span style="font-size:11px; color:#fda4af; font-weight:800;">Tipico:</span>
+            <input type="text" id="admOdd1_${m.id}" value="${o1}" placeholder="Q1 (z.B. 1,45)" style="width:74px; text-align:center; background:var(--bg); color:#fda4af; border:1px solid var(--border); border-radius:7px; padding:4px 6px; font-size:11px; font-weight:700;" />
+            <input type="text" id="admOdd2_${m.id}" value="${o2}" placeholder="Q2 (z.B. 2,70)" style="width:74px; text-align:center; background:var(--bg); color:#fda4af; border:1px solid var(--border); border-radius:7px; padding:4px 6px; font-size:11px; font-weight:700;" />
+            <button class="btn btn-outline" style="padding:4px 8px; font-size:11px; margin-left:auto;" onclick="saveAdminOdds('${m.id}')">Quoten 💾</button>
           </div>
           <div class="player-line">
             <span>${formatPlayer(m.player1, m.seed1)}</span>
@@ -2680,6 +2786,15 @@
       `;
     }).join('');
   }
+
+  window.saveAdminOdds = (matchId) => {
+    if (!state.adminUnlocked) return;
+    const o1 = document.getElementById(`admOdd1_${matchId}`).value.trim();
+    const o2 = document.getElementById(`admOdd2_${matchId}`).value.trim();
+    state.localOdds[matchId] = { o1, o2 };
+    localStorage.setItem('wm_tipico_odds', JSON.stringify(state.localOdds));
+    renderAllViews();
+  };
 
   window.saveAdminDate = async (matchId) => {
     if (!state.adminUnlocked) return;
