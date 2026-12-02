@@ -345,6 +345,52 @@
       border-color: var(--gold-bright);
     }
 
+    /* Aufklappbare Preisgeld-Kachel (Grün/Blau passend zu Info & Chat) */
+    .prize-card {
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.12) 0%, rgba(56, 189, 248, 0.08) 48%, rgba(21, 30, 48, 0.96) 100%);
+      border: 1px solid rgba(34, 197, 94, 0.36);
+      box-shadow: var(--shadow-card);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .prize-toggle {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text);
+      padding: 11px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: left;
+    }
+    .prize-toggle span.left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #86efac;
+    }
+    .prize-toggle span.arrow {
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .prize-body {
+      padding: 0 15px 14px;
+      border-top: 1px solid rgba(56, 189, 248, 0.18);
+    }
+    .prize-note {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin: 10px 0;
+    }
+
     /* Filter & Chips */
     .filter-bar {
       display: flex;
@@ -422,7 +468,7 @@
       padding: 8px 12px;
       font-size: 13px;
       font-weight: 600;
-      min-width: 205px;
+      min-width: 225px;
     }
     .favorite-box select {
       background: var(--bg);
@@ -432,13 +478,13 @@
       padding: 8px 12px;
       font-size: 13px;
       font-weight: 600;
-      min-width: 205px;
+      min-width: 225px;
     }
 
     /* Match Cards mit dezentem Doppel-Rahmen */
     .matches-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(335px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(345px, 1fr));
       gap: 14px;
     }
     .match-card {
@@ -692,11 +738,15 @@
       border: 1px solid rgba(148, 163, 184, 0.14);
       padding: 8px 11px;
       border-radius: 10px;
-      font-size: 14px;
+      font-size: 13.5px;
     }
     .player-name-wrap {
       min-width: 0;
       flex: 1;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
     }
     .player-right-group {
       display: inline-flex;
@@ -755,20 +805,33 @@
       background: linear-gradient(90deg, rgba(250, 204, 21, 0.24), rgba(34, 197, 94, 0.2));
       border-color: var(--gold-bright);
     }
-    .seed {
-      display: inline-block;
-      min-width: 24px;
-      font-size: 11px;
-      color: var(--gold-bright);
+    .wr-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 10.5px;
       font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: var(--muted);
+      margin-right: 3px;
     }
-    .ger-tag { font-size: 12px; margin-left: 6px; }
+    .wr-badge.wr-top32 {
+      background: rgba(234, 179, 8, 0.16);
+      border-color: rgba(250, 204, 21, 0.45);
+      color: var(--gold-bright);
+    }
+    .ger-tag { font-size: 12px; margin-left: 2px; }
     .fav-heart-tag {
       display: inline-flex;
       align-items: center;
       font-size: 13px;
       line-height: 1;
-      margin-left: 5px;
+      margin-left: 2px;
       vertical-align: middle;
     }
     .champ-fav-tag {
@@ -781,7 +844,7 @@
       background: linear-gradient(135deg, #fef08a, #facc15 60%, #eab308);
       padding: 1px 7px;
       border-radius: 999px;
-      margin-left: 6px;
+      margin-left: 3px;
       vertical-align: middle;
       box-shadow: 0 0 10px rgba(250, 204, 21, 0.35);
     }
@@ -949,13 +1012,13 @@
     .bracket-grid {
       display: flex;
       gap: 28px;
-      min-width: 1360px;
+      min-width: 1440px;
       padding: 10px 14px;
       align-items: stretch;
     }
     .bracket-col {
       flex: 1;
-      min-width: 192px;
+      min-width: 205px;
       display: flex;
       flex-direction: column;
       position: relative;
@@ -1379,6 +1442,87 @@
     </div>
   </div>
 
+  <!-- KACHEL FÜR PREISGELD-VERTEILUNG (DIREKT UNTER DEM CHAT) -->
+  <section class="prize-card" id="prizeCard">
+    <button class="prize-toggle" id="btnTogglePrize" type="button">
+      <span class="left">💰 Preisgeld-Verteilung Darts WM 2026/27 (5.000.000 £)</span>
+      <span class="arrow" id="prizeToggleArrow">Anzeigen ▾</span>
+    </button>
+    <div class="prize-body hidden" id="prizeBody">
+      <p class="prize-note">
+        Offizieller Gesamtpool: <b>5.000.000 £</b> für 128 Teilnehmer. In der Order of Merit zählen die erreichten Preisgelder kumulativ über die Runden.
+      </p>
+      <div class="table-card">
+        <table class="mini-table">
+          <thead>
+            <tr>
+              <th>Stufe / Runde</th>
+              <th>Anzahl</th>
+              <th>Je Spieler</th>
+              <th>Summe</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>🏆 Weltmeister</b></td>
+              <td>1</td>
+              <td style="color:var(--gold-bright); font-weight:800;">1.000.000 £</td>
+              <td>1.000.000 £</td>
+            </tr>
+            <tr>
+              <td><b>Finalist</b></td>
+              <td>1</td>
+              <td style="font-weight:700;">400.000 £</td>
+              <td>400.000 £</td>
+            </tr>
+            <tr>
+              <td><b>Halbfinale</b></td>
+              <td>2</td>
+              <td>200.000 £</td>
+              <td>400.000 £</td>
+            </tr>
+            <tr>
+              <td><b>Viertelfinale</b></td>
+              <td>4</td>
+              <td>100.000 £</td>
+              <td>400.000 £</td>
+            </tr>
+            <tr>
+              <td><b>Achtelfinale</b></td>
+              <td>8</td>
+              <td>60.000 £</td>
+              <td>480.000 £</td>
+            </tr>
+            <tr>
+              <td><b>Runde 3</b></td>
+              <td>16</td>
+              <td>35.000 £</td>
+              <td>560.000 £</td>
+            </tr>
+            <tr>
+              <td><b>Runde 2</b></td>
+              <td>32</td>
+              <td>25.000 £</td>
+              <td>800.000 £</td>
+            </tr>
+            <tr>
+              <td><b>Runde 1 (Ausscheider)</b></td>
+              <td>64</td>
+              <td>15.000 £</td>
+              <td>960.000 £</td>
+            </tr>
+            <tr class="me-highlight">
+              <td><b>Gesamtpool</b></td>
+              <td><b>128</b></td>
+              <td><b>–</b></td>
+              <td style="color:var(--gold-bright); font-weight:900;">5.000.000 £</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <!-- VIEW 1: TIPPEN & SPIELE -->
   <section id="view-matches">
     <div class="picks-grid">
@@ -1415,6 +1559,7 @@
 
     <div class="filter-bar" id="quickFilterBar">
       <button class="chip active" data-qfilter="all">Alle Spiele</button>
+      <button class="chip" data-qfilter="top32">⭐ Top-32 gesetzt</button>
       <button class="chip" data-qfilter="favorite">❤️ Mein Lieblingsspieler</button>
       <button class="chip" data-qfilter="german">🇩🇪 Deutsche Spieler (9)</button>
       <button class="chip" data-qfilter="open">🟢 Noch offen</button>
@@ -1438,10 +1583,9 @@
     </div>
 
     <div class="bracket-legend">
-      <span class="legend-item"><i class="legend-swatch" style="background: var(--gold-bright);"></i> 🏆 Weltmeister-Favorit</span>
+      <span class="legend-item"><i class="legend-swatch" style="background: var(--gold-bright);"></i> #1–#32 PDC Weltrangliste (Order of Merit)</span>
       <span class="legend-item"><i class="legend-swatch" style="background: var(--cyan);"></i> ❤️ Lieblingsspieler</span>
       <span class="legend-item"><i class="legend-swatch" style="background: var(--green);"></i> Sieger & Satzstand</span>
-      <span class="legend-item"><i class="legend-swatch" style="background: var(--cyan);"></i> Termin (MEZ)</span>
     </div>
 
     <div class="bracket-wrapper">
@@ -1559,7 +1703,7 @@
   </section>
 
   <footer>
-    Webmanagement Jürgen Schützendorf • Darts WM 2026/27 Tippspiel • Quoten: Tipico (Stand 02.12.2026)
+    Webmanagement Jürgen Schützendorf • Darts WM 2026/27 Tippspiel • PDC Order of Merit & Tipico-Quoten (Stand 02.12.2026)
   </footer>
 </div>
 
@@ -1616,7 +1760,130 @@
     "Niko Springer", "Leon Weber", "Max Hopp"
   ];
 
-  // Exakter Session Guide (S1–S16 für Runde 1 M1–M64, umgerechnet in MEZ)
+  const WORLD_RANKINGS = {
+    "Luke Littler": 1,
+    "Gian van Veen": 2,
+    "Gerwyn Price": 3,
+    "Luke Humphries": 4,
+    "Jonny Clayton": 5,
+    "Ross Smith": 6,
+    "James Wade": 7,
+    "Michael van Gerwen": 8,
+    "Nathan Aspinall": 9,
+    "Wessel Nijman": 10,
+    "Stephen Bunting": 10,
+    "Josh Rock": 12,
+    "Ryan Searle": 13,
+    "Danny Noppert": 14,
+    "Chris Dobey": 15,
+    "Gary Anderson": 16,
+    "Luke Woodhouse": 17,
+    "Jermaine Wattimena": 18,
+    "Krzysztof Ratajski": 19,
+    "Martin Schindler": 20,
+    "Kevin Doets": 21,
+    "Damon Heta": 22,
+    "Dirk van Duijvenbode": 23,
+    "Rob Cross": 24,
+    "Cameron Menzies": 25,
+    "Ryan Joyce": 26,
+    "Andrew Gilding": 27,
+    "Niels Zonneveld": 28,
+    "William O'Connor": 29,
+    "Niko Springer": 30,
+    "Daryl Gurney": 31,
+    "Dave Chisnall": 32,
+    "Joe Cullen": 33,
+    "Ricardo Pietreczko": 34,
+    "Mike De Decker": 35,
+    "Peter Wright": 36,
+    "Michael Smith": 37,
+    "Karel Sedlacek": 38,
+    "Justin Hood": 38,
+    "Callan Rydz": 40,
+    "Jeffrey de Graaf": 41,
+    "Sebastian Bialecki": 42,
+    "Gabriel Clemens": 43,
+    "Ricky Evans": 43,
+    "James Hurrell": 45,
+    "Kim Huybrechts": 46,
+    "Brendan Dolan": 47,
+    "Madars Razma": 48,
+    "Raymond van Barneveld": 49,
+    "Scott Williams": 50,
+    "Bradley Brooks": 51,
+    "Mensur Suljovic": 52,
+    "Mickey Mansell": 53,
+    "Keane Barry": 54,
+    "Connor Scutt": 55,
+    "Alan Soutar": 56,
+    "Richard Veenstra": 57,
+    "Ian White": 57,
+    "Ritchie Edhouse": 59,
+    "Rob Owen": 60,
+    "Lukas Wenig": 62,
+    "Cristo Reyes": 63,
+    "Max Hopp": 64,
+    "Cam Crabtree": 66,
+    "Maik Kuivenhoven": 67,
+    "Mario Vandenbogaerde": 70,
+    "Tom Sykes": 72,
+    "Beau Greaves": 74,
+    "Tom Bissell": 75,
+    "Charlie Manby": 77,
+    "Darryl Pilgrim": 78,
+    "Tommy Morris": 79,
+    "Cor Dekker": 80,
+    "Christian Kist": 82,
+    "Jim Long": 84,
+    "Joe Hunt": 85,
+    "Henry Coates": 86,
+    "Darius Labanauskas": 88,
+    "Jimmy van Schie": 88,
+    "Leon Weber": 91,
+    "Alexander Merkx": 95,
+    "Owen Bates": 96,
+    "Adam Gawlas": 98,
+    "Jurjen van der Velde": 99,
+    "Greg Ritchie": 100,
+    "Jeffrey de Zwaan": 101,
+    "Derek Coulson": 116,
+    "Rusty-Jake Rodriguez": 118,
+    "Anton Ostlund": 131,
+    "Daniel Klose": 135,
+    "Paolo Nebrida": 138,
+    "Paul Krohne": 145,
+    "Archie Self": 151,
+    "Adam Sevada": 158,
+    "Lisa Ashton": 158,
+    "Raymond Smith": 158
+  };
+
+  function getWorldRank(name) {
+    if (!name) return null;
+    return Object.prototype.hasOwnProperty.call(WORLD_RANKINGS, name) ? WORLD_RANKINGS[name] : null;
+  }
+
+  function isTop32Player(name, seed) {
+    if (typeof seed === 'number' && seed >= 1 && seed <= 32) return true;
+    const wr = getWorldRank(name);
+    return wr !== null && wr <= 32;
+  }
+
+  function isTop32Match(m) {
+    return isTop32Player(m.player1, m.seed1) || isTop32Player(m.player2, m.seed2);
+  }
+
+  function formatWorldRankBadge(name) {
+    if (!name) return '';
+    const wr = getWorldRank(name);
+    if (wr === null) {
+      return `<span class="wr-badge" title="Internationaler Qualifikant (ohne PDC Order of Merit Rang)">#–</span>`;
+    }
+    const topCls = wr <= 32 ? ' wr-top32' : '';
+    return `<span class="wr-badge${topCls}" title="PDC Weltrangliste (Order of Merit): Platz ${wr}">#${wr}</span>`;
+  }
+
   const SESSION_GUIDE_R1 = [
     { code: "S1",  short: "Fr 11.12. 20:00", from: 1,  to: 4,  label: "Fr, 11.12. • 20:00 Uhr (S1)" },
     { code: "S2",  short: "Sa 12.12. 13:30", from: 5,  to: 8,  label: "Sa, 12.12. • 13:30 Uhr (S2)" },
@@ -1660,7 +1927,6 @@
     return "";
   }
 
-  // Runde 1 inklusive Tipico-Quoten (o1 / o2, Stand 02.12.2026)
   const ROUND1_DRAW = [
     { p1: "Luke Littler", s1: 1, o1: "1,04", p2: "Christian Kist", s2: null, o2: "10,00" },
     { p1: "Maik Kuivenhoven", s1: null, o1: "1,37", p2: "Adam Sevada", s2: null, o2: "3,00" },
@@ -1771,7 +2037,6 @@
     }
   }
 
-  // Info-Box Aufklappen
   document.getElementById('btnToggleInfo').onclick = () => {
     const body = document.getElementById('infoBody');
     const arrow = document.getElementById('infoToggleArrow');
@@ -1779,7 +2044,13 @@
     arrow.textContent = isHidden ? 'Anzeigen ▾' : 'Ausblenden ▴';
   };
 
-  // Chat-Box Aufklappen
+  document.getElementById('btnTogglePrize').onclick = () => {
+    const body = document.getElementById('prizeBody');
+    const arrow = document.getElementById('prizeToggleArrow');
+    const isHidden = body.classList.toggle('hidden');
+    arrow.textContent = isHidden ? 'Anzeigen ▾' : 'Ausblenden ▴';
+  };
+
   document.getElementById('btnToggleChat').onclick = () => {
     const body = document.getElementById('chatBody');
     const arrow = document.getElementById('chatToggleArrow');
@@ -1957,7 +2228,11 @@
     allPlayers.sort();
 
     const optionsHtml = allPlayers
-      .map(p => `<option value="${p}">${p}${GERMAN_PLAYERS.includes(p) ? ' 🇩🇪' : ''}</option>`)
+      .map(p => {
+        const wr = getWorldRank(p);
+        const wrLabel = wr !== null ? ` (#${wr})` : '';
+        return `<option value="${p}">${p}${wrLabel}${GERMAN_PLAYERS.includes(p) ? ' 🇩🇪' : ''}</option>`;
+      })
       .join('');
 
     champSel.innerHTML = '<option value="">-- Weltmeister wählen --</option>' + optionsHtml;
@@ -1973,7 +2248,8 @@
     if (!state.currentUser) {
       champStatus.textContent = 'Nach dem Anmelden kannst du deinen WM-Favoriten wählen (+5 Pkt).';
     } else if (currentChamp) {
-      champStatus.textContent = `🏆 Favorit: ${currentChamp} (+5 Pkt)`;
+      const wr = getWorldRank(currentChamp);
+      champStatus.textContent = `🏆 Favorit: ${currentChamp}${wr ? ` (#${wr})` : ''} (+5 Pkt)`;
     } else {
       champStatus.textContent = 'Dein getippter Weltmeister wird als 🏆 Favorit markiert (möglich bis Beginn Runde 2).';
     }
@@ -1985,7 +2261,8 @@
     if (!state.currentUser) {
       favStatus.textContent = 'Nach dem Anmelden kannst du deinen Lieblingsspieler mit ❤️ markieren.';
     } else if (currentFav) {
-      favStatus.textContent = `❤️ Lieblingsspieler: ${currentFav}`;
+      const wr = getWorldRank(currentFav);
+      favStatus.textContent = `❤️ Lieblingsspieler: ${currentFav}${wr ? ` (#${wr})` : ''}`;
     } else {
       favStatus.textContent = 'Wird mit einem Herzchen (❤️) in Spielen & Turnierbaum markiert.';
     }
@@ -2047,13 +2324,13 @@
     return GERMAN_PLAYERS.includes(m.player1) || GERMAN_PLAYERS.includes(m.player2);
   }
 
-  function formatPlayer(name, seed) {
+  function formatPlayer(name) {
     if (!name) return '<span style="color:var(--muted)">TBD</span>';
-    const sHtml = seed ? `<span class="seed">(${seed})</span>` : `<span class="seed"></span>`;
+    const wrHtml = formatWorldRankBadge(name);
     const gHtml = GERMAN_PLAYERS.includes(name) ? `<span class="ger-tag">🇩🇪</span>` : '';
     const hHtml = isFavoritePlayer(name) ? `<span class="fav-heart-tag" title="Lieblingsspieler">❤️</span>` : '';
     const cHtml = isChampionPick(name) ? `<span class="champ-fav-tag">🏆 Favorit</span>` : '';
-    return `${sHtml}${name}${gHtml}${hHtml}${cHtml}`;
+    return `${wrHtml}<span>${name}</span>${gHtml}${hHtml}${cHtml}`;
   }
 
   function getSetsToWin(round) {
@@ -2231,6 +2508,9 @@
     emptyNotice.classList.add('hidden');
 
     let filtered = state.matches.filter(m => m.round === state.selectedRound);
+    if (state.quickFilter === 'top32') {
+      filtered = filtered.filter(isTop32Match);
+    }
     if (state.quickFilter === 'favorite') {
       if (!getFavoritePlayer()) {
         grid.innerHTML = `<div class="match-card"><p style="color:#7dd3fc; font-size:13px;">Wähle oben zuerst deinen Lieblingsspieler aus, um nach ihm zu filtern.</p></div>`;
@@ -2361,14 +2641,14 @@
           </div>
           <div class="players-row">
             <div class="${p1Classes}">
-              <span class="player-name-wrap">${formatPlayer(m.player1, m.seed1)}</span>
+              <span class="player-name-wrap">${formatPlayer(m.player1)}</span>
               <span class="player-right-group">
                 ${o1Html}
                 <span class="actual-score">${m.score1 !== null ? m.score1 : '-'}</span>
               </span>
             </div>
             <div class="${p2Classes}">
-              <span class="player-name-wrap">${formatPlayer(m.player2, m.seed2)}</span>
+              <span class="player-name-wrap">${formatPlayer(m.player2)}</span>
               <span class="player-right-group">
                 ${o2Html}
                 <span class="actual-score">${m.score2 !== null ? m.score2 : '-'}</span>
@@ -2453,11 +2733,11 @@
               ${(o1 || o2) ? `<span class="tipico-source-tag">Tipico</span>` : ''}
             </div>
             <div class="${r1Cls}">
-              <span class="player-name-wrap">${formatPlayer(m.player1, m.seed1)}</span>
+              <span class="player-name-wrap">${formatPlayer(m.player1)}</span>
               <span class="player-right-group">${o1Html}<b>${m.score1 ?? '-'}</b></span>
             </div>
             <div class="${r2Cls}">
-              <span class="player-name-wrap">${formatPlayer(m.player2, m.seed2)}</span>
+              <span class="player-name-wrap">${formatPlayer(m.player2)}</span>
               <span class="player-right-group">${o2Html}<b>${m.score2 ?? '-'}</b></span>
             </div>
           </div>
@@ -2466,7 +2746,7 @@
       return;
     }
 
-    grid.style.minWidth = '1360px';
+    grid.style.minWidth = '1440px';
     let html = '';
     for (let r = 1; r <= 7; r++) {
       const colMatches = state.matches.filter(m =>
@@ -2484,6 +2764,10 @@
               const f2 = isFavoritePlayer(m.player2);
               const c1 = isChampionPick(m.player1);
               const c2 = isChampionPick(m.player2);
+              const wr1 = getWorldRank(m.player1);
+              const wr2 = getWorldRank(m.player2);
+              const wr1Html = m.player1 ? `<b style="color:${wr1 && wr1 <= 32 ? 'var(--gold-bright)' : 'var(--muted)'};">#${wr1 ?? '–'}</b> ` : '';
+              const wr2Html = m.player2 ? `<b style="color:${wr2 && wr2 <= 32 ? 'var(--gold-bright)' : 'var(--muted)'};">#${wr2 ?? '–'}</b> ` : '';
               const g1 = GERMAN_PLAYERS.includes(m.player1) ? ' 🇩🇪' : '';
               const g2 = GERMAN_PLAYERS.includes(m.player2) ? ' 🇩🇪' : '';
               const heart1 = f1 ? ' ❤️' : '';
@@ -2506,11 +2790,11 @@
                 <div class="${nodeClasses}">
                   <div class="b-date">📅 ${shortDate}</div>
                   <div class="${row1Cls}">
-                    <span>${w1 ? '▸ ' : ''}${m.seed1 ? '<b style="color:var(--gold-bright)">('+m.seed1+')</b> ' : ''}${m.player1 || '<span style="color:var(--muted)">TBD</span>'}${g1}${heart1}${champTag1}</span>
+                    <span>${w1 ? '▸ ' : ''}${wr1Html}${m.player1 || '<span style="color:var(--muted)">TBD</span>'}${g1}${heart1}${champTag1}</span>
                     <span class="b-score">${m.score1 ?? ''}</span>
                   </div>
                   <div class="${row2Cls}">
-                    <span>${w2 ? '▸ ' : ''}${m.seed2 ? '<b style="color:var(--gold-bright)">('+m.seed2+')</b> ' : ''}${m.player2 || '<span style="color:var(--muted)">TBD</span>'}${g2}${heart2}${champTag2}</span>
+                    <span>${w2 ? '▸ ' : ''}${wr2Html}${m.player2 || '<span style="color:var(--muted)">TBD</span>'}${g2}${heart2}${champTag2}</span>
                     <span class="b-score">${m.score2 ?? ''}</span>
                   </div>
                 </div>
@@ -2774,11 +3058,11 @@
             <button class="btn btn-outline" style="padding:4px 8px; font-size:11px; margin-left:auto;" onclick="saveAdminOdds('${m.id}')">Quoten 💾</button>
           </div>
           <div class="player-line">
-            <span>${formatPlayer(m.player1, m.seed1)}</span>
+            <span class="player-name-wrap">${formatPlayer(m.player1)}</span>
             <input type="number" min="0" max="${maxSets}" id="adm1_${m.id}" value="${m.score1 ?? ''}" style="width:46px; text-align:center; background:var(--bg); color:#fff; border:1px solid var(--border); border-radius:7px; padding:4px;" />
           </div>
           <div class="player-line">
-            <span>${formatPlayer(m.player2, m.seed2)}</span>
+            <span class="player-name-wrap">${formatPlayer(m.player2)}</span>
             <input type="number" min="0" max="${maxSets}" id="adm2_${m.id}" value="${m.score2 ?? ''}" style="width:46px; text-align:center; background:var(--bg); color:#fff; border:1px solid var(--border); border-radius:7px; padding:4px;" />
           </div>
           <button class="btn" onclick="saveAdminResult('${m.id}')">Ergebnis speichern & Sieger vorrücken</button>
@@ -2860,6 +3144,7 @@
     });
     document.getElementById('bottomStandingsCard').classList.toggle('hidden', tab === 'leaderboard');
     document.getElementById('awardsCard').classList.remove('hidden');
+    document.getElementById('prizeCard').classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     renderAllViews();
   };
