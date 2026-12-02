@@ -374,7 +374,13 @@
       box-shadow: 0 4px 14px rgba(234, 179, 8, 0.3);
     }
 
-    /* Champion Pick Banner */
+    /* Champion Pick & Lieblingsspieler Banner */
+    .picks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
     .champion-box {
       background:
         linear-gradient(125deg, rgba(234, 179, 8, 0.2) 0%, rgba(21, 30, 48, 0.96) 52%, rgba(34, 197, 94, 0.08) 100%);
@@ -382,7 +388,19 @@
       box-shadow: var(--shadow-card);
       border-radius: 14px;
       padding: 13px 15px;
-      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .favorite-box {
+      background:
+        linear-gradient(125deg, rgba(56, 189, 248, 0.2) 0%, rgba(21, 30, 48, 0.96) 56%, rgba(168, 85, 247, 0.08) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.52);
+      box-shadow: var(--shadow-card);
+      border-radius: 14px;
+      padding: 13px 15px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -390,7 +408,8 @@
       gap: 12px;
     }
     .champion-box h3 { font-size: 14px; font-weight: 800; color: var(--gold-bright); }
-    .champion-box p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .favorite-box h3 { font-size: 14px; font-weight: 800; color: #7dd3fc; }
+    .champion-box p, .favorite-box p { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .champion-box select {
       background: var(--bg);
       color: var(--text);
@@ -399,7 +418,17 @@
       padding: 8px 12px;
       font-size: 13px;
       font-weight: 600;
-      min-width: 210px;
+      min-width: 205px;
+    }
+    .favorite-box select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1.5px solid var(--cyan);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 205px;
     }
 
     /* Match Cards mit dezentem Doppel-Rahmen */
@@ -437,6 +466,13 @@
         var(--shadow-card),
         inset 0 0 0 1px rgba(250, 204, 21, 0.1);
     }
+    .match-card.favorite-highlight {
+      border: 1.5px solid rgba(56, 189, 248, 0.72);
+      box-shadow:
+        var(--shadow-card),
+        0 0 18px rgba(56, 189, 248, 0.22);
+    }
+
     .match-meta {
       display: flex;
       justify-content: space-between;
@@ -524,10 +560,21 @@
       border-radius: 10px;
       font-size: 14px;
     }
+    .player-line.fav-player {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.24), var(--surface-2));
+      border-color: rgba(56, 189, 248, 0.72);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.25);
+      font-weight: 800;
+      color: #e0f2fe;
+    }
     .player-line.winner {
       background: linear-gradient(90deg, rgba(34, 197, 94, 0.18), var(--surface-2));
       border-color: rgba(34, 197, 94, 0.55);
       font-weight: 800;
+    }
+    .player-line.fav-player.winner {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.22), rgba(34, 197, 94, 0.18));
+      border-color: var(--cyan);
     }
     .seed {
       display: inline-block;
@@ -537,6 +584,19 @@
       font-weight: 800;
     }
     .ger-tag { font-size: 12px; margin-left: 6px; }
+    .fav-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 900;
+      color: #090d16;
+      background: linear-gradient(135deg, #7dd3fc, #38bdf8);
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
     .actual-score {
       font-weight: 900;
       font-size: 15px;
@@ -760,6 +820,12 @@
         0 6px 16px rgba(0, 0, 0, 0.42),
         inset 0 0 0 1px rgba(250, 204, 21, 0.14);
     }
+    .b-node.fav-node {
+      border-color: rgba(56, 189, 248, 0.75);
+      box-shadow:
+        0 4px 14px rgba(56, 189, 248, 0.2),
+        inset 0 0 0 1px rgba(56, 189, 248, 0.16);
+    }
     .b-date {
       font-size: 9.5px;
       color: #7dd3fc;
@@ -807,6 +873,12 @@
       padding: 3px 6px;
       border-radius: 6px;
       margin: 1px 0;
+    }
+    .b-row.fav-row {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.28), rgba(56, 189, 248, 0.08));
+      color: #e0f2fe;
+      font-weight: 800;
+      border-left: 2.5px solid var(--cyan);
     }
     .b-row.win {
       background: linear-gradient(90deg, rgba(34, 197, 94, 0.24), rgba(34, 197, 94, 0.05));
@@ -1100,14 +1172,26 @@
 
   <!-- VIEW 1: TIPPEN & SPIELE -->
   <section id="view-matches">
-    <div class="champion-box">
-      <div>
-        <h3>🏆 Weltmeister-Bonustipp (+5 Punkte)</h3>
-        <p id="champStatusText">Wähle deinen Turniersieger (möglich bis Beginn Runde 2).</p>
+    <div class="picks-grid">
+      <div class="champion-box">
+        <div>
+          <h3>🏆 Weltmeister-Bonustipp (+5 Punkte)</h3>
+          <p id="champStatusText">Wähle deinen Turniersieger (möglich bis Beginn Runde 2).</p>
+        </div>
+        <select id="championSelect">
+          <option value="">-- Weltmeister wählen --</option>
+        </select>
       </div>
-      <select id="championSelect">
-        <option value="">-- Weltmeister wählen --</option>
-      </select>
+
+      <div class="favorite-box">
+        <div>
+          <h3>⭐ Mein Lieblingsspieler</h3>
+          <p id="favStatusText">Wird in Spielen & Turnierbaum farblich markiert.</p>
+        </div>
+        <select id="favoriteSelect">
+          <option value="">-- Lieblingsspieler wählen --</option>
+        </select>
+      </div>
     </div>
 
     <div class="filter-bar" id="roundFilterBar">
@@ -1122,6 +1206,7 @@
 
     <div class="filter-bar" id="quickFilterBar">
       <button class="chip active" data-qfilter="all">Alle Spiele</button>
+      <button class="chip" data-qfilter="favorite">⭐ Mein Lieblingsspieler</button>
       <button class="chip" data-qfilter="german">🇩🇪 Deutsche Spieler (9)</button>
       <button class="chip" data-qfilter="open">🟢 Noch offen</button>
       <button class="chip" data-qfilter="finished">🏁 Beendet</button>
@@ -1144,6 +1229,7 @@
     </div>
 
     <div class="bracket-legend">
+      <span class="legend-item"><i class="legend-swatch" style="background: var(--cyan);"></i> Mein Lieblingsspieler (⭐)</span>
       <span class="legend-item"><i class="legend-swatch" style="background: var(--gold-bright);"></i> Deutscher Spieler / Gold-Pfad</span>
       <span class="legend-item"><i class="legend-swatch" style="background: var(--green);"></i> Sieger & Satzstand</span>
       <span class="legend-item"><i class="legend-swatch" style="background: var(--cyan);"></i> Termin (MEZ)</span>
@@ -1459,7 +1545,7 @@
     }
 
     updateUserHeader();
-    populateChampionSelect();
+    populatePlayerSelects();
     renderAllViews();
   }
 
@@ -1576,7 +1662,7 @@
       state.currentUser = existing;
     } else {
       const { data: created, error } = await sb.from('wm_users')
-        .insert({ name, pin, paid: false })
+        .insert({ name, pin, paid: false, favorite_player: null })
         .select()
         .single();
       if (error) {
@@ -1591,21 +1677,39 @@
     await loadAllData();
   };
 
-  function populateChampionSelect() {
-    const sel = document.getElementById('championSelect');
+  function populatePlayerSelects() {
+    const champSel = document.getElementById('championSelect');
+    const favSel = document.getElementById('favoriteSelect');
+    const favStatus = document.getElementById('favStatusText');
+
     const allPlayers = [];
     ROUND1_DRAW.forEach(m => { allPlayers.push(m.p1, m.p2); });
     allPlayers.sort();
 
-    sel.innerHTML = '<option value="">-- Weltmeister wählen --</option>' +
-      allPlayers.map(p => `<option value="${p}">${p}${GERMAN_PLAYERS.includes(p) ? ' 🇩🇪' : ''}</option>`).join('');
+    const optionsHtml = allPlayers
+      .map(p => `<option value="${p}">${p}${GERMAN_PLAYERS.includes(p) ? ' 🇩🇪' : ''}</option>`)
+      .join('');
+
+    champSel.innerHTML = '<option value="">-- Weltmeister wählen --</option>' + optionsHtml;
+    favSel.innerHTML = '<option value="">-- Lieblingsspieler wählen --</option>' + optionsHtml;
 
     if (state.currentUser?.champion_pick) {
-      sel.value = state.currentUser.champion_pick;
+      champSel.value = state.currentUser.champion_pick;
     }
-
     const r2Started = state.matches.some(m => m.round >= 2 && m.status !== 'open');
-    sel.disabled = !state.currentUser || r2Started;
+    champSel.disabled = !state.currentUser || r2Started;
+
+    const currentFav = state.currentUser?.favorite_player || '';
+    favSel.value = currentFav;
+    favSel.disabled = !state.currentUser;
+
+    if (!state.currentUser) {
+      favStatus.textContent = 'Nach dem Anmelden kannst du deinen Favoriten markieren.';
+    } else if (currentFav) {
+      favStatus.textContent = `Aktueller Favorit: ${currentFav}`;
+    } else {
+      favStatus.textContent = 'Wird in Spielen & Turnierbaum farblich markiert.';
+    }
   }
 
   document.getElementById('championSelect').onchange = async (e) => {
@@ -1618,6 +1722,32 @@
     await loadAllData();
   };
 
+  document.getElementById('favoriteSelect').onchange = async (e) => {
+    if (!state.currentUser) {
+      alert('Bitte melde dich zuerst oben rechts über „Anmelden“ an!');
+      return;
+    }
+    const fav = e.target.value || null;
+    await sb.from('wm_users').update({ favorite_player: fav }).eq('id', state.currentUser.id);
+    state.currentUser = { ...state.currentUser, favorite_player: fav };
+    localStorage.setItem('wm_user', JSON.stringify(state.currentUser));
+    await loadAllData();
+  };
+
+  function getFavoritePlayer() {
+    return state.currentUser?.favorite_player || '';
+  }
+
+  function isFavoritePlayer(name) {
+    const fav = getFavoritePlayer();
+    return Boolean(fav && name && name === fav);
+  }
+
+  function isFavoriteMatch(m) {
+    const fav = getFavoritePlayer();
+    return Boolean(fav && (m.player1 === fav || m.player2 === fav));
+  }
+
   function isGermanMatch(m) {
     return GERMAN_PLAYERS.includes(m.player1) || GERMAN_PLAYERS.includes(m.player2);
   }
@@ -1626,7 +1756,8 @@
     if (!name) return '<span style="color:var(--muted)">TBD</span>';
     const sHtml = seed ? `<span class="seed">(${seed})</span>` : `<span class="seed"></span>`;
     const gHtml = GERMAN_PLAYERS.includes(name) ? `<span class="ger-tag">🇩🇪</span>` : '';
-    return `${sHtml}${name}${gHtml}`;
+    const fHtml = isFavoritePlayer(name) ? `<span class="fav-tag">⭐ Favorit</span>` : '';
+    return `${sHtml}${name}${gHtml}${fHtml}`;
   }
 
   function getSetsToWin(round) {
@@ -1676,6 +1807,13 @@
     emptyNotice.classList.add('hidden');
 
     let filtered = state.matches.filter(m => m.round === state.selectedRound);
+    if (state.quickFilter === 'favorite') {
+      if (!getFavoritePlayer()) {
+        grid.innerHTML = `<div class="match-card"><p style="color:#7dd3fc; font-size:13px;">Wähle oben zuerst deinen Lieblingsspieler aus, um nach ihm zu filtern.</p></div>`;
+        return;
+      }
+      filtered = filtered.filter(isFavoriteMatch);
+    }
     if (state.quickFilter === 'german') filtered = filtered.filter(isGermanMatch);
     if (state.quickFilter === 'open') filtered = filtered.filter(m => m.status === 'open');
     if (state.quickFilter === 'finished') filtered = filtered.filter(m => m.status === 'finished');
@@ -1695,6 +1833,8 @@
       const pts = calcMatchPoints(m, myPred);
       const isLocked = m.status !== 'open' || !m.player1 || !m.player2;
       const canInspectPeers = m.status === 'locked' || m.status === 'finished';
+      const p1Fav = isFavoritePlayer(m.player1);
+      const p2Fav = isFavoritePlayer(m.player2);
       const p1Win = m.status === 'finished' && m.score1 > m.score2;
       const p2Win = m.status === 'finished' && m.score2 > m.score1;
       const dateStr = m.match_date || getDefaultMatchDate(m.round, m.match_order);
@@ -1751,19 +1891,25 @@
         }
       }
 
+      const cardClasses = [
+        'match-card',
+        isGermanMatch(m) ? 'german-highlight' : '',
+        isFavoriteMatch(m) ? 'favorite-highlight' : ''
+      ].filter(Boolean).join(' ');
+
       return `
-        <div class="match-card ${isGermanMatch(m) ? 'german-highlight' : ''}">
+        <div class="${cardClasses}">
           <div class="match-meta">
             <span>Spiel #${m.match_order} • First to ${maxSets} Sets</span>
             ${statusBadge}
           </div>
           <div class="date-pill">📅 ${dateStr}</div>
           <div class="players-row">
-            <div class="player-line ${p1Win ? 'winner' : ''}">
+            <div class="player-line ${p1Fav ? 'fav-player' : ''} ${p1Win ? 'winner' : ''}">
               <span>${formatPlayer(m.player1, m.seed1)}</span>
               <span class="actual-score">${m.score1 !== null ? m.score1 : '-'}</span>
             </div>
-            <div class="player-line ${p2Win ? 'winner' : ''}">
+            <div class="player-line ${p2Fav ? 'fav-player' : ''} ${p2Win ? 'winner' : ''}">
               <span>${formatPlayer(m.player2, m.seed2)}</span>
               <span class="actual-score">${m.score2 !== null ? m.score2 : '-'}</span>
             </div>
@@ -1823,14 +1969,16 @@
       grid.style.minWidth = '100%';
       grid.innerHTML = `<div class="matches-grid" style="width:100%">` + gerMatches.map(m => {
         const dateStr = m.match_date || getDefaultMatchDate(m.round, m.match_order);
+        const p1Fav = isFavoritePlayer(m.player1);
+        const p2Fav = isFavoritePlayer(m.player2);
         return `
-          <div class="match-card german-highlight">
+          <div class="match-card german-highlight ${isFavoriteMatch(m) ? 'favorite-highlight' : ''}">
             <div class="match-meta"><span>${roundNames[m.round - 1]}</span><span>${m.status}</span></div>
             <div class="date-pill">📅 ${dateStr}</div>
-            <div class="player-line ${m.status === 'finished' && m.score1 > m.score2 ? 'winner' : ''}">
+            <div class="player-line ${p1Fav ? 'fav-player' : ''} ${m.status === 'finished' && m.score1 > m.score2 ? 'winner' : ''}">
               <span>${formatPlayer(m.player1, m.seed1)}</span><b>${m.score1 ?? '-'}</b>
             </div>
-            <div class="player-line ${m.status === 'finished' && m.score2 > m.score1 ? 'winner' : ''}">
+            <div class="player-line ${p2Fav ? 'fav-player' : ''} ${m.status === 'finished' && m.score2 > m.score1 ? 'winner' : ''}">
               <span>${formatPlayer(m.player2, m.seed2)}</span><b>${m.score2 ?? '-'}</b>
             </div>
           </div>
@@ -1853,19 +2001,30 @@
               const hasWin = m.status === 'finished' && m.score1 !== null && m.score2 !== null;
               const w1 = hasWin && m.score1 > m.score2;
               const w2 = hasWin && m.score2 > m.score1;
+              const f1 = isFavoritePlayer(m.player1);
+              const f2 = isFavoritePlayer(m.player2);
               const g1 = GERMAN_PLAYERS.includes(m.player1) ? ' 🇩🇪' : '';
               const g2 = GERMAN_PLAYERS.includes(m.player2) ? ' 🇩🇪' : '';
+              const star1 = f1 ? ' ⭐' : '';
+              const star2 = f2 ? ' ⭐' : '';
               const rawDate = m.match_date || getDefaultMatchDate(m.round, m.match_order);
               const shortDate = rawDate.split('(')[0].trim();
+              const nodeClasses = [
+                'b-node',
+                isGermanMatch(m) ? 'ger' : '',
+                isFavoriteMatch(m) ? 'fav-node' : '',
+                hasWin ? 'has-winner' : '',
+                r === 7 ? 'final-node' : ''
+              ].filter(Boolean).join(' ');
               return `
-                <div class="b-node ${isGermanMatch(m) ? 'ger' : ''} ${hasWin ? 'has-winner' : ''} ${r === 7 ? 'final-node' : ''}">
+                <div class="${nodeClasses}">
                   <div class="b-date">📅 ${shortDate}</div>
-                  <div class="b-row ${w1 ? 'win' : (hasWin ? 'loser' : '')}">
-                    <span>${w1 ? '▸ ' : ''}${m.seed1 ? '<b style="color:var(--gold-bright)">('+m.seed1+')</b> ' : ''}${m.player1 || '<span style="color:var(--muted)">TBD</span>'}${g1}</span>
+                  <div class="b-row ${f1 ? 'fav-row' : ''} ${w1 ? 'win' : (hasWin ? 'loser' : '')}">
+                    <span>${w1 ? '▸ ' : ''}${m.seed1 ? '<b style="color:var(--gold-bright)">('+m.seed1+')</b> ' : ''}${m.player1 || '<span style="color:var(--muted)">TBD</span>'}${g1}${star1}</span>
                     <span class="b-score">${m.score1 ?? ''}</span>
                   </div>
-                  <div class="b-row ${w2 ? 'win' : (hasWin ? 'loser' : '')}">
-                    <span>${w2 ? '▸ ' : ''}${m.seed2 ? '<b style="color:var(--gold-bright)">('+m.seed2+')</b> ' : ''}${m.player2 || '<span style="color:var(--muted)">TBD</span>'}${g2}</span>
+                  <div class="b-row ${f2 ? 'fav-row' : ''} ${w2 ? 'win' : (hasWin ? 'loser' : '')}">
+                    <span>${w2 ? '▸ ' : ''}${m.seed2 ? '<b style="color:var(--gold-bright)">('+m.seed2+')</b> ' : ''}${m.player2 || '<span style="color:var(--muted)">TBD</span>'}${g2}${star2}</span>
                     <span class="b-score">${m.score2 ?? ''}</span>
                   </div>
                 </div>
