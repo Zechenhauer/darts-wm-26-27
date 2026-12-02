@@ -345,7 +345,7 @@
       border-color: var(--gold-bright);
     }
 
-    /* Aufklappbare Preisgeld-Kachel (Grün/Blau passend zu Info & Chat) */
+    /* Aufklappbare Preisgeld-Kachel */
     .prize-card {
       margin-bottom: 12px;
       background: linear-gradient(135deg, rgba(34, 197, 94, 0.12) 0%, rgba(56, 189, 248, 0.08) 48%, rgba(21, 30, 48, 0.96) 100%);
@@ -422,6 +422,11 @@
       border-color: var(--gold-bright);
       color: #090d16;
       box-shadow: 0 4px 14px rgba(234, 179, 8, 0.3);
+    }
+    .chip.sort-active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(34, 197, 94, 0.2));
+      border-color: var(--cyan);
+      color: #e0f2fe;
     }
 
     /* Champion Pick & Lieblingsspieler Banner */
@@ -548,13 +553,13 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      background: rgba(56, 189, 248, 0.11);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(56, 189, 248, 0.13);
+      border: 1px solid rgba(56, 189, 248, 0.36);
       color: #7dd3fc;
       padding: 3px 9px;
       border-radius: 8px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       width: fit-content;
     }
     .tipico-source-tag {
@@ -1558,6 +1563,7 @@
     </div>
 
     <div class="filter-bar" id="quickFilterBar">
+      <button class="chip sort-active" id="btnSortMode" type="button">🕒 Sortierung: Anwurfzeit</button>
       <button class="chip active" data-qfilter="all">Alle Spiele</button>
       <button class="chip" data-qfilter="top32">⭐ Top-32 gesetzt</button>
       <button class="chip" data-qfilter="favorite">❤️ Mein Lieblingsspieler</button>
@@ -1703,7 +1709,7 @@
   </section>
 
   <footer>
-    Webmanagement Jürgen Schützendorf • Darts WM 2026/27 Tippspiel • PDC Order of Merit & Tipico-Quoten (Stand 02.12.2026)
+    Webmanagement Jürgen Schützendorf • Darts WM 2026/27 Tippspiel • PDC Order of Merit & Spielplan (Stand 02.12.2026)
   </footer>
 </div>
 
@@ -1759,6 +1765,26 @@
     "Paul Krohne", "Martin Schindler", "Lukas Wenig",
     "Niko Springer", "Leon Weber", "Max Hopp"
   ];
+
+  const PLAYER_ALIASES = {
+    "J. van der Velde": "Jurjen van der Velde",
+    "Rusty Rodriguez": "Rusty-Jake Rodriguez",
+    "Anton Östlund": "Anton Ostlund",
+    "R. van Barneveld": "Raymond van Barneveld",
+    "M.Vandenbogaerde": "Mario Vandenbogaerde",
+    "M. Vandenbogaerde": "Mario Vandenbogaerde"
+  };
+
+  function canonPlayerName(name) {
+    if (!name) return '';
+    const trimmed = String(name).trim();
+    return PLAYER_ALIASES[trimmed] || trimmed;
+  }
+
+  function samePlayer(a, b) {
+    if (!a || !b) return false;
+    return canonPlayerName(a).toLowerCase() === canonPlayerName(b).toLowerCase();
+  }
 
   const WORLD_RANKINGS = {
     "Luke Littler": 1,
@@ -1860,8 +1886,9 @@
   };
 
   function getWorldRank(name) {
-    if (!name) return null;
-    return Object.prototype.hasOwnProperty.call(WORLD_RANKINGS, name) ? WORLD_RANKINGS[name] : null;
+    const canon = canonPlayerName(name);
+    if (!canon) return null;
+    return Object.prototype.hasOwnProperty.call(WORLD_RANKINGS, canon) ? WORLD_RANKINGS[canon] : null;
   }
 
   function isTop32Player(name, seed) {
@@ -1884,23 +1911,149 @@
     return `<span class="wr-badge${topCls}" title="PDC Weltrangliste (Order of Merit): Platz ${wr}">#${wr}</span>`;
   }
 
+  // Exakter 16-Session-Spielplan Runde 1 (11.12. – 19.12.2026, MEZ) aus den Screenshots
+  const ROUND1_SCHEDULE = [
+    // S1: Fr, 11.12.2026 Abend
+    { session: "S1", p1: "Joe Cullen", p2: "Tommy Morris", ts: "2026-12-11T20:15:00", label: "Fr, 11.12. • 20:15 Uhr (S1)", o1: "2,30", o2: "1,60" },
+    { session: "S1", p1: "Max Hopp", p2: "Greg Ritchie", ts: "2026-12-11T21:15:00", label: "Fr, 11.12. • 21:15 Uhr (S1)", o1: "1,67", o2: "2,15" },
+    { session: "S1", p1: "Luke Littler", p2: "Christian Kist", ts: "2026-12-11T22:15:00", label: "Fr, 11.12. • 22:15 Uhr (S1)", o1: "1,01", o2: "14,00" },
+    { session: "S1", p1: "Jeffrey de Graaf", p2: "David Fidler", ts: "2026-12-11T23:15:00", label: "Fr, 11.12. • 23:15 Uhr (S1)", o1: "1,15", o2: "5,20" },
+
+    // S2: Sa, 12.12.2026 Nachmittag
+    { session: "S2", p1: "Scott Williams", p2: "Jeffrey de Zwaan", ts: "2026-12-12T13:45:00", label: "Sa, 12.12. • 13:45 Uhr (S2)", o1: "1,52", o2: "2,50" },
+    { session: "S2", p1: "Cameron Menzies", p2: "Jack Drayton", ts: "2026-12-12T14:45:00", label: "Sa, 12.12. • 14:45 Uhr (S2)", o1: "1,30", o2: "3,40" },
+    { session: "S2", p1: "Callan Rydz", p2: "Kaya Baysal", ts: "2026-12-12T15:45:00", label: "Sa, 12.12. • 15:45 Uhr (S2)", o1: "1,47", o2: "2,60" },
+    { session: "S2", p1: "Wessel Nijman", p2: "Jamai van den Herik", ts: "2026-12-12T16:45:00", label: "Sa, 12.12. • 16:45 Uhr (S2)", o1: "1,12", o2: "6,00" },
+
+    // S3: Sa, 12.12.2026 Abend
+    { session: "S3", p1: "Maik Kuivenhoven", p2: "Adam Sevada", ts: "2026-12-12T20:15:00", label: "Sa, 12.12. • 20:15 Uhr (S3)", o1: "1,37", o2: "3,00" },
+    { session: "S3", p1: "Niels Zonneveld", p2: "Gary Mawson", ts: "2026-12-12T21:15:00", label: "Sa, 12.12. • 21:15 Uhr (S3)", o1: "1,12", o2: "6,00" },
+    { session: "S3", p1: "James Wade", p2: "Beau Greaves", ts: "2026-12-12T22:15:00", label: "Sa, 12.12. • 22:15 Uhr (S3)", o1: "1,42", o2: "2,80" },
+    { session: "S3", p1: "Gabriel Clemens", p2: "Mal Cuming", ts: "2026-12-12T23:15:00", label: "Sa, 12.12. • 23:15 Uhr (S3)", o1: "1,37", o2: "3,00" },
+
+    // S4: So, 13.12.2026 Nachmittag
+    { session: "S4", p1: "Ian White", p2: "Kam Weng Cheng", ts: "2026-12-13T13:45:00", label: "So, 13.12. • 13:45 Uhr (S4)", o1: "1,20", o2: "4,40" },
+    { session: "S4", p1: "Connor Scutt", p2: "Carl Wilson", ts: "2026-12-13T14:45:00", label: "So, 13.12. • 14:45 Uhr (S4)", o1: "1,33", o2: "3,20" },
+    { session: "S4", p1: "Andrew Gilding", p2: "Lok Yin Lee", ts: "2026-12-13T15:45:00", label: "So, 13.12. • 15:45 Uhr (S4)", o1: "1,22", o2: "4,10" },
+    { session: "S4", p1: "Chris Dobey", p2: "Cor Dekker", ts: "2026-12-13T16:45:00", label: "So, 13.12. • 16:45 Uhr (S4)", o1: "1,15", o2: "5,20" },
+
+    // S5: So, 13.12.2026 Abend
+    { session: "S5", p1: "Madars Razma", p2: "Paolo Nebrida", ts: "2026-12-13T20:15:00", label: "So, 13.12. • 20:15 Uhr (S5)", o1: "1,55", o2: "2,40" },
+    { session: "S5", p1: "Lukas Wenig", p2: "Vicky Pruim", ts: "2026-12-13T21:15:00", label: "So, 13.12. • 21:15 Uhr (S5)" },
+    { session: "S5", p1: "Gian van Veen", p2: "Fred Krueger", ts: "2026-12-13T22:15:00", label: "So, 13.12. • 22:15 Uhr (S5)" },
+    { session: "S5", p1: "Gary Anderson", p2: "Jurjen van der Velde", ts: "2026-12-13T23:15:00", label: "So, 13.12. • 23:15 Uhr (S5)" },
+
+    // S6: Mo, 14.12.2026 Abend
+    { session: "S6", p1: "Kim Huybrechts", p2: "Haruki Muramatsu", ts: "2026-12-14T20:15:00", label: "Mo, 14.12. • 20:15 Uhr (S6)" },
+    { session: "S6", p1: "Rob Cross", p2: "Derek Coulson", ts: "2026-12-14T21:15:00", label: "Mo, 14.12. • 21:15 Uhr (S6)" },
+    { session: "S6", p1: "Ross Smith", p2: "Rusty-Jake Rodriguez", ts: "2026-12-14T22:15:00", label: "Mo, 14.12. • 22:15 Uhr (S6)" },
+    { session: "S6", p1: "Michael Smith", p2: "Brody Klinge", ts: "2026-12-14T23:15:00", label: "Mo, 14.12. • 23:15 Uhr (S6)" },
+
+    // S7: Di, 15.12.2026 Nachmittag
+    { session: "S7", p1: "Justin Hood", p2: "Daniel Larsson", ts: "2026-12-15T13:45:00", label: "Di, 15.12. • 13:45 Uhr (S7)" },
+    { session: "S7", p1: "Daryl Gurney", p2: "Andras Borbely", ts: "2026-12-15T14:45:00", label: "Di, 15.12. • 14:45 Uhr (S7)" },
+    { session: "S7", p1: "Alan Soutar", p2: "Alexander Merkx", ts: "2026-12-15T15:45:00", label: "Di, 15.12. • 15:45 Uhr (S7)" },
+    { session: "S7", p1: "Ryan Searle", p2: "Tom Sykes", ts: "2026-12-15T16:45:00", label: "Di, 15.12. • 16:45 Uhr (S7)" },
+
+    // S8: Di, 15.12.2026 Abend
+    { session: "S8", p1: "Cristo Reyes", p2: "Archie Self", ts: "2026-12-15T20:15:00", label: "Di, 15.12. • 20:15 Uhr (S8)" },
+    { session: "S8", p1: "James Hurrell", p2: "Charlie Manby", ts: "2026-12-15T21:15:00", label: "Di, 15.12. • 21:15 Uhr (S8)" },
+    { session: "S8", p1: "Jonny Clayton", p2: "Joe Hunt", ts: "2026-12-15T22:15:00", label: "Di, 15.12. • 22:15 Uhr (S8)" },
+    { session: "S8", p1: "Damon Heta", p2: "Anton Ostlund", ts: "2026-12-15T23:15:00", label: "Di, 15.12. • 23:15 Uhr (S8)" },
+
+    // S9: Mi, 16.12.2026 Nachmittag
+    { session: "S9", p1: "Sebastian Bialecki", p2: "Christian Perez", ts: "2026-12-16T13:45:00", label: "Mi, 16.12. • 13:45 Uhr (S9)" },
+    { session: "S9", p1: "Rob Owen", p2: "David Cameron", ts: "2026-12-16T14:45:00", label: "Mi, 16.12. • 14:45 Uhr (S9)" },
+    { session: "S9", p1: "Kevin Doets", p2: "Dawid Herberg", ts: "2026-12-16T15:45:00", label: "Mi, 16.12. • 15:45 Uhr (S9)" },
+    { session: "S9", p1: "Josh Rock", p2: "Adam Gawlas", ts: "2026-12-16T16:45:00", label: "Mi, 16.12. • 16:45 Uhr (S9)" },
+
+    // S10: Mi, 16.12.2026 Abend
+    { session: "S10", p1: "Karel Sedlacek", p2: "David Munyua", ts: "2026-12-16T20:15:00", label: "Mi, 16.12. • 20:15 Uhr (S10)" },
+    { session: "S10", p1: "Raymond van Barneveld", p2: "Gemma Hayter", ts: "2026-12-16T21:15:00", label: "Mi, 16.12. • 21:15 Uhr (S10)" },
+    { session: "S10", p1: "Luke Humphries", p2: "Owen Bates", ts: "2026-12-16T22:15:00", label: "Mi, 16.12. • 22:15 Uhr (S10)" },
+    { session: "S10", p1: "Niko Springer", p2: "Tom Bissell", ts: "2026-12-16T23:15:00", label: "Mi, 16.12. • 23:15 Uhr (S10)" },
+
+    // S11: Do, 17.12.2026 Nachmittag
+    { session: "S11", p1: "Mensur Suljovic", p2: "Stef Kosters", ts: "2026-12-17T13:45:00", label: "Do, 17.12. • 13:45 Uhr (S11)" },
+    { session: "S11", p1: "Ritchie Edhouse", p2: "Darius Labanauskas", ts: "2026-12-17T14:45:00", label: "Do, 17.12. • 14:45 Uhr (S11)" },
+    { session: "S11", p1: "Dirk van Duijvenbode", p2: "Rudie van Staden", ts: "2026-12-17T15:45:00", label: "Do, 17.12. • 15:45 Uhr (S11)" },
+    { session: "S11", p1: "Stephen Bunting", p2: "Motomu Sakai", ts: "2026-12-17T16:45:00", label: "Do, 17.12. • 16:45 Uhr (S11)" },
+
+    // S12: Do, 17.12.2026 Abend
+    { session: "S12", p1: "Bradley Brooks", p2: "Paul Krohne", ts: "2026-12-17T20:15:00", label: "Do, 17.12. • 20:15 Uhr (S12)" },
+    { session: "S12", p1: "Jermaine Wattimena", p2: "Jesus Salate", ts: "2026-12-17T21:15:00", label: "Do, 17.12. • 21:15 Uhr (S12)" },
+    { session: "S12", p1: "Gerwyn Price", p2: "Raymond Smith", ts: "2026-12-17T22:15:00", label: "Do, 17.12. • 22:15 Uhr (S12)" },
+    { session: "S12", p1: "Ricky Evans", p2: "Darryl Pilgrim", ts: "2026-12-17T23:15:00", label: "Do, 17.12. • 23:15 Uhr (S12)" },
+
+    // S13: Fr, 18.12.2026 Nachmittag
+    { session: "S13", p1: "Brendan Dolan", p2: "Ryuta Arihara", ts: "2026-12-18T13:45:00", label: "Fr, 18.12. • 13:45 Uhr (S13)" },
+    { session: "S13", p1: "Ryan Joyce", p2: "Leon Weber", ts: "2026-12-18T14:45:00", label: "Fr, 18.12. • 14:45 Uhr (S13)" },
+    { session: "S13", p1: "Peter Wright", p2: "Henry Coates", ts: "2026-12-18T15:45:00", label: "Fr, 18.12. • 15:45 Uhr (S13)" },
+    { session: "S13", p1: "Martin Schindler", p2: "Mario Vandenbogaerde", ts: "2026-12-18T16:45:00", label: "Fr, 18.12. • 16:45 Uhr (S13)" },
+
+    // S14: Fr, 18.12.2026 Abend
+    { session: "S14", p1: "Mickey Mansell", p2: "Cam Crabtree", ts: "2026-12-18T20:15:00", label: "Fr, 18.12. • 20:15 Uhr (S14)" },
+    { session: "S14", p1: "Keane Barry", p2: "Fallon Sherrock", ts: "2026-12-18T21:15:00", label: "Fr, 18.12. • 21:15 Uhr (S14)" },
+    { session: "S14", p1: "Michael van Gerwen", p2: "Jose Marques", ts: "2026-12-18T22:15:00", label: "Fr, 18.12. • 22:15 Uhr (S14)" },
+    { session: "S14", p1: "William O'Connor", p2: "Lihao Wen", ts: "2026-12-18T23:15:00", label: "Fr, 18.12. • 23:15 Uhr (S14)" },
+
+    // S15: Sa, 19.12.2026 Nachmittag
+    { session: "S15", p1: "Richard Veenstra", p2: "Man Lok Leung", ts: "2026-12-19T13:45:00", label: "Sa, 19.12. • 13:45 Uhr (S15)" },
+    { session: "S15", p1: "Dave Chisnall", p2: "Lisa Ashton", ts: "2026-12-19T14:45:00", label: "Sa, 19.12. • 14:45 Uhr (S15)" },
+    { session: "S15", p1: "Krzysztof Ratajski", p2: "Jim Long", ts: "2026-12-19T15:45:00", label: "Sa, 19.12. • 15:45 Uhr (S15)" },
+    { session: "S15", p1: "Danny Noppert", p2: "Brayden Hall", ts: "2026-12-19T16:45:00", label: "Sa, 19.12. • 16:45 Uhr (S15)" },
+
+    // S16: Sa, 19.12.2026 Abend
+    { session: "S16", p1: "Mike De Decker", p2: "Nitin Kumar", ts: "2026-12-19T20:15:00", label: "Sa, 19.12. • 20:15 Uhr (S16)" },
+    { session: "S16", p1: "Ricardo Pietreczko", p2: "Daniel Klose", ts: "2026-12-19T21:15:00", label: "Sa, 19.12. • 21:15 Uhr (S16)" },
+    { session: "S16", p1: "Nathan Aspinall", p2: "Jimmy van Schie", ts: "2026-12-19T22:15:00", label: "Sa, 19.12. • 22:15 Uhr (S16)" },
+    { session: "S16", p1: "Luke Woodhouse", p2: "Ben Robb", ts: "2026-12-19T23:15:00", label: "Sa, 19.12. • 23:15 Uhr (S16)" }
+  ];
+
+  function findScheduleEntry(m) {
+    if (!m || !m.player1 || !m.player2) return null;
+    return ROUND1_SCHEDULE.find(s =>
+      (samePlayer(s.p1, m.player1) && samePlayer(s.p2, m.player2)) ||
+      (samePlayer(s.p1, m.player2) && samePlayer(s.p2, m.player1))
+    ) || null;
+  }
+
+  function getMatchSessionCode(m) {
+    const entry = findScheduleEntry(m);
+    if (entry && entry.session) return entry.session;
+    const lbl = String(m.match_date || '');
+    const match = lbl.match(/\((S\d+)\)/);
+    if (match) return match[1];
+    const s = SESSION_GUIDE_R1.find(x => m.match_order >= x.from && m.match_order <= x.to);
+    return s ? s.code : null;
+  }
+
+  function getMatchTimestamp(m) {
+    const entry = findScheduleEntry(m);
+    if (entry && entry.ts) {
+      const t = Date.parse(entry.ts);
+      if (!isNaN(t)) return t;
+    }
+    return 9999999999999 + (m.match_order || 0);
+  }
+
   const SESSION_GUIDE_R1 = [
-    { code: "S1",  short: "Fr 11.12. 20:00", from: 1,  to: 4,  label: "Fr, 11.12. • 20:00 Uhr (S1)" },
-    { code: "S2",  short: "Sa 12.12. 13:30", from: 5,  to: 8,  label: "Sa, 12.12. • 13:30 Uhr (S2)" },
-    { code: "S3",  short: "Sa 12.12. 20:00", from: 9,  to: 12, label: "Sa, 12.12. • 20:00 Uhr (S3)" },
-    { code: "S4",  short: "So 13.12. 13:30", from: 13, to: 16, label: "So, 13.12. • 13:30 Uhr (S4)" },
-    { code: "S5",  short: "So 13.12. 20:00", from: 17, to: 20, label: "So, 13.12. • 20:00 Uhr (S5)" },
-    { code: "S6",  short: "Mo 14.12. 20:00", from: 21, to: 24, label: "Mo, 14.12. • 20:00 Uhr (S6)" },
-    { code: "S7",  short: "Di 15.12. 13:30", from: 25, to: 28, label: "Di, 15.12. • 13:30 Uhr (S7)" },
-    { code: "S8",  short: "Di 15.12. 20:00", from: 29, to: 32, label: "Di, 15.12. • 20:00 Uhr (S8)" },
-    { code: "S9",  short: "Mi 16.12. 13:30", from: 33, to: 36, label: "Mi, 16.12. • 13:30 Uhr (S9)" },
-    { code: "S10", short: "Mi 16.12. 20:00", from: 37, to: 40, label: "Mi, 16.12. • 20:00 Uhr (S10)" },
-    { code: "S11", short: "Do 17.12. 13:30", from: 41, to: 44, label: "Do, 17.12. • 13:30 Uhr (S11)" },
-    { code: "S12", short: "Do 17.12. 20:00", from: 45, to: 48, label: "Do, 17.12. • 20:00 Uhr (S12)" },
-    { code: "S13", short: "Fr 18.12. 13:30", from: 49, to: 52, label: "Fr, 18.12. • 13:30 Uhr (S13)" },
-    { code: "S14", short: "Fr 18.12. 20:00", from: 53, to: 56, label: "Fr, 18.12. • 20:00 Uhr (S14)" },
-    { code: "S15", short: "Sa 19.12. 13:30", from: 57, to: 60, label: "Sa, 19.12. • 13:30 Uhr (S15)" },
-    { code: "S16", short: "Sa 19.12. 20:00", from: 61, to: 64, label: "Sa, 19.12. • 20:00 Uhr (S16)" }
+    { code: "S1",  short: "Fr 11.12. 20:15", from: 1,  to: 4,  label: "Fr, 11.12. • 20:15 Uhr (S1)" },
+    { code: "S2",  short: "Sa 12.12. 13:45", from: 5,  to: 8,  label: "Sa, 12.12. • 13:45 Uhr (S2)" },
+    { code: "S3",  short: "Sa 12.12. 20:15", from: 9,  to: 12, label: "Sa, 12.12. • 20:15 Uhr (S3)" },
+    { code: "S4",  short: "So 13.12. 13:45", from: 13, to: 16, label: "So, 13.12. • 13:45 Uhr (S4)" },
+    { code: "S5",  short: "So 13.12. 20:15", from: 17, to: 20, label: "So, 13.12. • 20:15 Uhr (S5)" },
+    { code: "S6",  short: "Mo 14.12. 20:15", from: 21, to: 24, label: "Mo, 14.12. • 20:15 Uhr (S6)" },
+    { code: "S7",  short: "Di 15.12. 13:45", from: 25, to: 28, label: "Di, 15.12. • 13:45 Uhr (S7)" },
+    { code: "S8",  short: "Di 15.12. 20:15", from: 29, to: 32, label: "Di, 15.12. • 20:15 Uhr (S8)" },
+    { code: "S9",  short: "Mi 16.12. 13:45", from: 33, to: 36, label: "Mi, 16.12. • 13:45 Uhr (S9)" },
+    { code: "S10", short: "Mi 16.12. 20:15", from: 37, to: 40, label: "Mi, 16.12. • 20:15 Uhr (S10)" },
+    { code: "S11", short: "Do 17.12. 13:45", from: 41, to: 44, label: "Do, 17.12. • 13:45 Uhr (S11)" },
+    { code: "S12", short: "Do 17.12. 20:15", from: 45, to: 48, label: "Do, 17.12. • 20:15 Uhr (S12)" },
+    { code: "S13", short: "Fr 18.12. 13:45", from: 49, to: 52, label: "Fr, 18.12. • 13:45 Uhr (S13)" },
+    { code: "S14", short: "Fr 18.12. 20:15", from: 53, to: 56, label: "Fr, 18.12. • 20:15 Uhr (S14)" },
+    { code: "S15", short: "Sa 19.12. 13:45", from: 57, to: 60, label: "Sa, 19.12. • 13:45 Uhr (S15)" },
+    { code: "S16", short: "Sa 19.12. 20:15", from: 61, to: 64, label: "Sa, 19.12. • 20:15 Uhr (S16)" }
   ];
 
   const ROUND_META = [
@@ -1913,35 +2066,59 @@
     { round: 7, title: "🏆 Finale", sub: "1 Spiel • Bo13" }
   ];
 
+  function getMatchDisplayDate(m) {
+    const entry = findScheduleEntry(m);
+    if (entry && entry.label) return entry.label;
+    if (m.match_date && !m.match_date.includes('20:00') && !m.match_date.includes('13:30')) {
+      return m.match_date;
+    }
+    if (m.round === 2) return "So, 20.12. – Mi, 23.12. (S17–S24)";
+    if (m.round === 3) return "So, 27.12. – Di, 29.12. (S25–S30)";
+    if (m.round === 4) return "Di, 29.12. – Mi, 30.12. (S30–S32)";
+    if (m.round === 5) return "Fr, 01.01. • 13:45 / 20:15 Uhr (S33–S34)";
+    if (m.round === 6) return "Sa, 02.01. • 20:30 Uhr (S35)";
+    if (m.round === 7) return "So, 03.01. • 21:00 Uhr (S36)";
+    const s = SESSION_GUIDE_R1.find(x => m.match_order >= x.from && m.match_order <= x.to);
+    return s ? s.label : "11.–19.12.2026";
+  }
+
   function getDefaultMatchDate(round, matchOrder) {
     if (round === 1) {
+      const pair = ROUND1_DRAW[matchOrder - 1];
+      if (pair) {
+        const entry = ROUND1_SCHEDULE.find(s =>
+          (samePlayer(s.p1, pair.p1) && samePlayer(s.p2, pair.p2)) ||
+          (samePlayer(s.p1, pair.p2) && samePlayer(s.p2, pair.p1))
+        );
+        if (entry) return entry.label;
+      }
       const s = SESSION_GUIDE_R1.find(x => matchOrder >= x.from && matchOrder <= x.to);
       return s ? s.label : "11.–19.12.2026";
     }
     if (round === 2) return "So, 20.12. – Mi, 23.12. (S17–S24)";
     if (round === 3) return "So, 27.12. – Di, 29.12. (S25–S30)";
     if (round === 4) return "Di, 29.12. – Mi, 30.12. (S30–S32)";
-    if (round === 5) return "Fr, 01.01. • 13:30 / 20:00 Uhr (S33–S34)";
+    if (round === 5) return "Fr, 01.01. • 13:45 / 20:15 Uhr (S33–S34)";
     if (round === 6) return "Sa, 02.01. • 20:30 Uhr (S35)";
     if (round === 7) return "So, 03.01. • 21:00 Uhr (S36)";
     return "";
   }
 
   const ROUND1_DRAW = [
-    { p1: "Luke Littler", s1: 1, o1: "1,04", p2: "Christian Kist", s2: null, o2: "10,00" },
+    { p1: "Luke Littler", s1: 1, o1: "1,01", p2: "Christian Kist", s2: null, o2: "14,00" },
     { p1: "Maik Kuivenhoven", s1: null, o1: "1,37", p2: "Adam Sevada", s2: null, o2: "3,00" },
-    { p1: "Joe Cullen", s1: 32, o1: "2,20", p2: "Tommy Morris", s2: null, o2: "1,65" },
+    { p1: "Joe Cullen", s1: 32, o1: "2,30", p2: "Tommy Morris", s2: null, o2: "1,60" },
     { p1: "Scott Williams", s1: null, o1: "1,52", p2: "Jeffrey de Zwaan", s2: null, o2: "2,50" },
-    { p1: "Chris Dobey", s1: 16, o1: "1,17", p2: "Cor Dekker", s2: null, o2: "4,90" },
-    { p1: "Ian White", s1: null, o1: "1,22", p2: "Kam Weng Cheng", s2: null, o2: "4,20" },
+    { p1: "Chris Dobey", s1: 16, o1: "1,15", p2: "Cor Dekker", s2: null, o2: "5,20" },
+    { p1: "Ian White", s1: null, o1: "1,20", p2: "Kam Weng Cheng", s2: null, o2: "4,40" },
     { p1: "Kevin Doets", s1: 17, o1: "1,04", p2: "Dawid Herberg", s2: null, o2: "10,00" },
-    { p1: "Connor Scutt", s1: null, o1: "1,35", p2: "Carl Wilson", s2: null, o2: "3,10" },
+    { p1: "Connor Scutt", s1: null, o1: "1,33", p2: "Carl Wilson", s2: null, o2: "3,20" },
     { p1: "James Wade", s1: 8, o1: "1,42", p2: "Beau Greaves", s2: null, o2: "2,80" },
     { p1: "Gabriel Clemens", s1: null, o1: "1,37", p2: "Mal Cuming", s2: null, o2: "3,00" },
     { p1: "Cameron Menzies", s1: 25, o1: "1,30", p2: "Jack Drayton", s2: null, o2: "3,40" },
     { p1: "Jeffrey de Graaf", s1: null, o1: "1,15", p2: "David Fidler", s2: null, o2: "5,20" },
     { p1: "Nathan Aspinall", s1: 9, o1: "1,22", p2: "Jimmy van Schie", s2: null, o2: "4,20" },
-    { p1: "Callan Rydz", s1: null, o1: "1,18", p2: "Kaya Baysal", s2: null, o2: "4,70" },
+    { p1: "Callan Rydz", s1: null, o1: "1,47", p2: "Kaya Baysal", s2: null, o2: "2,60" },
     { p1: "Rob Cross", s1: 24, o1: "1,40", p2: "Derek Coulson", s2: null, o2: "2,90" },
     { p1: "Ricardo Pietreczko", s1: null, o1: "1,75", p2: "Daniel Klose", s2: null, o2: "2,05" },
     { p1: "Luke Humphries", s1: 4, o1: "1,07", p2: "Owen Bates", s2: null, o2: "8,00" },
@@ -1954,7 +2131,7 @@
     { p1: "Ricky Evans", s1: null, o1: "1,72", p2: "Darryl Pilgrim", s2: null, o2: "2,10" },
     { p1: "Jonny Clayton", s1: 5, o1: "1,22", p2: "Joe Hunt", s2: null, o2: "4,10" },
     { p1: "Cristo Reyes", s1: null, o1: "1,67", p2: "Archie Self", s2: null, o2: "2,15" },
-    { p1: "Andrew Gilding", s1: 28, o1: "1,15", p2: "Lok Yin Lee", s2: null, o2: "5,20" },
+    { p1: "Andrew Gilding", s1: 28, o1: "1,22", p2: "Lok Yin Lee", s2: null, o2: "4,10" },
     { p1: "Kim Huybrechts", s1: null, o1: "1,25", p2: "Haruki Muramatsu", s2: null, o2: "3,90" },
     { p1: "Martin Schindler", s1: 12, o1: "1,22", p2: "Mario Vandenbogaerde", s2: null, o2: "4,10" },
     { p1: "Karel Sedlacek", s1: null, o1: "1,13", p2: "David Munyua", s2: null, o2: "5,70" },
@@ -1971,7 +2148,7 @@
     { p1: "Ross Smith", s1: 7, o1: "1,17", p2: "Rusty-Jake Rodriguez", s2: null, o2: "4,90" },
     { p1: "Rob Owen", s1: null, o1: "1,50", p2: "David Cameron", s2: null, o2: "2,55" },
     { p1: "Niels Zonneveld", s1: 26, o1: "1,12", p2: "Gary Mawson", s2: null, o2: "6,00" },
-    { p1: "Madars Razma", s1: null, o1: "1,32", p2: "Paolo Nebrida", s2: null, o2: "3,30" },
+    { p1: "Madars Razma", s1: null, o1: "1,55", p2: "Paolo Nebrida", s2: null, o2: "2,40" },
     { p1: "Stephen Bunting", s1: 10, o1: "1,12", p2: "Motomu Sakai", s2: null, o2: "6,00" },
     { p1: "Lukas Wenig", s1: null, o1: "1,08", p2: "Vicky Pruim", s2: null, o2: "7,50" },
     { p1: "Dirk van Duijvenbode", s1: 23, o1: "1,04", p2: "Rudie van Staden", s2: null, o2: "10,00" },
@@ -1988,7 +2165,7 @@
     { p1: "Keane Barry", s1: null, o1: "1,45", p2: "Fallon Sherrock", s2: null, o2: "2,70" },
     { p1: "Ryan Joyce", s1: 27, o1: "1,30", p2: "Leon Weber", s2: null, o2: "3,40" },
     { p1: "Mike De Decker", s1: null, o1: "1,08", p2: "Nitin Kumar", s2: null, o2: "7,50" },
-    { p1: "Wessel Nijman", s1: 11, o1: "1,13", p2: "Jamai van den Herik", s2: null, o2: "5,70" },
+    { p1: "Wessel Nijman", s1: 11, o1: "1,12", p2: "Jamai van den Herik", s2: null, o2: "6,00" },
     { p1: "Max Hopp", s1: null, o1: "1,67", p2: "Greg Ritchie", s2: null, o2: "2,15" },
     { p1: "Damon Heta", s1: 22, o1: "1,12", p2: "Anton Ostlund", s2: null, o2: "6,00" },
     { p1: "Dave Chisnall", s1: null, o1: "1,14", p2: "Lisa Ashton", s2: null, o2: "5,50" }
@@ -2004,6 +2181,7 @@
     localOdds: JSON.parse(localStorage.getItem('wm_tipico_odds') || '{}'),
     openPeers: {},
     selectedRound: 1,
+    sortByTime: true,
     quickFilter: 'all',
     bracketHalf: 'left',
     adminRound: 1
@@ -2016,6 +2194,10 @@
     }
     if (m.odds1 || m.odds2) {
       return { o1: m.odds1 || '', o2: m.odds2 || '' };
+    }
+    const sched = findScheduleEntry(m);
+    if (sched && (sched.o1 || sched.o2)) {
+      return { o1: sched.o1 || '', o2: sched.o2 || '' };
     }
     if (m.round === 1 && m.match_order >= 1 && m.match_order <= ROUND1_DRAW.length) {
       const r1 = ROUND1_DRAW[m.match_order - 1];
@@ -2036,6 +2218,14 @@
       iconEl.textContent = state.adminUnlocked ? '🛠️' : '🔒';
     }
   }
+
+  document.getElementById('btnSortMode').onclick = () => {
+    state.sortByTime = !state.sortByTime;
+    const btn = document.getElementById('btnSortMode');
+    btn.textContent = state.sortByTime ? '🕒 Sortierung: Anwurfzeit' : '🏆 Sortierung: Turnierbaum';
+    btn.classList.toggle('sort-active', state.sortByTime);
+    renderMatchesView();
+  };
 
   document.getElementById('btnToggleInfo').onclick = () => {
     const body = document.getElementById('infoBody');
@@ -2302,35 +2492,36 @@
 
   function isFavoritePlayer(name) {
     const fav = getFavoritePlayer();
-    return Boolean(fav && name && name === fav);
+    return Boolean(fav && name && samePlayer(name, fav));
   }
 
   function isChampionPick(name) {
     const champ = getChampionPick();
-    return Boolean(champ && name && name === champ);
+    return Boolean(champ && name && samePlayer(name, champ));
   }
 
   function isFavoriteMatch(m) {
     const fav = getFavoritePlayer();
-    return Boolean(fav && (m.player1 === fav || m.player2 === fav));
+    return Boolean(fav && (samePlayer(m.player1, fav) || samePlayer(m.player2, fav)));
   }
 
   function isChampionMatch(m) {
     const champ = getChampionPick();
-    return Boolean(champ && (m.player1 === champ || m.player2 === champ));
+    return Boolean(champ && (samePlayer(m.player1, champ) || samePlayer(m.player2, champ)));
   }
 
   function isGermanMatch(m) {
-    return GERMAN_PLAYERS.includes(m.player1) || GERMAN_PLAYERS.includes(m.player2);
+    return GERMAN_PLAYERS.some(g => samePlayer(m.player1, g) || samePlayer(m.player2, g));
   }
 
   function formatPlayer(name) {
     if (!name) return '<span style="color:var(--muted)">TBD</span>';
-    const wrHtml = formatWorldRankBadge(name);
-    const gHtml = GERMAN_PLAYERS.includes(name) ? `<span class="ger-tag">🇩🇪</span>` : '';
-    const hHtml = isFavoritePlayer(name) ? `<span class="fav-heart-tag" title="Lieblingsspieler">❤️</span>` : '';
-    const cHtml = isChampionPick(name) ? `<span class="champ-fav-tag">🏆 Favorit</span>` : '';
-    return `${wrHtml}<span>${name}</span>${gHtml}${hHtml}${cHtml}`;
+    const canon = canonPlayerName(name);
+    const wrHtml = formatWorldRankBadge(canon);
+    const gHtml = GERMAN_PLAYERS.some(g => samePlayer(canon, g)) ? `<span class="ger-tag">🇩🇪</span>` : '';
+    const hHtml = isFavoritePlayer(canon) ? `<span class="fav-heart-tag" title="Lieblingsspieler">❤️</span>` : '';
+    const cHtml = isChampionPick(canon) ? `<span class="champ-fav-tag">🏆 Favorit</span>` : '';
+    return `${wrHtml}<span>${canon}</span>${gHtml}${hHtml}${cHtml}`;
   }
 
   function getSetsToWin(round) {
@@ -2392,7 +2583,7 @@
 
     const r1Matches = state.matches.filter(m => m.round === 1);
     SESSION_GUIDE_R1.forEach(sess => {
-      const sessMatches = r1Matches.filter(m => m.match_order >= sess.from && m.match_order <= sess.to);
+      const sessMatches = r1Matches.filter(m => getMatchSessionCode(m) === sess.code);
       const res = evaluateSliceWinners(sessMatches);
       if (res.status === 'won') {
         res.winners.forEach(w => { counts[w.userId] = (counts[w.userId] || 0) + 1; });
@@ -2416,7 +2607,7 @@
     const r1Matches = state.matches.filter(m => m.round === 1);
 
     sessGrid.innerHTML = SESSION_GUIDE_R1.map(sess => {
-      const sessMatches = r1Matches.filter(m => m.match_order >= sess.from && m.match_order <= sess.to);
+      const sessMatches = r1Matches.filter(m => getMatchSessionCode(m) === sess.code);
       const gameCount = sessMatches.length > 0 ? sessMatches.length : (sess.to - sess.from + 1);
       const gameLabel = `${gameCount} ${gameCount === 1 ? 'Spiel' : 'Spiele'}`;
       const res = evaluateSliceWinners(sessMatches);
@@ -2522,6 +2713,12 @@
     if (state.quickFilter === 'open') filtered = filtered.filter(m => m.status === 'open');
     if (state.quickFilter === 'finished') filtered = filtered.filter(m => m.status === 'finished');
 
+    if (state.sortByTime) {
+      filtered = [...filtered].sort((a, b) => getMatchTimestamp(a) - getMatchTimestamp(b) || a.match_order - b.match_order);
+    } else {
+      filtered = [...filtered].sort((a, b) => a.match_order - b.match_order);
+    }
+
     if (filtered.length === 0) {
       grid.innerHTML = `<div class="match-card"><p style="color:var(--muted); font-size:13px;">Keine Spiele für diesen Filter in dieser Runde vorhanden.</p></div>`;
       return;
@@ -2543,7 +2740,7 @@
       const p2Champ = isChampionPick(m.player2);
       const p1Win = m.status === 'finished' && m.score1 > m.score2;
       const p2Win = m.status === 'finished' && m.score2 > m.score1;
-      const dateStr = m.match_date || getDefaultMatchDate(m.round, m.match_order);
+      const dateStr = getMatchDisplayDate(m);
 
       const { o1, o2 } = getMatchOdds(m);
       const f1 = parseOddFloat(o1);
@@ -2632,11 +2829,11 @@
       return `
         <div class="${cardClasses}">
           <div class="match-meta">
-            <span>Spiel #${m.match_order} • First to ${maxSets} Sets</span>
+            <span>Baum #${m.match_order} • First to ${maxSets} Sets</span>
             ${statusBadge}
           </div>
           <div class="sub-meta-row">
-            <div class="date-pill">📅 ${dateStr}</div>
+            <div class="date-pill">🕒 ${dateStr}</div>
             ${tipicoTagHtml}
           </div>
           <div class="players-row">
@@ -2706,10 +2903,11 @@
     const roundNames = ["Runde 1", "Runde 2", "Runde 3", "Achtelfinale", "Viertelfinale", "Halbfinale", "🏆 Finale"];
 
     if (state.bracketHalf === 'german') {
-      const gerMatches = state.matches.filter(isGermanMatch);
+      const gerMatches = [...state.matches.filter(isGermanMatch)]
+        .sort((a, b) => a.round - b.round || getMatchTimestamp(a) - getMatchTimestamp(b));
       grid.style.minWidth = '100%';
       grid.innerHTML = `<div class="matches-grid" style="width:100%">` + gerMatches.map(m => {
-        const dateStr = m.match_date || getDefaultMatchDate(m.round, m.match_order);
+        const dateStr = getMatchDisplayDate(m);
         const { o1, o2 } = getMatchOdds(m);
         const o1Html = o1 ? `<span class="odds-pill">${o1}</span>` : '';
         const o2Html = o2 ? `<span class="odds-pill">${o2}</span>` : '';
@@ -2729,7 +2927,7 @@
           <div class="${cardCls}">
             <div class="match-meta"><span>${roundNames[m.round - 1]}</span><span>${m.status}</span></div>
             <div class="sub-meta-row">
-              <div class="date-pill">📅 ${dateStr}</div>
+              <div class="date-pill">🕒 ${dateStr}</div>
               ${(o1 || o2) ? `<span class="tipico-source-tag">Tipico</span>` : ''}
             </div>
             <div class="${r1Cls}">
@@ -2764,17 +2962,19 @@
               const f2 = isFavoritePlayer(m.player2);
               const c1 = isChampionPick(m.player1);
               const c2 = isChampionPick(m.player2);
-              const wr1 = getWorldRank(m.player1);
-              const wr2 = getWorldRank(m.player2);
-              const wr1Html = m.player1 ? `<b style="color:${wr1 && wr1 <= 32 ? 'var(--gold-bright)' : 'var(--muted)'};">#${wr1 ?? '–'}</b> ` : '';
-              const wr2Html = m.player2 ? `<b style="color:${wr2 && wr2 <= 32 ? 'var(--gold-bright)' : 'var(--muted)'};">#${wr2 ?? '–'}</b> ` : '';
-              const g1 = GERMAN_PLAYERS.includes(m.player1) ? ' 🇩🇪' : '';
-              const g2 = GERMAN_PLAYERS.includes(m.player2) ? ' 🇩🇪' : '';
+              const cName1 = canonPlayerName(m.player1);
+              const cName2 = canonPlayerName(m.player2);
+              const wr1 = getWorldRank(cName1);
+              const wr2 = getWorldRank(cName2);
+              const wr1Html = cName1 ? `<b style="color:${wr1 && wr1 <= 32 ? 'var(--gold-bright)' : 'var(--muted)'};">#${wr1 ?? '–'}</b> ` : '';
+              const wr2Html = cName2 ? `<b style="color:${wr2 && wr2 <= 32 ? 'var(--gold-bright)' : 'var(--muted)'};">#${wr2 ?? '–'}</b> ` : '';
+              const g1 = GERMAN_PLAYERS.includes(cName1) ? ' 🇩🇪' : '';
+              const g2 = GERMAN_PLAYERS.includes(cName2) ? ' 🇩🇪' : '';
               const heart1 = f1 ? ' ❤️' : '';
               const heart2 = f2 ? ' ❤️' : '';
               const champTag1 = c1 ? ' 🏆' : '';
               const champTag2 = c2 ? ' 🏆' : '';
-              const rawDate = m.match_date || getDefaultMatchDate(m.round, m.match_order);
+              const rawDate = getMatchDisplayDate(m);
               const shortDate = rawDate.split('(')[0].trim();
               const nodeClasses = [
                 'b-node',
@@ -2788,13 +2988,13 @@
               const row2Cls = ['b-row', f2 ? 'fav-row' : '', c2 ? 'champ-row' : '', w2 ? 'win' : (hasWin ? 'loser' : '')].filter(Boolean).join(' ');
               return `
                 <div class="${nodeClasses}">
-                  <div class="b-date">📅 ${shortDate}</div>
+                  <div class="b-date">🕒 ${shortDate}</div>
                   <div class="${row1Cls}">
-                    <span>${w1 ? '▸ ' : ''}${wr1Html}${m.player1 || '<span style="color:var(--muted)">TBD</span>'}${g1}${heart1}${champTag1}</span>
+                    <span>${w1 ? '▸ ' : ''}${wr1Html}${cName1 || '<span style="color:var(--muted)">TBD</span>'}${g1}${heart1}${champTag1}</span>
                     <span class="b-score">${m.score1 ?? ''}</span>
                   </div>
                   <div class="${row2Cls}">
-                    <span>${w2 ? '▸ ' : ''}${wr2Html}${m.player2 || '<span style="color:var(--muted)">TBD</span>'}${g2}${heart2}${champTag2}</span>
+                    <span>${w2 ? '▸ ' : ''}${wr2Html}${cName2 || '<span style="color:var(--muted)">TBD</span>'}${g2}${heart2}${champTag2}</span>
                     <span class="b-score">${m.score2 ?? ''}</span>
                   </div>
                 </div>
@@ -2835,7 +3035,7 @@
         else if (pts === 1) { tendency++; points += 1; }
       });
 
-      if (worldChampion && u.champion_pick === worldChampion) {
+      if (worldChampion && u.champion_pick && samePlayer(u.champion_pick, worldChampion)) {
         points += 5;
       }
 
@@ -2920,11 +3120,8 @@
   window.toggleSessionLock = async (sessionCode, shouldLock) => {
     if (!state.adminUnlocked) return;
 
-    const sess = SESSION_GUIDE_R1.find(s => s.code === sessionCode);
-    if (!sess) return;
-
     const targetIds = state.matches
-      .filter(m => m.round === 1 && m.match_order >= sess.from && m.match_order <= sess.to && m.status !== 'finished')
+      .filter(m => m.round === 1 && getMatchSessionCode(m) === sessionCode && m.status !== 'finished')
       .map(m => m.id);
 
     if (targetIds.length === 0) {
@@ -2949,7 +3146,7 @@
     }
 
     grid.innerHTML = SESSION_GUIDE_R1.map(sess => {
-      const sessMatches = r1Matches.filter(m => m.match_order >= sess.from && m.match_order <= sess.to);
+      const sessMatches = r1Matches.filter(m => getMatchSessionCode(m) === sess.code);
       const openCount = sessMatches.filter(m => m.status === 'open').length;
       const allClosed = openCount === 0;
       const nextActionLock = !allClosed;
@@ -3018,7 +3215,7 @@
     if (error) {
       alert('Fehler beim Initialisieren: ' + error.message);
     } else {
-      alert('Alle 127 WM-Spiele inklusive Session-Guide-Terminen wurden gespeichert!');
+      alert('Alle 127 WM-Spiele inklusive Anwurfzeiten wurden gespeichert!');
       await loadAllData();
     }
   };
@@ -3033,11 +3230,12 @@
     renderAdminPaidList();
     renderAdminSessionLocks();
     const grid = document.getElementById('adminMatchesGrid');
-    const filtered = state.matches.filter(m => m.round === state.adminRound);
+    const filtered = [...state.matches.filter(m => m.round === state.adminRound)]
+      .sort((a, b) => getMatchTimestamp(a) - getMatchTimestamp(b) || a.match_order - b.match_order);
     const maxSets = getSetsToWin(state.adminRound);
 
     grid.innerHTML = filtered.map(m => {
-      const currentDate = m.match_date || getDefaultMatchDate(m.round, m.match_order);
+      const currentDate = getMatchDisplayDate(m);
       const { o1, o2 } = getMatchOdds(m);
       return `
         <div class="match-card ${isGermanMatch(m) ? 'german-highlight' : ''}">
@@ -3112,7 +3310,7 @@
     }).eq('id', matchId);
 
     if (match.next_match_id) {
-      const winnerName = s1 > s2 ? match.player1 : match.player2;
+      const winnerName = s1 > s2 ? canonPlayerName(match.player1) : canonPlayerName(match.player2);
       const winnerSeed = s1 > s2 ? match.seed1 : match.seed2;
       const updatePayload = match.next_slot === 1
         ? { player1: winnerName, seed1: winnerSeed }
@@ -3162,9 +3360,9 @@
     };
   });
 
-  document.querySelectorAll('#quickFilterBar .chip').forEach(c => {
+  document.querySelectorAll('#quickFilterBar .chip[data-qfilter]').forEach(c => {
     c.onclick = () => {
-      document.querySelectorAll('#quickFilterBar .chip').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('#quickFilterBar .chip[data-qfilter]').forEach(x => x.classList.remove('active'));
       c.classList.add('active');
       state.quickFilter = c.dataset.qfilter;
       renderMatchesView();
