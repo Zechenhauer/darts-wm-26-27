@@ -1128,12 +1128,18 @@
     }
     .tip-inputs input:disabled { opacity: 0.45; }
 
-    /* Status-Zeile: Wer hat schon getippt? */
+    /* Status-Zeilen: Wer hat schon getippt / Wer fehlt noch (rot unterlegt) */
+    .who-status-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 2px;
+    }
     .who-tipped-line {
       font-size: 11px;
       color: var(--muted);
       line-height: 1.35;
-      padding: 2px 2px 0;
+      padding: 0 2px;
     }
     .who-tipped-line b.names {
       color: #e2e8f0;
@@ -1141,6 +1147,23 @@
     }
     .who-tipped-line .dot-check {
       color: var(--green);
+      font-weight: 800;
+    }
+    .who-tipped-line .all-done-tag {
+      color: #4ade80;
+      font-weight: 800;
+    }
+    .who-missing-box {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.48);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 11px;
+      line-height: 1.38;
+      color: #fca5a5;
+    }
+    .who-missing-box b.missing-names {
+      color: #fecaca;
       font-weight: 800;
     }
 
@@ -1803,7 +1826,8 @@
     <div class="filter-bar" id="quickFilterBar">
       <button class="chip sort-active" id="btnSortMode" type="button">🕒 Sortierung: Anwurfzeit</button>
       <button class="chip active" data-qfilter="all">Alle Spiele</button>
-      <button class="chip" data-qfilter="unpicked">⏳ Nur ungetippt</button>
+      <button class="chip" data-qfilter="unpicked">⏳ Nur ungetippt (Ich)</button>
+      <button class="chip" data-qfilter="incomplete_round">❌ Offene Tipps (Runde)</button>
       <button class="chip" data-qfilter="top32">⭐ Top-32 gesetzt</button>
       <button class="chip" data-qfilter="favorite">❤️ Mein Lieblingsspieler</button>
       <button class="chip" data-qfilter="german">🇩🇪 Deutsche Spieler (9)</button>
@@ -2952,6 +2976,21 @@
     return !getUserPredForMatch(m.id);
   }
 
+  function getMissingUsersForMatch(matchId) {
+    if (!state.users || state.users.length === 0) return [];
+    const tippedIds = new Set(
+      state.predictions.filter(p => p.match_id === matchId).map(p => p.user_id)
+    );
+    return state.users
+      .filter(u => !tippedIds.has(u.id))
+      .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  }
+
+  function isMatchIncompleteInRound(m) {
+    if (m.status !== 'open') return false;
+    return getMissingUsersForMatch(m.id).length > 0;
+  }
+
   function getSortedRoundMatches(round) {
     const list = state.matches.filter(m => m.round === round);
     if (state.sortByTime) {
@@ -3221,6 +3260,9 @@
       }
       filtered = filtered.filter(isMatchUnpickedByUser);
     }
+    if (state.quickFilter === 'incomplete_round') {
+      filtered = filtered.filter(isMatchIncompleteInRound);
+    }
     if (state.quickFilter === 'top32') {
       filtered = filtered.filter(isTop32Match);
     }
@@ -3238,7 +3280,9 @@
     if (filtered.length === 0) {
       const emptyMsg = state.quickFilter === 'unpicked'
         ? 'Stark! Du hast in dieser Auswahl schon alle Spiele getippt.'
-        : 'Keine Spiele für diesen Filter in dieser Runde vorhanden.';
+        : (state.quickFilter === 'incomplete_round'
+          ? 'Alle offenen Spiele in dieser Runde sind von allen Mitspielern getippt!'
+          : 'Keine Spiele für diesen Filter in dieser Runde vorhanden.');
       grid.innerHTML = `<div class="match-card"><p style="color:var(--muted); font-size:13px;">${emptyMsg}</p></div>`;
       return;
     }
@@ -3272,8 +3316,10 @@
       const o2Html = o2 ? `<span class="odds-pill ${o2IsFav ? 'odds-fav' : ''}" title="Tipico Siegquote">${o2}</span>` : '';
       const tipicoTagHtml = hasOdds ? `<span class="tipico-source-tag">Tipico</span>` : '';
 
-      const matchPreds = state.predictions
-        .filter(p => p.match_id === m.id)
+      const rawPreds = state.predictions.filter(p => p.match_id === m.id);
+      const missingUsers = getMissingUsersForMatch(m.id);
+
+      const matchPreds = rawPreds
         .map(p => {
           const u = state.users.find(x => x.id === p.user_id);
           const pPts = calcMatchPoints(m, p);
@@ -3284,7 +3330,7 @@
             pts: pPts
           };
         })
-        .sort((a, b) => (b.pts ?? -1) - (a.pts ?? -1) || a.name.localeCompare(b.name));
+        .sort((a, b) => (b.pts ?? -1) - (a.pts ?? -1) || a.name.localeCompare(b.name, 'de'));
 
       const isPanelOpen = !!state.openPeers[m.id];
 
@@ -3305,12 +3351,20 @@
 
       let whoTippedHtml = '';
       if (!canInspectPeers) {
-        if (matchPreds.length === 0) {
-          whoTippedHtml = `<div class="who-tipped-line">Noch keine Tipps abgegeben</div>`;
-        } else {
-          const namesStr = matchPreds.map(mp => mp.name).join(', ');
-          whoTippedHtml = `<div class="who-tipped-line"><span class="dot-check">✓</span> Getippt (${matchPreds.length}): <b class="names">${namesStr}</b></div>`;
+        const tippedPart = matchPreds.length === 0
+          ? `<div class="who-tipped-line">Noch keine Tipps abgegeben</div>`
+          : `<div class="who-tipped-line"><span class="dot-check">✓</span> Getippt (${matchPreds.length}/${state.users.length || matchPreds.length}): <b class="names">${matchPreds.map(mp => mp.name).join(', ')}</b></div>`;
+
+        let missingPart = '';
+        if (m.status === 'open' && state.users.length > 0) {
+          if (missingUsers.length === 0) {
+            missingPart = `<div class="who-tipped-line"><span class="all-done-tag">✓ Alle ${state.users.length} Mitspieler haben getippt</span></div>`;
+          } else {
+            missingPart = `<div class="who-missing-box">⏳ Noch offen (${missingUsers.length}): <b class="missing-names">${missingUsers.map(u => u.name).join(', ')}</b></div>`;
+          }
         }
+
+        whoTippedHtml = `<div class="who-status-wrap">${tippedPart}${missingPart}</div>`;
       }
 
       let peersHtml = '';
@@ -3570,7 +3624,7 @@
       }
 
       return { ...u, exact, tendency, points, awards: awardCounts[u.id] || 0 };
-    }).sort((a, b) => b.points - a.points || b.exact - a.exact || b.awards - a.awards || a.name.localeCompare(b.name));
+    }).sort((a, b) => b.points - a.points || b.exact - a.exact || b.awards - a.awards || a.name.localeCompare(b.name, 'de'));
 
     const tbody = document.getElementById('leaderboardBody');
     const bottomBody = document.getElementById('bottomLeaderboardBody');
