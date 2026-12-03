@@ -391,6 +391,229 @@
       margin: 10px 0;
     }
 
+    /* Session-Wertung Dropdown-Kachel (Oben & Unten) */
+    .session-inspector-card {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14) 0%, rgba(21, 30, 48, 0.96) 55%, rgba(234, 179, 8, 0.1) 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
+    }
+    .session-inspector-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .session-inspector-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .session-inspector-title strong {
+      font-size: 13px;
+      font-weight: 900;
+      color: #7dd3fc;
+    }
+    .session-inspector-title span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .session-inspector-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+    .session-select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1.5px solid var(--cyan);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      min-width: 245px;
+      max-width: 100%;
+      cursor: pointer;
+    }
+    .session-select:focus {
+      outline: none;
+      border-color: var(--gold-bright);
+    }
+    .session-inspector-body {
+      margin-top: 11px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(56, 189, 248, 0.22);
+    }
+    .session-inspector-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+      font-size: 11.5px;
+    }
+    .session-games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 8px;
+    }
+    .session-mini-game {
+      background: rgba(9, 13, 22, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+    }
+    .session-mini-game.ger {
+      border-left: 3px solid var(--gold-bright);
+    }
+    .session-mini-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      color: #7dd3fc;
+      font-weight: 800;
+    }
+    .session-mini-player {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 6px;
+      border-radius: 6px;
+      background: var(--surface-2);
+    }
+    .session-mini-player.win {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+      font-weight: 800;
+    }
+    .session-mini-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      color: var(--muted);
+      padding-top: 2px;
+    }
+
+    /* Tipp-Fortschrittsleiste */
+    .tip-progress-card {
+      background: linear-gradient(125deg, rgba(234, 179, 8, 0.14) 0%, rgba(21, 30, 48, 0.96) 55%, rgba(34, 197, 94, 0.1) 100%);
+      border: 1.5px solid rgba(234, 179, 8, 0.42);
+      border-radius: 14px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tip-progress-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+    .tip-progress-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .tip-stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: rgba(9, 13, 22, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text);
+    }
+    .tip-stat-pill.done {
+      background: var(--green-dim);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #4ade80;
+    }
+    .tip-stat-pill.missing {
+      background: var(--orange-dim);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fbbf24;
+    }
+    .tip-stat-pill.total {
+      background: var(--gold-dim);
+      border-color: rgba(234, 179, 8, 0.45);
+      color: var(--gold-bright);
+    }
+    .tip-progress-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(9, 13, 22, 0.78);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .tip-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--green));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .jump-missing-btn {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .jump-missing-btn:hover {
+      background: rgba(245, 158, 11, 0.28);
+    }
+    .jump-missing-btn:active {
+      transform: scale(0.97);
+    }
+
+    .tip-status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    .tip-status-tag.is-tipped {
+      background: var(--green-dim);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+    .tip-status-tag.is-missing {
+      background: var(--orange-dim);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.48);
+    }
+
     /* Filter & Chips */
     .filter-bar {
       display: flex;
@@ -512,6 +735,12 @@
         var(--shadow-card),
         inset 0 0 0 1px rgba(250, 204, 21, 0.12),
         0 0 14px rgba(234, 179, 8, 0.14);
+    }
+    .match-card.missing-tip {
+      border-color: rgba(245, 158, 11, 0.52);
+      box-shadow:
+        var(--shadow-card),
+        inset 0 0 0 1px rgba(245, 158, 11, 0.12);
     }
     .match-card.german-highlight {
       border: 1.5px solid rgba(250, 204, 21, 0.55);
@@ -691,6 +920,15 @@
       display: flex;
       flex-direction: column;
       gap: 3px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .award-tile:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+    .award-tile.selected-sess {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
     }
     .award-tile.won {
       border-color: rgba(250, 204, 21, 0.52);
@@ -871,7 +1109,7 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    .tip-inputs { display: flex; align-items: center; gap: 6px; }
+    .tip-inputs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .tip-inputs input {
       width: 46px;
       height: 36px;
@@ -1565,12 +1803,19 @@
     <div class="filter-bar" id="quickFilterBar">
       <button class="chip sort-active" id="btnSortMode" type="button">🕒 Sortierung: Anwurfzeit</button>
       <button class="chip active" data-qfilter="all">Alle Spiele</button>
+      <button class="chip" data-qfilter="unpicked">⏳ Nur ungetippt</button>
       <button class="chip" data-qfilter="top32">⭐ Top-32 gesetzt</button>
       <button class="chip" data-qfilter="favorite">❤️ Mein Lieblingsspieler</button>
       <button class="chip" data-qfilter="german">🇩🇪 Deutsche Spieler (9)</button>
       <button class="chip" data-qfilter="open">🟢 Noch offen</button>
       <button class="chip" data-qfilter="finished">🏁 Beendet</button>
     </div>
+
+    <!-- OPTION 1 (OBEN): SESSION-WERTUNG DROPDOWN (S1 - S16) -->
+    <div class="session-inspector-card" id="topSessionInspectorCard"></div>
+
+    <!-- TIPP-FORTSCHRITTSLEISTE -->
+    <div class="tip-progress-card" id="tipProgressBanner"></div>
 
     <div id="emptyNotice" class="match-card hidden" style="text-align:center; padding:24px;">
       <p style="color:var(--gold-bright); font-weight:800; margin-bottom:6px;">Turnierbaum noch leer</p>
@@ -1694,14 +1939,17 @@
     </div>
   </section>
 
-  <!-- KACHEL FÜR SESSION- & RUNDEN-AUSZEICHNUNGEN (IMMER SICHTBAR UNTER DER TABELLE) -->
+  <!-- KACHEL FÜR SESSION- & RUNDEN-AUSZEICHNUNGEN (OPTION 2: UNTEN IN DEN AUSZEICHNUNGEN) -->
   <section class="awards-card" id="awardsCard">
     <div class="awards-header">
       <h3>🏅 Session- & Runden-Auszeichnungen</h3>
       <span class="awards-sub">Gleichstand: zuerst exakte Tipps im Abschnitt</span>
     </div>
 
-    <div class="awards-section-title">Runde 1 Sessions (S1 – S16)</div>
+    <!-- OPTION 2 (UNTEN): SESSION-WERTUNG DROPDOWN -->
+    <div class="session-inspector-card" id="bottomSessionInspectorCard" style="margin-top:8px;"></div>
+
+    <div class="awards-section-title">Runde 1 Sessions (S1 – S16) • Klicken für die 4 Spiele</div>
     <div class="awards-grid" id="sessionAwardsGrid"></div>
 
     <div class="awards-section-title">Turnierrunden (Runde 1 – Finale)</div>
@@ -1911,7 +2159,7 @@
     return `<span class="wr-badge${topCls}" title="PDC Weltrangliste (Order of Merit): Platz ${wr}">#${wr}</span>`;
   }
 
-  // Exakter 16-Session-Spielplan Runde 1 (11.12. – 19.12.2026, MEZ) aus den Screenshots
+  // Exakter 16-Session-Spielplan Runde 1 (11.12. – 19.12.2026, MEZ)
   const ROUND1_SCHEDULE = [
     // S1: Fr, 11.12.2026 Abend
     { session: "S1", p1: "Joe Cullen", p2: "Tommy Morris", ts: "2026-12-11T20:15:00", label: "Fr, 11.12. • 20:15 Uhr (S1)", o1: "2,30", o2: "1,60" },
@@ -2181,6 +2429,8 @@
     localOdds: JSON.parse(localStorage.getItem('wm_tipico_odds') || '{}'),
     openPeers: {},
     selectedRound: 1,
+    selectedSessionInspect: '',
+    filterBySelectedSession: false,
     sortByTime: true,
     quickFilter: 'all',
     bracketHalf: 'left',
@@ -2541,6 +2791,263 @@
     return 0;
   }
 
+  /* =====================================================================
+     SESSION-INSPECTOR DROPDOWN (OBEN & UNTEN SYNCHRONISIERT)
+     ===================================================================== */
+  window.onSessionInspectorChange = (sessionCode) => {
+    state.selectedSessionInspect = sessionCode || '';
+    if (!state.selectedSessionInspect) {
+      state.filterBySelectedSession = false;
+    }
+    renderSessionInspectors();
+    renderMatchesView();
+    renderAwardsSection();
+  };
+
+  window.toggleSessionListFilter = () => {
+    if (!state.selectedSessionInspect) return;
+    state.filterBySelectedSession = !state.filterBySelectedSession;
+    if (state.filterBySelectedSession && state.selectedRound !== 1) {
+      state.selectedRound = 1;
+      document.querySelectorAll('#roundFilterBar .chip').forEach(x => {
+        x.classList.toggle('active', parseInt(x.dataset.round, 10) === 1);
+      });
+    }
+    renderSessionInspectors();
+    renderMatchesView();
+  };
+
+  function getSessionGamesForInspector(sessionCode) {
+    const r1Matches = state.matches.filter(m => m.round === 1 && getMatchSessionCode(m) === sessionCode);
+    if (r1Matches.length > 0) {
+      return [...r1Matches].sort((a, b) => getMatchTimestamp(a) - getMatchTimestamp(b) || a.match_order - b.match_order);
+    }
+    return ROUND1_SCHEDULE
+      .filter(s => s.session === sessionCode)
+      .map((s, idx) => ({
+        id: `preview_${sessionCode}_${idx}`,
+        round: 1,
+        match_order: idx + 1,
+        match_date: s.label,
+        player1: s.p1,
+        player2: s.p2,
+        score1: null,
+        score2: null,
+        status: 'open',
+        _isPreview: true
+      }));
+  }
+
+  function buildSessionInspectorHtml(placement) {
+    const selCode = state.selectedSessionInspect;
+    const optionsHtml = SESSION_GUIDE_R1.map(s => {
+      const selectedAttr = s.code === selCode ? 'selected' : '';
+      return `<option value="${s.code}" ${selectedAttr}>${s.code} • ${s.short} (4 Spiele)</option>`;
+    }).join('');
+
+    let bodyHtml = '';
+    if (selCode) {
+      const sessMeta = SESSION_GUIDE_R1.find(s => s.code === selCode);
+      const games = getSessionGamesForInspector(selCode);
+      const res = evaluateSliceWinners(games.filter(g => !g._isPreview));
+
+      const winnerSummary = res.status === 'won'
+        ? `<span class="award-col-pill">🏅 Führend / Sieger: ${res.winners.map(w => w.name).join(' & ')} (${res.points} Pkt)</span>`
+        : `<span style="color:var(--muted);">Diese 4 Spiele zählen zusammen für den <b>${selCode}-Orden</b>.</span>`;
+
+      const filterBtnHtml = placement === 'top'
+        ? `<button type="button" class="btn ${state.filterBySelectedSession ? '' : 'btn-outline'}" style="padding:5px 10px; font-size:11px;" onclick="toggleSessionListFilter()">
+             ${state.filterBySelectedSession ? `✓ Nur ${selCode} unten aktiv (Alle zeigen)` : `🎯 Nur diese 4 Spiele unten anzeigen`}
+           </button>`
+        : '';
+
+      const gamesHtml = games.map((m, i) => {
+        const dateStr = getMatchDisplayDate(m);
+        const timePart = dateStr.includes('•') ? dateStr.split('•')[1].split('(')[0].trim() : `${i + 1}. Spiel`;
+        const myPred = !m._isPreview ? getUserPredForMatch(m.id) : null;
+        const p1Win = m.status === 'finished' && m.score1 > m.score2;
+        const p2Win = m.status === 'finished' && m.score2 > m.score1;
+
+        let statusLbl = '🟢 Offen';
+        if (m.status === 'locked') statusLbl = '🔒 Gesperrt';
+        if (m.status === 'finished') statusLbl = '🏁 Beendet';
+
+        let tipNote = '';
+        if (state.currentUser) {
+          tipNote = myPred
+            ? `<span style="color:#4ade80; font-weight:800;">✓ Dein Tipp: ${myPred.pred1}:${myPred.pred2}</span>`
+            : `<span style="color:#fbbf24; font-weight:800;">⏳ Tipp fehlt</span>`;
+        } else {
+          tipNote = `<span>Nicht eingeloggt</span>`;
+        }
+
+        return `
+          <div class="session-mini-game ${isGermanMatch(m) ? 'ger' : ''}">
+            <div class="session-mini-top">
+              <span>Spiel ${i + 1}/4 • ${timePart}</span>
+              <span>${statusLbl}</span>
+            </div>
+            <div class="session-mini-player ${p1Win ? 'win' : ''}">
+              <span class="player-name-wrap">${formatPlayer(m.player1)}</span>
+              <b>${m.score1 ?? '-'}</b>
+            </div>
+            <div class="session-mini-player ${p2Win ? 'win' : ''}">
+              <span class="player-name-wrap">${formatPlayer(m.player2)}</span>
+              <b>${m.score2 ?? '-'}</b>
+            </div>
+            <div class="session-mini-foot">
+              ${tipNote}
+              <span>Baum #${m.match_order}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      bodyHtml = `
+        <div class="session-inspector-body">
+          <div class="session-inspector-meta">
+            <div><b style="color:var(--gold-bright);">${sessMeta ? sessMeta.label : selCode}</b> • ${winnerSummary}</div>
+            ${filterBtnHtml}
+          </div>
+          <div class="session-games-grid">${gamesHtml}</div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="session-inspector-head">
+        <div class="session-inspector-title">
+          <strong>📅 Session-Wertung & zugehörige 4 Spiele (S1 – S16)</strong>
+          <span>Wähle eine Session aus, um sofort zu sehen, welche 4 Spiele in diese Wertung fallen.</span>
+        </div>
+        <div class="session-inspector-controls">
+          <select class="session-select" onchange="onSessionInspectorChange(this.value)">
+            <option value="">-- Session auswählen (S1 – S16) --</option>
+            ${optionsHtml}
+          </select>
+          ${selCode ? `<button type="button" class="btn btn-outline" style="padding:6px 10px; font-size:11px;" onclick="onSessionInspectorChange('')">Schließen ✕</button>` : ''}
+        </div>
+      </div>
+      ${bodyHtml}
+    `;
+  }
+
+  function renderSessionInspectors() {
+    const topBox = document.getElementById('topSessionInspectorCard');
+    const bottomBox = document.getElementById('bottomSessionInspectorCard');
+    if (topBox) topBox.innerHTML = buildSessionInspectorHtml('top');
+    if (bottomBox) bottomBox.innerHTML = buildSessionInspectorHtml('bottom');
+  }
+
+  /* =====================================================================
+     TIPP-FORTSCHRITT & FEHLENDE TIPPS
+     ===================================================================== */
+  function getUserPredForMatch(matchId) {
+    if (!state.currentUser) return null;
+    return state.predictions.find(p => p.user_id === state.currentUser.id && p.match_id === matchId) || null;
+  }
+
+  function isMatchUnpickedByUser(m) {
+    if (!state.currentUser) return false;
+    return !getUserPredForMatch(m.id);
+  }
+
+  function getSortedRoundMatches(round) {
+    const list = state.matches.filter(m => m.round === round);
+    if (state.sortByTime) {
+      return [...list].sort((a, b) => getMatchTimestamp(a) - getMatchTimestamp(b) || a.match_order - b.match_order);
+    }
+    return [...list].sort((a, b) => a.match_order - b.match_order);
+  }
+
+  window.jumpToNextMissingTip = () => {
+    if (!state.currentUser) {
+      document.getElementById('authModal').classList.add('open');
+      return;
+    }
+    const ordered = getSortedRoundMatches(state.selectedRound);
+    const target = ordered.find(m => m.status === 'open' && !getUserPredForMatch(m.id))
+      || ordered.find(m => !getUserPredForMatch(m.id));
+    if (!target) return;
+
+    if (state.quickFilter !== 'all' && state.quickFilter !== 'unpicked' && state.quickFilter !== 'open') {
+      state.quickFilter = 'all';
+      document.querySelectorAll('#quickFilterBar .chip[data-qfilter]').forEach(x => {
+        x.classList.toggle('active', x.dataset.qfilter === 'all');
+      });
+      renderMatchesView();
+    }
+
+    const cardEl = document.getElementById(`matchCard_${target.id}`);
+    if (cardEl) {
+      cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      cardEl.style.outline = '2px solid var(--gold-bright)';
+      setTimeout(() => { cardEl.style.outline = ''; }, 1400);
+    }
+  };
+
+  function renderTipProgressBanner() {
+    const banner = document.getElementById('tipProgressBanner');
+    if (!banner) return;
+
+    if (state.matches.length === 0) {
+      banner.classList.add('hidden');
+      return;
+    }
+    banner.classList.remove('hidden');
+
+    const roundMeta = ROUND_META.find(r => r.round === state.selectedRound) || { title: `Runde ${state.selectedRound}` };
+    const roundMatches = state.matches.filter(m => m.round === state.selectedRound);
+    const totalInRound = roundMatches.length;
+
+    if (!state.currentUser) {
+      banner.innerHTML = `
+        <div class="tip-progress-top">
+          <div class="tip-progress-stats">
+            <span class="tip-stat-pill total">${roundMeta.title}: ${totalInRound} Spiele</span>
+            <span style="font-size:12px; color:var(--muted);">Melde dich an, um zu sehen, wie viele Tipps du schon abgegeben hast und welche fehlen.</span>
+          </div>
+          <button type="button" class="btn" style="padding:6px 11px; font-size:11.5px;" onclick="document.getElementById('authModal').classList.add('open')">Jetzt anmelden</button>
+        </div>
+      `;
+      return;
+    }
+
+    const myPredMatchIds = new Set(
+      state.predictions
+        .filter(p => p.user_id === state.currentUser.id)
+        .map(p => p.match_id)
+    );
+
+    const tippedInRound = roundMatches.filter(m => myPredMatchIds.has(m.id)).length;
+    const missingInRound = totalInRound - tippedInRound;
+    const openMissingInRound = roundMatches.filter(m => m.status === 'open' && !myPredMatchIds.has(m.id)).length;
+    const totalTippedAll = state.matches.filter(m => myPredMatchIds.has(m.id)).length;
+    const pct = totalInRound > 0 ? Math.round((tippedInRound / totalInRound) * 100) : 0;
+
+    const jumpBtnHtml = (openMissingInRound > 0 || missingInRound > 0)
+      ? `<button type="button" class="jump-missing-btn" onclick="jumpToNextMissingTip()">👉 Nächster fehlender Tipp${openMissingInRound > 0 ? ` (${openMissingInRound} offen)` : ''}</button>`
+      : '';
+
+    const missingPillHtml = missingInRound > 0
+      ? `<span class="tip-stat-pill missing">⏳ ${missingInRound} ${missingInRound === 1 ? 'Tipp fehlt' : 'Tipps fehlen'}</span>`
+      : `<span class="tip-stat-pill done">🎉 Runde komplett getippt!</span>`;
+
+    banner.innerHTML = `
+      <div class="tip-progress-top">
+        <div class="tip-progress-stats">
+          <span class="tip-stat-pill done">✓ ${roundMeta.title}: ${tippedInRound} / ${totalInRound} getippt (${pct}%)</span>
+          ${missingPillHtml}
+          <span class="tip-stat-pill total">🎯 Gesamt getippt: ${totalTippedAll} / ${state.matches.length}</span>
+        </div>
+        ${jumpBtnHtml}
+      </div>
+      <div class="tip-progress-track">
+        <div class="tip-progress-fill" style="width:${pct}%;"></div>
+      </div>
+    `;
+  }
+
   function evaluateSliceWinners(sliceMatches) {
     const finishedInSlice = sliceMatches.filter(m => m.status === 'finished');
     if (finishedInSlice.length === 0 || state.users.length === 0) {
@@ -2611,15 +3118,16 @@
       const gameCount = sessMatches.length > 0 ? sessMatches.length : (sess.to - sess.from + 1);
       const gameLabel = `${gameCount} ${gameCount === 1 ? 'Spiel' : 'Spiele'}`;
       const res = evaluateSliceWinners(sessMatches);
+      const isSelected = state.selectedSessionInspect === sess.code;
 
       if (res.status !== 'won') {
         return `
-          <div class="award-tile">
+          <div class="award-tile ${isSelected ? 'selected-sess' : ''}" onclick="onSessionInspectorChange('${sess.code}')">
             <div class="award-tile-top">
               <span>${sess.code} <span class="award-tile-games">• ${gameLabel}</span></span>
               <span class="award-tile-time">${sess.short}</span>
             </div>
-            <div class="award-tile-pending">Noch kein Sieger</div>
+            <div class="award-tile-pending">Noch kein Sieger • Spiele ansehen ▾</div>
           </div>
         `;
       }
@@ -2627,7 +3135,7 @@
       const namesText = res.winners.map(w => w.name).join(' & ');
       const tieNote = res.winners.length > 1 ? ' (geteilt)' : '';
       return `
-        <div class="award-tile won">
+        <div class="award-tile won ${isSelected ? 'selected-sess' : ''}" onclick="onSessionInspectorChange('${sess.code}')">
           <div class="award-tile-top">
             <span>🏅 ${sess.code} <span class="award-tile-games">• ${gameLabel}</span></span>
             <span class="award-tile-time">${sess.short}</span>
@@ -2644,7 +3152,7 @@
 
       if (res.status !== 'won') {
         return `
-          <div class="award-tile">
+          <div class="award-tile" style="cursor:default;">
             <div class="award-tile-top">
               <span>${rm.title}</span>
               <span class="award-tile-time">${rm.sub}</span>
@@ -2657,7 +3165,7 @@
       const namesText = res.winners.map(w => w.name).join(' & ');
       const tieNote = res.winners.length > 1 ? ' (geteilt)' : '';
       return `
-        <div class="award-tile won">
+        <div class="award-tile won" style="cursor:default;">
           <div class="award-tile-top">
             <span>🏆 ${rm.title}</span>
             <span class="award-tile-time">${rm.sub}</span>
@@ -2688,6 +3196,8 @@
   };
 
   function renderMatchesView() {
+    renderTipProgressBanner();
+
     const grid = document.getElementById('matchesGrid');
     const emptyNotice = document.getElementById('emptyNotice');
 
@@ -2698,7 +3208,19 @@
     }
     emptyNotice.classList.add('hidden');
 
-    let filtered = state.matches.filter(m => m.round === state.selectedRound);
+    let filtered = getSortedRoundMatches(state.selectedRound);
+
+    if (state.filterBySelectedSession && state.selectedSessionInspect && state.selectedRound === 1) {
+      filtered = filtered.filter(m => getMatchSessionCode(m) === state.selectedSessionInspect);
+    }
+
+    if (state.quickFilter === 'unpicked') {
+      if (!state.currentUser) {
+        grid.innerHTML = `<div class="match-card"><p style="color:#fbbf24; font-size:13px;">Bitte melde dich oben rechts an, um deine noch fehlenden Tipps zu sehen.</p></div>`;
+        return;
+      }
+      filtered = filtered.filter(isMatchUnpickedByUser);
+    }
     if (state.quickFilter === 'top32') {
       filtered = filtered.filter(isTop32Match);
     }
@@ -2713,23 +3235,20 @@
     if (state.quickFilter === 'open') filtered = filtered.filter(m => m.status === 'open');
     if (state.quickFilter === 'finished') filtered = filtered.filter(m => m.status === 'finished');
 
-    if (state.sortByTime) {
-      filtered = [...filtered].sort((a, b) => getMatchTimestamp(a) - getMatchTimestamp(b) || a.match_order - b.match_order);
-    } else {
-      filtered = [...filtered].sort((a, b) => a.match_order - b.match_order);
-    }
-
     if (filtered.length === 0) {
-      grid.innerHTML = `<div class="match-card"><p style="color:var(--muted); font-size:13px;">Keine Spiele für diesen Filter in dieser Runde vorhanden.</p></div>`;
+      const emptyMsg = state.quickFilter === 'unpicked'
+        ? 'Stark! Du hast in dieser Auswahl schon alle Spiele getippt.'
+        : 'Keine Spiele für diesen Filter in dieser Runde vorhanden.';
+      grid.innerHTML = `<div class="match-card"><p style="color:var(--muted); font-size:13px;">${emptyMsg}</p></div>`;
       return;
     }
 
     const maxSets = getSetsToWin(state.selectedRound);
 
     grid.innerHTML = filtered.map(m => {
-      const myPred = state.currentUser
-        ? state.predictions.find(p => p.user_id === state.currentUser.id && p.match_id === m.id)
-        : null;
+      const myPred = getUserPredForMatch(m.id);
+      const hasMyPred = Boolean(myPred);
+      const isMissingOpenTip = Boolean(state.currentUser && !hasMyPred && m.status === 'open');
 
       const pts = calcMatchPoints(m, myPred);
       const isLocked = m.status !== 'open' || !m.player1 || !m.player2;
@@ -2773,6 +3292,15 @@
       if (m.status === 'locked') statusBadge = `<span class="badge badge-locked">Gesperrt</span>`;
       if (m.status === 'finished') statusBadge = `<span class="badge badge-finished">Beendet</span>`;
 
+      let myTipStatusHtml = '';
+      if (state.currentUser) {
+        if (hasMyPred) {
+          myTipStatusHtml = `<span class="tip-status-tag is-tipped">✓ Getippt (${myPred.pred1}:${myPred.pred2})</span>`;
+        } else if (m.status === 'open') {
+          myTipStatusHtml = `<span class="tip-status-tag is-missing">⏳ Tipp fehlt</span>`;
+        }
+      }
+
       let ptsBadge = pts !== null ? `<span class="points-pill pts-${pts}">+${pts} Pkt</span>` : '';
 
       let whoTippedHtml = '';
@@ -2807,6 +3335,7 @@
 
       const cardClasses = [
         'match-card',
+        isMissingOpenTip ? 'missing-tip' : '',
         isGermanMatch(m) ? 'german-highlight' : '',
         isFavoriteMatch(m) ? 'favorite-highlight' : '',
         isChampionMatch(m) ? 'champion-highlight' : ''
@@ -2827,7 +3356,7 @@
       ].filter(Boolean).join(' ');
 
       return `
-        <div class="${cardClasses}">
+        <div class="${cardClasses}" id="matchCard_${m.id}">
           <div class="match-meta">
             <span>Baum #${m.match_order} • First to ${maxSets} Sets</span>
             ${statusBadge}
@@ -2858,6 +3387,7 @@
               <input type="number" min="0" max="${maxSets}" id="p1_${m.id}" value="${myPred ? myPred.pred1 : ''}" ${isLocked ? 'disabled' : ''} />
               <span>:</span>
               <input type="number" min="0" max="${maxSets}" id="p2_${m.id}" value="${myPred ? myPred.pred2 : ''}" ${isLocked ? 'disabled' : ''} />
+              ${myTipStatusHtml}
             </div>
             ${ptsBadge}
             ${!isLocked ? `<button class="btn" onclick="savePrediction('${m.id}', ${maxSets})">Tippen</button>` : ''}
@@ -3356,6 +3886,10 @@
       document.querySelectorAll('#roundFilterBar .chip').forEach(x => x.classList.remove('active'));
       c.classList.add('active');
       state.selectedRound = parseInt(c.dataset.round, 10);
+      if (state.selectedRound !== 1) {
+        state.filterBySelectedSession = false;
+      }
+      renderSessionInspectors();
       renderMatchesView();
     };
   });
@@ -3389,6 +3923,7 @@
 
   function renderAllViews() {
     renderChatView();
+    renderSessionInspectors();
     renderMatchesView();
     renderBracketView();
     renderLeaderboard();
