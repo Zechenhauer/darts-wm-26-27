@@ -537,7 +537,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      padding: 3px 6px;
+      padding: 4px 6px;
       border-radius: 6px;
       background: var(--surface-2);
     }
@@ -1026,7 +1026,7 @@
       gap: 8px;
       background: var(--surface-2);
       border: 1px solid rgba(148, 163, 184, 0.14);
-      padding: 8px 11px;
+      padding: 7px 11px;
       border-radius: 10px;
       font-size: 13.5px;
     }
@@ -1036,8 +1036,58 @@
       display: inline-flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 4px;
+      gap: 6px;
     }
+
+    /* Runde Spieler-Avatare & Initialen-Fallback */
+    .player-avatar-wrap {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 30% 25%, #243350, #0c1322);
+      border: 1.5px solid rgba(234, 179, 8, 0.48);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      position: relative;
+    }
+    .session-mini-player .player-avatar-wrap {
+      width: 24px;
+      height: 24px;
+    }
+    .player-line.fav-player .player-avatar-wrap {
+      border-color: var(--cyan);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.45);
+    }
+    .player-line.champ-player .player-avatar-wrap {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 9px rgba(250, 204, 21, 0.55);
+    }
+    .player-line.winner .player-avatar-wrap {
+      border-color: var(--green);
+    }
+    .player-avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 8%;
+      display: block;
+    }
+    .player-avatar-fallback {
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      color: var(--gold-bright);
+      line-height: 1;
+      user-select: none;
+    }
+    .session-mini-player .player-avatar-fallback {
+      font-size: 9px;
+    }
+
     .player-right-group {
       display: inline-flex;
       align-items: center;
@@ -1108,20 +1158,18 @@
       background: rgba(15, 23, 42, 0.78);
       border: 1px solid rgba(148, 163, 184, 0.25);
       color: var(--muted);
-      margin-right: 3px;
     }
     .wr-badge.wr-top32 {
       background: rgba(234, 179, 8, 0.16);
       border-color: rgba(250, 204, 21, 0.45);
       color: var(--gold-bright);
     }
-    .ger-tag { font-size: 12px; margin-left: 2px; }
+    .ger-tag { font-size: 12px; }
     .fav-heart-tag {
       display: inline-flex;
       align-items: center;
       font-size: 13px;
       line-height: 1;
-      margin-left: 2px;
       vertical-align: middle;
     }
     .champ-fav-tag {
@@ -1134,7 +1182,6 @@
       background: linear-gradient(135deg, #fef08a, #facc15 60%, #eab308);
       padding: 1px 7px;
       border-radius: 999px;
-      margin-left: 3px;
       vertical-align: middle;
       box-shadow: 0 0 10px rgba(250, 204, 21, 0.35);
     }
@@ -2120,6 +2167,65 @@
     return canonPlayerName(a).toLowerCase() === canonPlayerName(b).toLowerCase();
   }
 
+  /* Spieler-Slug & Avatar-Fallback (.png -> .jpg -> Initialen) */
+  function getPlayerSlug(name) {
+    const canon = canonPlayerName(name);
+    if (!canon) return '';
+    return canon
+      .toLowerCase()
+      .replace(/ä/g, 'ae')
+      .replace(/ö/g, 'oe')
+      .replace(/ü/g, 'ue')
+      .replace(/ß/g, 'ss')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/['’`.]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+
+  function getPlayerInitials(name) {
+    const canon = canonPlayerName(name);
+    if (!canon) return '?';
+    const parts = canon.split(/\s+/).filter(Boolean);
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  window.handlePlayerAvatarError = (img) => {
+    const slug = img.dataset.slug || '';
+    if (!img.dataset.triedJpg && slug) {
+      img.dataset.triedJpg = '1';
+      img.src = `./players/${slug}.jpg`;
+      return;
+    }
+    img.style.display = 'none';
+    if (img.nextElementSibling) {
+      img.nextElementSibling.classList.remove('hidden');
+    }
+  };
+
+  function renderPlayerAvatar(canonName) {
+    const slug = getPlayerSlug(canonName);
+    const initials = getPlayerInitials(canonName);
+    if (!slug) {
+      return `<span class="player-avatar-wrap"><span class="player-avatar-fallback">?</span></span>`;
+    }
+    return `
+      <span class="player-avatar-wrap" title="${canonName}">
+        <img
+          src="./players/${slug}.png"
+          data-slug="${slug}"
+          alt="${canonName}"
+          class="player-avatar-img"
+          loading="lazy"
+          onerror="handlePlayerAvatarError(this)"
+        />
+        <span class="player-avatar-fallback hidden">${initials}</span>
+      </span>
+    `;
+  }
+
   const WORLD_RANKINGS = {
     "Luke Littler": 1,
     "Gian van Veen": 2,
@@ -2851,13 +2957,16 @@
   }
 
   function formatPlayer(name) {
-    if (!name) return '<span style="color:var(--muted)">TBD</span>';
+    if (!name) {
+      return `<span class="player-avatar-wrap"><span class="player-avatar-fallback">?</span></span><span style="color:var(--muted)">TBD</span>`;
+    }
     const canon = canonPlayerName(name);
+    const avatarHtml = renderPlayerAvatar(canon);
     const wrHtml = formatWorldRankBadge(canon);
     const gHtml = GERMAN_PLAYERS.some(g => samePlayer(canon, g)) ? `<span class="ger-tag">🇩🇪</span>` : '';
     const hHtml = isFavoritePlayer(canon) ? `<span class="fav-heart-tag" title="Lieblingsspieler">❤️</span>` : '';
     const cHtml = isChampionPick(canon) ? `<span class="champ-fav-tag">🏆 Favorit</span>` : '';
-    return `${wrHtml}<span>${canon}</span>${gHtml}${hHtml}${cHtml}`;
+    return `${avatarHtml}${wrHtml}<span>${canon}</span>${gHtml}${hHtml}${cHtml}`;
   }
 
   function getSetsToWin(round) {
