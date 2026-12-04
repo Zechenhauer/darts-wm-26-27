@@ -1038,6 +1038,16 @@
       flex-wrap: wrap;
       gap: 6px;
     }
+    .player-name-btn {
+      cursor: pointer;
+      border-bottom: 1px dashed rgba(250, 204, 21, 0.35);
+      padding-bottom: 1px;
+      transition: color 0.14s ease, border-color 0.14s ease;
+    }
+    .player-name-btn:hover {
+      color: var(--gold-bright);
+      border-bottom-color: var(--gold-bright);
+    }
 
     /* Runde Spieler-Avatare & Initialen-Fallback */
     .player-avatar-wrap {
@@ -1713,6 +1723,72 @@
     }
     .form-group input:focus { outline: none; border-color: var(--gold-bright); }
 
+    /* Spielerfoto-Popup */
+    .photo-modal {
+      max-width: 360px;
+      text-align: center;
+    }
+    .photo-modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      margin-bottom: 12px;
+    }
+    .photo-modal-close {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .photo-modal-stage {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #243350, #090d16);
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .photo-modal-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 12%;
+      display: block;
+    }
+    .photo-modal-fallback {
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      letter-spacing: 1px;
+    }
+    .photo-modal-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .photo-modal-meta a {
+      color: #7dd3fc;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
     footer {
       text-align: center;
       font-size: 11px;
@@ -2134,6 +2210,30 @@
   </div>
 </div>
 
+<!-- SPIELERFOTO-POPUP MODAL -->
+<div class="modal-backdrop" id="playerPhotoModal" aria-hidden="true">
+  <div class="modal photo-modal">
+    <div class="photo-modal-head">
+      <div>
+        <h2 id="photoModalTitle" style="margin-bottom:2px;">Spielername</h2>
+        <p id="photoModalSub" style="margin-bottom:0;">PDC Order of Merit</p>
+      </div>
+      <button type="button" class="photo-modal-close" id="btnClosePhotoModal" aria-label="Schließen">✕</button>
+    </div>
+    <div class="photo-modal-stage">
+      <img id="photoModalImg" class="photo-modal-img" src="" alt="" />
+      <div id="photoModalFallback" class="photo-modal-fallback hidden"></div>
+    </div>
+    <div class="photo-modal-meta">
+      <span id="photoModalFileLabel">players/...</span>
+      <a id="photoModalOriginalLink" href="#" target="_blank" rel="noopener noreferrer">Datei öffnen ↗</a>
+    </div>
+    <div style="display:flex; justify-content:flex-end;">
+      <button type="button" class="btn" id="btnPhotoModalDone">Schließen</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const SUPABASE_URL = 'https://lhusylpjnujlqomougmg.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_yXEueWILvAq-Vm2VfTuYyg_BIQeE1KK';
@@ -2167,7 +2267,7 @@
     return canonPlayerName(a).toLowerCase() === canonPlayerName(b).toLowerCase();
   }
 
-  /* Spieler-Slug & Avatar-Fallback (.png -> .jpg -> Initialen) */
+  /* Spieler-Slug & Avatar-Fallback (.png -> .jpg -> Initialen) – unverändert */
   function getPlayerSlug(name) {
     const canon = canonPlayerName(name);
     if (!canon) return '';
@@ -2218,13 +2318,77 @@
           data-slug="${slug}"
           alt="${canonName}"
           class="player-avatar-img"
-          loading="lazy"
           onerror="handlePlayerAvatarError(this)"
         />
         <span class="player-avatar-fallback hidden">${initials}</span>
       </span>
     `;
   }
+
+  /* Spielerfoto-Popup beim Klick auf den Spielernamen */
+  window.openPlayerPhotoModal = (event, rawName) => {
+    if (event) event.stopPropagation();
+    const canon = canonPlayerName(rawName);
+    if (!canon) return;
+
+    const slug = getPlayerSlug(canon);
+    const modal = document.getElementById('playerPhotoModal');
+    const titleEl = document.getElementById('photoModalTitle');
+    const subEl = document.getElementById('photoModalSub');
+    const imgEl = document.getElementById('photoModalImg');
+    const fallbackEl = document.getElementById('photoModalFallback');
+    const fileLbl = document.getElementById('photoModalFileLabel');
+    const linkEl = document.getElementById('photoModalOriginalLink');
+
+    const wr = getWorldRank(canon);
+    const isGer = GERMAN_PLAYERS.some(g => samePlayer(canon, g));
+    const subParts = [wr !== null ? `PDC Order of Merit #${wr}` : 'Internationaler Qualifikant'];
+    if (isGer) subParts.push('🇩🇪 Deutschland');
+
+    titleEl.textContent = canon;
+    subEl.textContent = subParts.join(' • ');
+    fallbackEl.textContent = getPlayerInitials(canon);
+    fallbackEl.classList.add('hidden');
+    imgEl.classList.remove('hidden');
+
+    const pngUrl = `./players/${slug}.png`;
+    const jpgUrl = `./players/${slug}.jpg`;
+
+    fileLbl.textContent = pngUrl.replace('./', '');
+    linkEl.href = pngUrl;
+    imgEl.alt = `Foto von ${canon}`;
+
+    imgEl.dataset.triedJpg = '';
+    imgEl.onerror = () => {
+      if (imgEl.dataset.triedJpg !== '1' && slug) {
+        imgEl.dataset.triedJpg = '1';
+        fileLbl.textContent = jpgUrl.replace('./', '');
+        linkEl.href = jpgUrl;
+        imgEl.src = jpgUrl;
+        return;
+      }
+      imgEl.classList.add('hidden');
+      fallbackEl.classList.remove('hidden');
+      fileLbl.textContent = `Kein Bild gefunden (${slug})`;
+      linkEl.href = '#';
+    };
+
+    imgEl.src = pngUrl;
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+  };
+
+  function closePlayerPhotoModal() {
+    const modal = document.getElementById('playerPhotoModal');
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  document.getElementById('btnClosePhotoModal').onclick = closePlayerPhotoModal;
+  document.getElementById('btnPhotoModalDone').onclick = closePlayerPhotoModal;
+  document.getElementById('playerPhotoModal').onclick = (e) => {
+    if (e.target.id === 'playerPhotoModal') closePlayerPhotoModal();
+  };
 
   const WORLD_RANKINGS = {
     "Luke Littler": 1,
@@ -2961,12 +3125,13 @@
       return `<span class="player-avatar-wrap"><span class="player-avatar-fallback">?</span></span><span style="color:var(--muted)">TBD</span>`;
     }
     const canon = canonPlayerName(name);
+    const safeJsName = canon.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     const avatarHtml = renderPlayerAvatar(canon);
     const wrHtml = formatWorldRankBadge(canon);
     const gHtml = GERMAN_PLAYERS.some(g => samePlayer(canon, g)) ? `<span class="ger-tag">🇩🇪</span>` : '';
     const hHtml = isFavoritePlayer(canon) ? `<span class="fav-heart-tag" title="Lieblingsspieler">❤️</span>` : '';
     const cHtml = isChampionPick(canon) ? `<span class="champ-fav-tag">🏆 Favorit</span>` : '';
-    return `${avatarHtml}${wrHtml}<span>${canon}</span>${gHtml}${hHtml}${cHtml}`;
+    return `${avatarHtml}${wrHtml}<span class="player-name-btn" onclick="openPlayerPhotoModal(event, '${safeJsName}')" title="Foto anzeigen">${canon}</span>${gHtml}${hHtml}${cHtml}`;
   }
 
   function getSetsToWin(round) {
@@ -3719,10 +3884,14 @@
               const c2 = isChampionPick(m.player2);
               const cName1 = canonPlayerName(m.player1);
               const cName2 = canonPlayerName(m.player2);
+              const jsName1 = cName1.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+              const jsName2 = cName2.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
               const wr1 = getWorldRank(cName1);
               const wr2 = getWorldRank(cName2);
               const wr1Html = cName1 ? `<b style="color:${wr1 && wr1 <= 32 ? 'var(--gold-bright)' : 'var(--muted)'};">#${wr1 ?? '–'}</b> ` : '';
               const wr2Html = cName2 ? `<b style="color:${wr2 && wr2 <= 32 ? 'var(--gold-bright)' : 'var(--muted)'};">#${wr2 ?? '–'}</b> ` : '';
+              const label1 = cName1 ? `<span class="player-name-btn" onclick="openPlayerPhotoModal(event, '${jsName1}')" title="Foto anzeigen">${cName1}</span>` : `<span style="color:var(--muted)">TBD</span>`;
+              const label2 = cName2 ? `<span class="player-name-btn" onclick="openPlayerPhotoModal(event, '${jsName2}')" title="Foto anzeigen">${cName2}</span>` : `<span style="color:var(--muted)">TBD</span>`;
               const g1 = GERMAN_PLAYERS.includes(cName1) ? ' 🇩🇪' : '';
               const g2 = GERMAN_PLAYERS.includes(cName2) ? ' 🇩🇪' : '';
               const heart1 = f1 ? ' ❤️' : '';
@@ -3745,11 +3914,11 @@
                 <div class="${nodeClasses}">
                   <div class="b-date">🕒 ${shortDate}</div>
                   <div class="${row1Cls}">
-                    <span>${w1 ? '▸ ' : ''}${wr1Html}${cName1 || '<span style="color:var(--muted)">TBD</span>'}${g1}${heart1}${champTag1}</span>
+                    <span>${w1 ? '▸ ' : ''}${wr1Html}${label1}${g1}${heart1}${champTag1}</span>
                     <span class="b-score">${m.score1 ?? ''}</span>
                   </div>
                   <div class="${row2Cls}">
-                    <span>${w2 ? '▸ ' : ''}${wr2Html}${cName2 || '<span style="color:var(--muted)">TBD</span>'}${g2}${heart2}${champTag2}</span>
+                    <span>${w2 ? '▸ ' : ''}${wr2Html}${label2}${g2}${heart2}${champTag2}</span>
                     <span class="b-score">${m.score2 ?? ''}</span>
                   </div>
                 </div>
@@ -3814,11 +3983,14 @@
       const awardCell = u.awards > 0
         ? `<span class="award-col-pill">🏅 ${u.awards}</span>`
         : `<span class="award-col-empty">–</span>`;
+      const champPickHtml = u.champion_pick
+        ? `<span class="player-name-btn" onclick="openPlayerPhotoModal(event, '${String(u.champion_pick).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')">${u.champion_pick}</span>`
+        : '-';
       return `
         <tr class="${isMe ? 'me-highlight' : ''}">
           <td><b>${idx + 1}.</b></td>
           <td><b>${u.name}</b>${isMe ? ' <span style="color:var(--gold-bright); font-size:11px;">(Du)</span>' : ''}${paidTag}</td>
-          <td>${u.champion_pick || '-'}</td>
+          <td>${champPickHtml}</td>
           <td>${awardCell}</td>
           <td>${u.exact}</td>
           <td>${u.tendency}</td>
@@ -3836,11 +4008,14 @@
       const awardCell = u.awards > 0
         ? `<span class="award-col-pill">🏅 ${u.awards}</span>`
         : `<span class="award-col-empty">–</span>`;
+      const champPickHtml = u.champion_pick
+        ? `<span class="player-name-btn" onclick="openPlayerPhotoModal(event, '${String(u.champion_pick).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')">${u.champion_pick}</span>`
+        : '-';
       return `
         <tr class="${isMe ? 'me-highlight' : ''}">
           <td><b>${medal}</b></td>
           <td><b>${u.name}</b>${isMe ? ' <span style="color:var(--gold-bright); font-size:10px;">(Du)</span>' : ''}${paidTag}</td>
-          <td style="color:var(--muted);">${u.champion_pick || '-'}</td>
+          <td style="color:var(--muted);">${champPickHtml}</td>
           <td>${awardCell}</td>
           <td>${u.exact}</td>
           <td style="color:var(--gold-bright); font-weight:900;">${u.points}</td>
