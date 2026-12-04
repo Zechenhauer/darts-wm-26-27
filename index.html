@@ -174,6 +174,53 @@
       padding: 15px;
     }
 
+    /* Titelverteidiger-Banner (Luke Littler) */
+    .champ-hero-banner {
+      background: linear-gradient(125deg, rgba(234, 179, 8, 0.22) 0%, rgba(21, 30, 48, 0.96) 52%, rgba(56, 189, 248, 0.12) 100%);
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      border-radius: 14px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      overflow: hidden;
+    }
+    .champ-hero-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .champ-hero-kicker {
+      font-size: 10.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--gold-bright);
+    }
+    .champ-hero-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .champ-hero-sub {
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+    .champ-hero-img {
+      width: 112px;
+      height: 76px;
+      object-fit: cover;
+      object-position: 50% 18%;
+      border-radius: 10px;
+      border: 1.5px solid rgba(250, 204, 21, 0.72);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+    }
+
     /* Info-Feld (Aufklappbare Kurzanleitung) */
     .info-card {
       background: linear-gradient(135deg, rgba(56, 189, 248, 0.12) 0%, rgba(21, 30, 48, 0.96) 65%);
@@ -1656,6 +1703,21 @@
 </header>
 
 <div class="container">
+
+  <!-- TITELVERTEIDIGER-BANNER -->
+  <section class="champ-hero-banner" id="champHeroBanner">
+    <div class="champ-hero-text">
+      <span class="champ-hero-kicker">🏆 Titelverteidiger • PDC World Darts Championship</span>
+      <div class="champ-hero-title">Luke Littler (#1)</div>
+      <div class="champ-hero-sub">Ally Pally 2026/27 • Jagd auf die Sid Waddell Trophy &amp; 1.000.000 £</div>
+    </div>
+    <img
+      src="./Luke_Littler.png"
+      alt="Titelverteidiger Luke Littler mit der WM-Trophäe"
+      class="champ-hero-img"
+      onerror="this.style.display='none';"
+    />
+  </section>
 
   <!-- INFO-FELD: KURZANLEITUNG & REGELN -->
   <div class="info-card">
