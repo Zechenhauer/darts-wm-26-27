@@ -2101,7 +2101,7 @@
     <div class="match-card" style="margin-bottom:14px;">
       <h3 style="color:var(--gold-bright); font-size:15px; font-weight:800;">⚙️ Turnier-Verwaltung (Admin)</h3>
       <p style="font-size:12px; color:var(--muted);">
-        Initialisiert alle 127 Spiele inklusive Datum, MEZ-Anwurfzeiten und Tipico-Quoten. Ab Runde 2 kannst du hier Termine und neue Tipico-Quoten pro Spiel anpassen.
+        Initialisiert alle 127 Spiele inklusive Datum, MEZ-Anwurfzeiten und Tipico-Quoten. Ab Runde 2 kannst du hier Termine, neue Tipico-Quoten und Statistik-Bilder pro Spiel anpassen.
       </p>
       <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;">
         <button class="btn" id="btnSeedTournament">1. Alle 127 WM-Spiele + Termine speichern</button>
@@ -2256,6 +2256,14 @@
     "M. Vandenbogaerde": "Mario Vandenbogaerde"
   };
 
+  function escapeAttr(val) {
+    return String(val ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
   function canonPlayerName(name) {
     if (!name) return '';
     const trimmed = String(name).trim();
@@ -2267,7 +2275,6 @@
     return canonPlayerName(a).toLowerCase() === canonPlayerName(b).toLowerCase();
   }
 
-  /* Spieler-Slug & Avatar-Fallback (.png -> .jpg -> Initialen) – unverändert */
   function getPlayerSlug(name) {
     const canon = canonPlayerName(name);
     if (!canon) return '';
@@ -2312,11 +2319,11 @@
       return `<span class="player-avatar-wrap"><span class="player-avatar-fallback">?</span></span>`;
     }
     return `
-      <span class="player-avatar-wrap" title="${canonName}">
+      <span class="player-avatar-wrap" title="${escapeAttr(canonName)}">
         <img
           src="./players/${slug}.png"
           data-slug="${slug}"
-          alt="${canonName}"
+          alt="${escapeAttr(canonName)}"
           class="player-avatar-img"
           onerror="handlePlayerAvatarError(this)"
         />
@@ -2325,7 +2332,6 @@
     `;
   }
 
-  /* Spielerfoto-Popup beim Klick auf den Spielernamen */
   window.openPlayerPhotoModal = (event, rawName) => {
     if (event) event.stopPropagation();
     const canon = canonPlayerName(rawName);
@@ -2515,99 +2521,82 @@
     return `<span class="wr-badge${topCls}" title="PDC Weltrangliste (Order of Merit): Platz ${wr}">#${wr}</span>`;
   }
 
-  // Exakter 16-Session-Spielplan Runde 1 (11.12. – 19.12.2026, MEZ)
   const ROUND1_SCHEDULE = [
-    // S1: Fr, 11.12.2026 Abend
     { session: "S1", p1: "Joe Cullen", p2: "Tommy Morris", ts: "2026-12-11T20:15:00", label: "Fr, 11.12. • 20:15 Uhr (S1)", o1: "2,30", o2: "1,60" },
     { session: "S1", p1: "Max Hopp", p2: "Greg Ritchie", ts: "2026-12-11T21:15:00", label: "Fr, 11.12. • 21:15 Uhr (S1)", o1: "1,67", o2: "2,15" },
     { session: "S1", p1: "Luke Littler", p2: "Christian Kist", ts: "2026-12-11T22:15:00", label: "Fr, 11.12. • 22:15 Uhr (S1)", o1: "1,01", o2: "14,00" },
     { session: "S1", p1: "Jeffrey de Graaf", p2: "David Fidler", ts: "2026-12-11T23:15:00", label: "Fr, 11.12. • 23:15 Uhr (S1)", o1: "1,15", o2: "5,20" },
 
-    // S2: Sa, 12.12.2026 Nachmittag
     { session: "S2", p1: "Scott Williams", p2: "Jeffrey de Zwaan", ts: "2026-12-12T13:45:00", label: "Sa, 12.12. • 13:45 Uhr (S2)", o1: "1,52", o2: "2,50" },
     { session: "S2", p1: "Cameron Menzies", p2: "Jack Drayton", ts: "2026-12-12T14:45:00", label: "Sa, 12.12. • 14:45 Uhr (S2)", o1: "1,30", o2: "3,40" },
     { session: "S2", p1: "Callan Rydz", p2: "Kaya Baysal", ts: "2026-12-12T15:45:00", label: "Sa, 12.12. • 15:45 Uhr (S2)", o1: "1,47", o2: "2,60" },
     { session: "S2", p1: "Wessel Nijman", p2: "Jamai van den Herik", ts: "2026-12-12T16:45:00", label: "Sa, 12.12. • 16:45 Uhr (S2)", o1: "1,12", o2: "6,00" },
 
-    // S3: Sa, 12.12.2026 Abend
     { session: "S3", p1: "Maik Kuivenhoven", p2: "Adam Sevada", ts: "2026-12-12T20:15:00", label: "Sa, 12.12. • 20:15 Uhr (S3)", o1: "1,37", o2: "3,00" },
     { session: "S3", p1: "Niels Zonneveld", p2: "Gary Mawson", ts: "2026-12-12T21:15:00", label: "Sa, 12.12. • 21:15 Uhr (S3)", o1: "1,12", o2: "6,00" },
     { session: "S3", p1: "James Wade", p2: "Beau Greaves", ts: "2026-12-12T22:15:00", label: "Sa, 12.12. • 22:15 Uhr (S3)", o1: "1,42", o2: "2,80" },
     { session: "S3", p1: "Gabriel Clemens", p2: "Mal Cuming", ts: "2026-12-12T23:15:00", label: "Sa, 12.12. • 23:15 Uhr (S3)", o1: "1,37", o2: "3,00" },
 
-    // S4: So, 13.12.2026 Nachmittag
     { session: "S4", p1: "Ian White", p2: "Kam Weng Cheng", ts: "2026-12-13T13:45:00", label: "So, 13.12. • 13:45 Uhr (S4)", o1: "1,20", o2: "4,40" },
     { session: "S4", p1: "Connor Scutt", p2: "Carl Wilson", ts: "2026-12-13T14:45:00", label: "So, 13.12. • 14:45 Uhr (S4)", o1: "1,33", o2: "3,20" },
     { session: "S4", p1: "Andrew Gilding", p2: "Lok Yin Lee", ts: "2026-12-13T15:45:00", label: "So, 13.12. • 15:45 Uhr (S4)", o1: "1,22", o2: "4,10" },
     { session: "S4", p1: "Chris Dobey", p2: "Cor Dekker", ts: "2026-12-13T16:45:00", label: "So, 13.12. • 16:45 Uhr (S4)", o1: "1,15", o2: "5,20" },
 
-    // S5: So, 13.12.2026 Abend
     { session: "S5", p1: "Madars Razma", p2: "Paolo Nebrida", ts: "2026-12-13T20:15:00", label: "So, 13.12. • 20:15 Uhr (S5)", o1: "1,55", o2: "2,40" },
     { session: "S5", p1: "Lukas Wenig", p2: "Vicky Pruim", ts: "2026-12-13T21:15:00", label: "So, 13.12. • 21:15 Uhr (S5)" },
     { session: "S5", p1: "Gian van Veen", p2: "Fred Krueger", ts: "2026-12-13T22:15:00", label: "So, 13.12. • 22:15 Uhr (S5)" },
     { session: "S5", p1: "Gary Anderson", p2: "Jurjen van der Velde", ts: "2026-12-13T23:15:00", label: "So, 13.12. • 23:15 Uhr (S5)" },
 
-    // S6: Mo, 14.12.2026 Abend
     { session: "S6", p1: "Kim Huybrechts", p2: "Haruki Muramatsu", ts: "2026-12-14T20:15:00", label: "Mo, 14.12. • 20:15 Uhr (S6)" },
     { session: "S6", p1: "Rob Cross", p2: "Derek Coulson", ts: "2026-12-14T21:15:00", label: "Mo, 14.12. • 21:15 Uhr (S6)" },
     { session: "S6", p1: "Ross Smith", p2: "Rusty-Jake Rodriguez", ts: "2026-12-14T22:15:00", label: "Mo, 14.12. • 22:15 Uhr (S6)" },
     { session: "S6", p1: "Michael Smith", p2: "Brody Klinge", ts: "2026-12-14T23:15:00", label: "Mo, 14.12. • 23:15 Uhr (S6)" },
 
-    // S7: Di, 15.12.2026 Nachmittag
     { session: "S7", p1: "Justin Hood", p2: "Daniel Larsson", ts: "2026-12-15T13:45:00", label: "Di, 15.12. • 13:45 Uhr (S7)" },
     { session: "S7", p1: "Daryl Gurney", p2: "Andras Borbely", ts: "2026-12-15T14:45:00", label: "Di, 15.12. • 14:45 Uhr (S7)" },
     { session: "S7", p1: "Alan Soutar", p2: "Alexander Merkx", ts: "2026-12-15T15:45:00", label: "Di, 15.12. • 15:45 Uhr (S7)" },
     { session: "S7", p1: "Ryan Searle", p2: "Tom Sykes", ts: "2026-12-15T16:45:00", label: "Di, 15.12. • 16:45 Uhr (S7)" },
 
-    // S8: Di, 15.12.2026 Abend
     { session: "S8", p1: "Cristo Reyes", p2: "Archie Self", ts: "2026-12-15T20:15:00", label: "Di, 15.12. • 20:15 Uhr (S8)" },
     { session: "S8", p1: "James Hurrell", p2: "Charlie Manby", ts: "2026-12-15T21:15:00", label: "Di, 15.12. • 21:15 Uhr (S8)" },
     { session: "S8", p1: "Jonny Clayton", p2: "Joe Hunt", ts: "2026-12-15T22:15:00", label: "Di, 15.12. • 22:15 Uhr (S8)" },
     { session: "S8", p1: "Damon Heta", p2: "Anton Ostlund", ts: "2026-12-15T23:15:00", label: "Di, 15.12. • 23:15 Uhr (S8)" },
 
-    // S9: Mi, 16.12.2026 Nachmittag
     { session: "S9", p1: "Sebastian Bialecki", p2: "Christian Perez", ts: "2026-12-16T13:45:00", label: "Mi, 16.12. • 13:45 Uhr (S9)" },
     { session: "S9", p1: "Rob Owen", p2: "David Cameron", ts: "2026-12-16T14:45:00", label: "Mi, 16.12. • 14:45 Uhr (S9)" },
     { session: "S9", p1: "Kevin Doets", p2: "Dawid Herberg", ts: "2026-12-16T15:45:00", label: "Mi, 16.12. • 15:45 Uhr (S9)" },
     { session: "S9", p1: "Josh Rock", p2: "Adam Gawlas", ts: "2026-12-16T16:45:00", label: "Mi, 16.12. • 16:45 Uhr (S9)" },
 
-    // S10: Mi, 16.12.2026 Abend
     { session: "S10", p1: "Karel Sedlacek", p2: "David Munyua", ts: "2026-12-16T20:15:00", label: "Mi, 16.12. • 20:15 Uhr (S10)" },
     { session: "S10", p1: "Raymond van Barneveld", p2: "Gemma Hayter", ts: "2026-12-16T21:15:00", label: "Mi, 16.12. • 21:15 Uhr (S10)" },
     { session: "S10", p1: "Luke Humphries", p2: "Owen Bates", ts: "2026-12-16T22:15:00", label: "Mi, 16.12. • 22:15 Uhr (S10)" },
     { session: "S10", p1: "Niko Springer", p2: "Tom Bissell", ts: "2026-12-16T23:15:00", label: "Mi, 16.12. • 23:15 Uhr (S10)" },
 
-    // S11: Do, 17.12.2026 Nachmittag
     { session: "S11", p1: "Mensur Suljovic", p2: "Stef Kosters", ts: "2026-12-17T13:45:00", label: "Do, 17.12. • 13:45 Uhr (S11)" },
     { session: "S11", p1: "Ritchie Edhouse", p2: "Darius Labanauskas", ts: "2026-12-17T14:45:00", label: "Do, 17.12. • 14:45 Uhr (S11)" },
     { session: "S11", p1: "Dirk van Duijvenbode", p2: "Rudie van Staden", ts: "2026-12-17T15:45:00", label: "Do, 17.12. • 15:45 Uhr (S11)" },
     { session: "S11", p1: "Stephen Bunting", p2: "Motomu Sakai", ts: "2026-12-17T16:45:00", label: "Do, 17.12. • 16:45 Uhr (S11)" },
 
-    // S12: Do, 17.12.2026 Abend
     { session: "S12", p1: "Bradley Brooks", p2: "Paul Krohne", ts: "2026-12-17T20:15:00", label: "Do, 17.12. • 20:15 Uhr (S12)" },
     { session: "S12", p1: "Jermaine Wattimena", p2: "Jesus Salate", ts: "2026-12-17T21:15:00", label: "Do, 17.12. • 21:15 Uhr (S12)" },
     { session: "S12", p1: "Gerwyn Price", p2: "Raymond Smith", ts: "2026-12-17T22:15:00", label: "Do, 17.12. • 22:15 Uhr (S12)" },
     { session: "S12", p1: "Ricky Evans", p2: "Darryl Pilgrim", ts: "2026-12-17T23:15:00", label: "Do, 17.12. • 23:15 Uhr (S12)" },
 
-    // S13: Fr, 18.12.2026 Nachmittag
     { session: "S13", p1: "Brendan Dolan", p2: "Ryuta Arihara", ts: "2026-12-18T13:45:00", label: "Fr, 18.12. • 13:45 Uhr (S13)" },
     { session: "S13", p1: "Ryan Joyce", p2: "Leon Weber", ts: "2026-12-18T14:45:00", label: "Fr, 18.12. • 14:45 Uhr (S13)" },
     { session: "S13", p1: "Peter Wright", p2: "Henry Coates", ts: "2026-12-18T15:45:00", label: "Fr, 18.12. • 15:45 Uhr (S13)" },
     { session: "S13", p1: "Martin Schindler", p2: "Mario Vandenbogaerde", ts: "2026-12-18T16:45:00", label: "Fr, 18.12. • 16:45 Uhr (S13)" },
 
-    // S14: Fr, 18.12.2026 Abend
     { session: "S14", p1: "Mickey Mansell", p2: "Cam Crabtree", ts: "2026-12-18T20:15:00", label: "Fr, 18.12. • 20:15 Uhr (S14)" },
     { session: "S14", p1: "Keane Barry", p2: "Fallon Sherrock", ts: "2026-12-18T21:15:00", label: "Fr, 18.12. • 21:15 Uhr (S14)" },
     { session: "S14", p1: "Michael van Gerwen", p2: "Jose Marques", ts: "2026-12-18T22:15:00", label: "Fr, 18.12. • 22:15 Uhr (S14)" },
     { session: "S14", p1: "William O'Connor", p2: "Lihao Wen", ts: "2026-12-18T23:15:00", label: "Fr, 18.12. • 23:15 Uhr (S14)" },
 
-    // S15: Sa, 19.12.2026 Nachmittag
     { session: "S15", p1: "Richard Veenstra", p2: "Man Lok Leung", ts: "2026-12-19T13:45:00", label: "Sa, 19.12. • 13:45 Uhr (S15)" },
     { session: "S15", p1: "Dave Chisnall", p2: "Lisa Ashton", ts: "2026-12-19T14:45:00", label: "Sa, 19.12. • 14:45 Uhr (S15)" },
     { session: "S15", p1: "Krzysztof Ratajski", p2: "Jim Long", ts: "2026-12-19T15:45:00", label: "Sa, 19.12. • 15:45 Uhr (S15)" },
     { session: "S15", p1: "Danny Noppert", p2: "Brayden Hall", ts: "2026-12-19T16:45:00", label: "Sa, 19.12. • 16:45 Uhr (S15)" },
 
-    // S16: Sa, 19.12.2026 Abend
     { session: "S16", p1: "Mike De Decker", p2: "Nitin Kumar", ts: "2026-12-19T20:15:00", label: "Sa, 19.12. • 20:15 Uhr (S16)" },
     { session: "S16", p1: "Ricardo Pietreczko", p2: "Daniel Klose", ts: "2026-12-19T21:15:00", label: "Sa, 19.12. • 21:15 Uhr (S16)" },
     { session: "S16", p1: "Nathan Aspinall", p2: "Jimmy van Schie", ts: "2026-12-19T22:15:00", label: "Sa, 19.12. • 22:15 Uhr (S16)" },
@@ -2775,6 +2764,42 @@
     { p1: "Dave Chisnall", s1: null, o1: "1,14", p2: "Lisa Ashton", s2: null, o2: "5,50" }
   ];
 
+  function loadCleanStatsImages() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('wm_stats_images') || '{}');
+      if (!raw || typeof raw !== 'object') return {};
+      const cleaned = {};
+      for (const [key, val] of Object.entries(raw)) {
+        const str = String(val ?? '').trim();
+        if (str && str !== 'z.B. cullen-morris.png' && !str.startsWith('z.B. ')) {
+          cleaned[key] = str;
+        }
+      }
+      localStorage.setItem('wm_stats_images', JSON.stringify(cleaned));
+      return cleaned;
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function loadCleanLocalOdds() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('wm_tipico_odds') || '{}');
+      if (!raw || typeof raw !== 'object') return {};
+      const cleaned = {};
+      for (const [key, val] of Object.entries(raw)) {
+        if (val && typeof val === 'object') {
+          const o1 = String(val.o1 ?? '').trim();
+          const o2 = String(val.o2 ?? '').trim();
+          if (o1 || o2) cleaned[key] = { o1, o2 };
+        }
+      }
+      return cleaned;
+    } catch (e) {
+      return {};
+    }
+  }
+
   let state = {
     currentUser: JSON.parse(localStorage.getItem('wm_user') || 'null'),
     adminUnlocked: sessionStorage.getItem('wm_admin_unlocked') === '1',
@@ -2782,7 +2807,8 @@
     matches: [],
     predictions: [],
     chatMessages: [],
-    localOdds: JSON.parse(localStorage.getItem('wm_tipico_odds') || '{}'),
+    localOdds: loadCleanLocalOdds(),
+    statsImages: loadCleanStatsImages(),
     openPeers: {},
     selectedRound: 1,
     selectedSessionInspect: '',
@@ -2792,6 +2818,14 @@
     bracketHalf: 'left',
     adminRound: 1
   };
+
+  function normalizeOddString(raw) {
+    const cleaned = String(raw ?? '').trim().replace(',', '.');
+    if (!cleaned) return '';
+    const num = Number(cleaned);
+    if (!Number.isFinite(num) || num <= 0) return '';
+    return num.toFixed(2).replace('.', ',');
+  }
 
   function getMatchOdds(m) {
     const manual = state.localOdds[m.id];
@@ -2810,6 +2844,14 @@
       return { o1: r1.o1 || '', o2: r1.o2 || '' };
     }
     return { o1: '', o2: '' };
+  }
+
+  function getMatchStatsImage(matchId) {
+    const val = state.statsImages?.[matchId];
+    if (!val) return '';
+    const trimmed = String(val).trim();
+    if (!trimmed || trimmed === 'z.B. cullen-morris.png' || trimmed.startsWith('z.B. ')) return '';
+    return trimmed;
   }
 
   function parseOddFloat(str) {
@@ -3027,7 +3069,7 @@
       .map(p => {
         const wr = getWorldRank(p);
         const wrLabel = wr !== null ? ` (#${wr})` : '';
-        return `<option value="${p}">${p}${wrLabel}${GERMAN_PLAYERS.includes(p) ? ' 🇩🇪' : ''}</option>`;
+        return `<option value="${escapeAttr(p)}">${p}${wrLabel}${GERMAN_PLAYERS.includes(p) ? ' 🇩🇪' : ''}</option>`;
       })
       .join('');
 
@@ -3648,9 +3690,14 @@
       const o2IsFav = f2 !== null && (f1 === null || f2 < f1);
       const hasOdds = Boolean(o1 || o2);
 
-      const o1Html = o1 ? `<span class="odds-pill ${o1IsFav ? 'odds-fav' : ''}" title="Tipico Siegquote">${o1}</span>` : '';
-      const o2Html = o2 ? `<span class="odds-pill ${o2IsFav ? 'odds-fav' : ''}" title="Tipico Siegquote">${o2}</span>` : '';
+      const o1Html = o1 ? `<span class="odds-pill ${o1IsFav ? 'odds-fav' : ''}" title="Tipico Siegquote">${escapeAttr(o1)}</span>` : '';
+      const o2Html = o2 ? `<span class="odds-pill ${o2IsFav ? 'odds-fav' : ''}" title="Tipico Siegquote">${escapeAttr(o2)}</span>` : '';
       const tipicoTagHtml = hasOdds ? `<span class="tipico-source-tag">Tipico</span>` : '';
+
+      const statsImg = getMatchStatsImage(m.id);
+      const statsBadgeHtml = statsImg
+        ? `<a href="${escapeAttr(statsImg)}" target="_blank" rel="noopener noreferrer" style="font-size:10.5px; color:#7dd3fc; font-weight:800; text-decoration:none; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.35); padding:2px 8px; border-radius:7px;">📊 Spielstatistik ↗</a>`
+        : '';
 
       const rawPreds = state.predictions.filter(p => p.match_id === m.id);
       const missingUsers = getMissingUsersForMatch(m.id);
@@ -3752,8 +3799,11 @@
             ${statusBadge}
           </div>
           <div class="sub-meta-row">
-            <div class="date-pill">🕒 ${dateStr}</div>
-            ${tipicoTagHtml}
+            <div class="date-pill">🕒 ${escapeAttr(dateStr)}</div>
+            <div style="display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              ${statsBadgeHtml}
+              ${tipicoTagHtml}
+            </div>
           </div>
           <div class="players-row">
             <div class="${p1Classes}">
@@ -3829,8 +3879,8 @@
       grid.innerHTML = `<div class="matches-grid" style="width:100%">` + gerMatches.map(m => {
         const dateStr = getMatchDisplayDate(m);
         const { o1, o2 } = getMatchOdds(m);
-        const o1Html = o1 ? `<span class="odds-pill">${o1}</span>` : '';
-        const o2Html = o2 ? `<span class="odds-pill">${o2}</span>` : '';
+        const o1Html = o1 ? `<span class="odds-pill">${escapeAttr(o1)}</span>` : '';
+        const o2Html = o2 ? `<span class="odds-pill">${escapeAttr(o2)}</span>` : '';
         const p1Fav = isFavoritePlayer(m.player1);
         const p2Fav = isFavoritePlayer(m.player2);
         const p1Champ = isChampionPick(m.player1);
@@ -3847,7 +3897,7 @@
           <div class="${cardCls}">
             <div class="match-meta"><span>${roundNames[m.round - 1]}</span><span>${m.status}</span></div>
             <div class="sub-meta-row">
-              <div class="date-pill">🕒 ${dateStr}</div>
+              <div class="date-pill">🕒 ${escapeAttr(dateStr)}</div>
               ${(o1 || o2) ? `<span class="tipico-source-tag">Tipico</span>` : ''}
             </div>
             <div class="${r1Cls}">
@@ -3912,7 +3962,7 @@
               const row2Cls = ['b-row', f2 ? 'fav-row' : '', c2 ? 'champ-row' : '', w2 ? 'win' : (hasWin ? 'loser' : '')].filter(Boolean).join(' ');
               return `
                 <div class="${nodeClasses}">
-                  <div class="b-date">🕒 ${shortDate}</div>
+                  <div class="b-date">🕒 ${escapeAttr(shortDate)}</div>
                   <div class="${row1Cls}">
                     <span>${w1 ? '▸ ' : ''}${wr1Html}${label1}${g1}${heart1}${champTag1}</span>
                     <span class="b-score">${m.score1 ?? ''}</span>
@@ -4167,6 +4217,8 @@
     grid.innerHTML = filtered.map(m => {
       const currentDate = getMatchDisplayDate(m);
       const { o1, o2 } = getMatchOdds(m);
+      const statsVal = getMatchStatsImage(m.id);
+
       return `
         <div class="match-card ${isGermanMatch(m) ? 'german-highlight' : ''}">
           <div class="match-meta">
@@ -4176,14 +4228,19 @@
             </button>
           </div>
           <div style="display:flex; gap:6px; align-items:center;">
-            <input type="text" id="admDate_${m.id}" value="${currentDate}" placeholder="Datum & Uhrzeit..." style="flex:1; background:var(--bg); color:#7dd3fc; border:1px solid var(--border); border-radius:7px; padding:5px 8px; font-size:11px; font-weight:700;" />
+            <input type="text" id="admDate_${m.id}" value="${escapeAttr(currentDate)}" placeholder="Datum & Uhrzeit..." style="flex:1; background:var(--bg); color:#7dd3fc; border:1px solid var(--border); border-radius:7px; padding:5px 8px; font-size:11px; font-weight:700;" />
             <button class="btn btn-outline" style="padding:5px 8px; font-size:11px;" onclick="saveAdminDate('${m.id}')">Termin 💾</button>
           </div>
           <div style="display:flex; gap:6px; align-items:center;">
             <span style="font-size:11px; color:#fda4af; font-weight:800;">Tipico:</span>
-            <input type="text" id="admOdd1_${m.id}" value="${o1}" placeholder="Q1 (z.B. 1,45)" style="width:74px; text-align:center; background:var(--bg); color:#fda4af; border:1px solid var(--border); border-radius:7px; padding:4px 6px; font-size:11px; font-weight:700;" />
-            <input type="text" id="admOdd2_${m.id}" value="${o2}" placeholder="Q2 (z.B. 2,70)" style="width:74px; text-align:center; background:var(--bg); color:#fda4af; border:1px solid var(--border); border-radius:7px; padding:4px 6px; font-size:11px; font-weight:700;" />
+            <input type="text" id="admOdd1_${m.id}" value="${escapeAttr(o1)}" placeholder="z.B. 1,45" style="width:74px; text-align:center; background:var(--bg); color:#fda4af; border:1px solid var(--border); border-radius:7px; padding:4px 6px; font-size:11px; font-weight:700;" />
+            <input type="text" id="admOdd2_${m.id}" value="${escapeAttr(o2)}" placeholder="z.B. 2,70" style="width:74px; text-align:center; background:var(--bg); color:#fda4af; border:1px solid var(--border); border-radius:7px; padding:4px 6px; font-size:11px; font-weight:700;" />
             <button class="btn btn-outline" style="padding:4px 8px; font-size:11px; margin-left:auto;" onclick="saveAdminOdds('${m.id}')">Quoten 💾</button>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span style="font-size:11px; color:#7dd3fc; font-weight:800;">stats:/</span>
+            <input type="text" id="admStats_${m.id}" value="${escapeAttr(statsVal)}" placeholder="z.B. cullen-morris.png" style="flex:1; background:var(--bg); color:#e2e8f0; border:1px solid var(--border); border-radius:7px; padding:4px 8px; font-size:11px; font-weight:700;" />
+            <button class="btn btn-outline" style="padding:4px 8px; font-size:11px;" onclick="saveAdminStatsImage('${m.id}')" title="Statistik-Bild für dieses Spiel speichern">Statistik 💾</button>
           </div>
           <div class="player-line">
             <span class="player-name-wrap">${formatPlayer(m.player1)}</span>
@@ -4200,11 +4257,52 @@
   }
 
   window.saveAdminOdds = (matchId) => {
-    if (!state.adminUnlocked) return;
-    const o1 = document.getElementById(`admOdd1_${matchId}`).value.trim();
-    const o2 = document.getElementById(`admOdd2_${matchId}`).value.trim();
-    state.localOdds[matchId] = { o1, o2 };
+    if (!state.adminUnlocked || !matchId) return;
+    const inp1 = document.getElementById(`admOdd1_${matchId}`);
+    const inp2 = document.getElementById(`admOdd2_${matchId}`);
+    if (!inp1 || !inp2) return;
+
+    const norm1 = normalizeOddString(inp1.value);
+    const norm2 = normalizeOddString(inp2.value);
+
+    if (!state.localOdds || typeof state.localOdds !== 'object') {
+      state.localOdds = {};
+    }
+
+    if (!norm1 && !norm2) {
+      delete state.localOdds[matchId];
+    } else {
+      state.localOdds[matchId] = { o1: norm1, o2: norm2 };
+    }
+
     localStorage.setItem('wm_tipico_odds', JSON.stringify(state.localOdds));
+    renderAllViews();
+  };
+
+  window.saveAdminStatsImage = (matchId) => {
+    if (!state.adminUnlocked || !matchId) return;
+    const inpStats = document.getElementById(`admStats_${matchId}`);
+    if (!inpStats) return;
+
+    const rawVal = inpStats.value.trim();
+    const isPlaceholder =
+      !rawVal ||
+      rawVal === 'z.B. cullen-morris.png' ||
+      rawVal.startsWith('z.B. ');
+
+    if (!state.statsImages || typeof state.statsImages !== 'object') {
+      state.statsImages = {};
+    }
+
+    if (isPlaceholder) {
+      delete state.statsImages[matchId];
+      inpStats.value = '';
+    } else {
+      state.statsImages[matchId] = rawVal;
+      inpStats.value = rawVal;
+    }
+
+    localStorage.setItem('wm_stats_images', JSON.stringify(state.statsImages));
     renderAllViews();
   };
 
