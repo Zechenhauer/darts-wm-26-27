@@ -2764,6 +2764,25 @@
     { p1: "Dave Chisnall", s1: null, o1: "1,14", p2: "Lisa Ashton", s2: null, o2: "5,50" }
   ];
 
+  // ==========================================
+  // SPIELSTATISTIK-BILDER (Ordner: stats/ + Supabase wm_matches.stats_image)
+  // ==========================================
+  function normalizeStatsPath(rawValue) {
+    let val = String(rawValue ?? '').trim();
+    if (!val || val.toLowerCase().startsWith('z.b.')) return '';
+
+    if (/^https?:\/\//i.test(val)) {
+      return val;
+    }
+
+    val = val.replace(/^stats:\/*\s*/i, '');
+    val = val.replace(/^(?:\.\/|\/)+/, '');
+    val = val.replace(/^stats\/+/i, '');
+
+    if (!val) return '';
+    return `./stats/${encodeURI(val).replace(/%25/g, '%')}`;
+  }
+
   function loadCleanStatsImages() {
     try {
       const raw = JSON.parse(localStorage.getItem('wm_stats_images') || '{}');
@@ -2771,7 +2790,7 @@
       const cleaned = {};
       for (const [key, val] of Object.entries(raw)) {
         const str = String(val ?? '').trim();
-        if (str && str !== 'z.B. cullen-morris.png' && !str.startsWith('z.B. ')) {
+        if (str && str !== 'z.B. cullen-morris.png' && !str.toLowerCase().startsWith('z.b.')) {
           cleaned[key] = str;
         }
       }
@@ -2846,12 +2865,28 @@
     return { o1: '', o2: '' };
   }
 
-  function getMatchStatsImage(matchId) {
-    const val = state.statsImages?.[matchId];
-    if (!val) return '';
-    const trimmed = String(val).trim();
-    if (!trimmed || trimmed === 'z.B. cullen-morris.png' || trimmed.startsWith('z.B. ')) return '';
-    return trimmed;
+  function getRawStatsValue(matchOrId) {
+    const match = typeof matchOrId === 'object' && matchOrId !== null
+      ? matchOrId
+      : (state.matches || []).find(m => String(m.id) === String(matchOrId));
+    const matchId = match ? match.id : matchOrId;
+
+    const dbVal = String(match?.stats_image ?? '').trim();
+    if (dbVal && !dbVal.toLowerCase().startsWith('z.b.')) {
+      return dbVal;
+    }
+
+    const localVal = String(state.statsImages?.[matchId] ?? '').trim();
+    if (localVal && !localVal.toLowerCase().startsWith('z.b.')) {
+      return localVal;
+    }
+
+    return '';
+  }
+
+  function getMatchStatsImage(matchOrId) {
+    const raw = getRawStatsValue(matchOrId);
+    return normalizeStatsPath(raw);
   }
 
   function parseOddFloat(str) {
@@ -2909,7 +2944,12 @@
     ]);
 
     if (uRes.data) state.users = uRes.data;
-    if (mRes.data) state.matches = mRes.data;
+    if (mRes.data) {
+      state.matches = mRes.data.map(m => ({
+        ...m,
+        stats_image: m.stats_image ?? null
+      }));
+    }
     if (pRes.data) state.predictions = pRes.data;
     if (cRes && cRes.data) state.chatMessages = [...cRes.data].reverse();
 
@@ -3694,7 +3734,7 @@
       const o2Html = o2 ? `<span class="odds-pill ${o2IsFav ? 'odds-fav' : ''}" title="Tipico Siegquote">${escapeAttr(o2)}</span>` : '';
       const tipicoTagHtml = hasOdds ? `<span class="tipico-source-tag">Tipico</span>` : '';
 
-      const statsImg = getMatchStatsImage(m.id);
+      const statsImg = getMatchStatsImage(m);
       const statsBadgeHtml = statsImg
         ? `<a href="${escapeAttr(statsImg)}" target="_blank" rel="noopener noreferrer" style="font-size:10.5px; color:#7dd3fc; font-weight:800; text-decoration:none; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.35); padding:2px 8px; border-radius:7px;">📊 Spielstatistik ↗</a>`
         : '';
@@ -4217,7 +4257,7 @@
     grid.innerHTML = filtered.map(m => {
       const currentDate = getMatchDisplayDate(m);
       const { o1, o2 } = getMatchOdds(m);
-      const statsVal = getMatchStatsImage(m.id);
+      const statsVal = getRawStatsValue(m);
 
       return `
         <div class="match-card ${isGermanMatch(m) ? 'german-highlight' : ''}">
@@ -4239,8 +4279,8 @@
           </div>
           <div style="display:flex; gap:6px; align-items:center;">
             <span style="font-size:11px; color:#7dd3fc; font-weight:800;">stats:/</span>
-            <input type="text" id="admStats_${m.id}" value="${escapeAttr(statsVal)}" placeholder="z.B. cullen-morris.png" style="flex:1; background:var(--bg); color:#e2e8f0; border:1px solid var(--border); border-radius:7px; padding:4px 8px; font-size:11px; font-weight:700;" />
-            <button class="btn btn-outline" style="padding:4px 8px; font-size:11px;" onclick="saveAdminStatsImage('${m.id}')" title="Statistik-Bild für dieses Spiel speichern">Statistik 💾</button>
+            <input type="text" id="admStats_${m.id}" value="${escapeAttr(statsVal)}" placeholder="z.B. stats:/spiel1.png oder spiel1.png" style="flex:1; background:var(--bg); color:#e2e8f0; border:1px solid var(--border); border-radius:7px; padding:4px 8px; font-size:11px; font-weight:700;" />
+            <button class="btn btn-outline" style="padding:4px 8px; font-size:11px;" onclick="saveAdminStatsImage('${m.id}')" title="Statistik-Bild für alle User in Supabase speichern">Statistik 💾</button>
           </div>
           <div class="player-line">
             <span class="player-name-wrap">${formatPlayer(m.player1)}</span>
@@ -4279,7 +4319,7 @@
     renderAllViews();
   };
 
-  window.saveAdminStatsImage = (matchId) => {
+  window.saveAdminStatsImage = async (matchId) => {
     if (!state.adminUnlocked || !matchId) return;
     const inpStats = document.getElementById(`admStats_${matchId}`);
     if (!inpStats) return;
@@ -4288,18 +4328,40 @@
     const isPlaceholder =
       !rawVal ||
       rawVal === 'z.B. cullen-morris.png' ||
-      rawVal.startsWith('z.B. ');
+      rawVal.toLowerCase().startsWith('z.b.');
+
+    const normalized = isPlaceholder ? '' : normalizeStatsPath(rawVal);
+    const valueToSave = normalized || null;
 
     if (!state.statsImages || typeof state.statsImages !== 'object') {
       state.statsImages = {};
     }
 
-    if (isPlaceholder) {
+    const { data, error } = await sb
+      .from('wm_matches')
+      .update({ stats_image: valueToSave })
+      .eq('id', matchId)
+      .select('id, stats_image')
+      .single();
+
+    if (error) {
+      alert('Fehler beim Speichern in Supabase (Spalte stats_image vorhanden?): ' + error.message);
+      return;
+    }
+
+    const savedVal = data?.stats_image ?? valueToSave;
+
+    const targetMatch = (state.matches || []).find(m => String(m.id) === String(matchId));
+    if (targetMatch) {
+      targetMatch.stats_image = savedVal;
+    }
+
+    if (savedVal) {
+      state.statsImages[matchId] = savedVal;
+      inpStats.value = savedVal;
+    } else {
       delete state.statsImages[matchId];
       inpStats.value = '';
-    } else {
-      state.statsImages[matchId] = rawVal;
-      inpStats.value = rawVal;
     }
 
     localStorage.setItem('wm_stats_images', JSON.stringify(state.statsImages));
