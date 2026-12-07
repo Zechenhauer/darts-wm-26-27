@@ -938,7 +938,55 @@
       font-weight: 700;
     }
 
-    /* Auszeichnungen S1-S16 & Runden */
+    /* Admin WhatsApp-Reminder Box */
+    .reminder-box {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.14) 0%, rgba(21, 30, 48, 0.96) 55%, rgba(56, 189, 248, 0.1) 100%);
+      border: 1.5px solid rgba(34, 197, 94, 0.48);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .reminder-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .reminder-select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1.5px solid var(--green);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      min-width: 245px;
+      max-width: 100%;
+      cursor: pointer;
+    }
+    .reminder-select:focus {
+      outline: none;
+      border-color: var(--gold-bright);
+    }
+    .reminder-preview {
+      width: 100%;
+      min-height: 124px;
+      background: var(--bg);
+      color: #e2e8f0;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    /* Auszeichnungen S1-S16+ & Runden */
     .awards-card {
       margin-top: 16px;
       background: linear-gradient(180deg, var(--surface) 0%, var(--bg-elevated) 100%);
@@ -1912,7 +1960,7 @@
       </div>
       <div class="info-step">
         <strong>5. 🏅 Session- & Rundensiege</strong>
-        Wer in einer Session (<b>S1–S16</b>) oder Runde (<b>R1–Finale</b>) die meisten Punkte holt, erhält einen <b>🏅 Orden</b> (bei Gleichstand zählen zuerst exakte Tipps). Die Spalte <b>„🏅 Siege“</b> zählt alle Orden zusammen.
+        Wer in einer Session (<b>S1–S36</b>) oder Runde (<b>R1–Finale</b>) die meisten Punkte holt, erhält einen <b>🏅 Orden</b> (bei Gleichstand zählen zuerst exakte Tipps). Die Spalte <b>„🏅 Siege“</b> zählt alle Orden zusammen.
       </div>
     </div>
   </div>
@@ -2063,7 +2111,7 @@
       <button class="chip" data-qfilter="finished">🏁 Beendet</button>
     </div>
 
-    <!-- OPTION 1 (OBEN): SESSION-WERTUNG DROPDOWN (S1 - S16) -->
+    <!-- OPTION 1 (OBEN): SESSION-WERTUNG DROPDOWN (S1 - S16 & S17+) -->
     <div class="session-inspector-card" id="topSessionInspectorCard"></div>
 
     <!-- TIPP-FORTSCHRITTSLEISTE -->
@@ -2125,6 +2173,23 @@
 
   <!-- VIEW 4: ADMIN -->
   <section id="view-admin" class="hidden">
+    <div class="reminder-box">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+        <div>
+          <h3 style="color:#86efac; font-size:15px; font-weight:800;">📋 WhatsApp-Tipp-Reminder pro Session</h3>
+          <p style="font-size:12px; color:var(--muted); margin-top:2px;">
+            Session auswählen (S1–S16 sowie alle ab Runde 2 per Termin <code>(S17)</code> angelegten Sessions), kopieren und 15 Min. vor Anwurf sperren.
+          </p>
+        </div>
+      </div>
+      <div class="reminder-controls">
+        <select id="reminderSessionSelect" class="reminder-select"></select>
+        <button class="btn" type="button" id="btnCopyWhatsAppReminder">📋 Reminder kopieren</button>
+        <button class="btn btn-outline" type="button" id="btnLockReminderTarget">🔒 Auswahl jetzt sperren</button>
+      </div>
+      <textarea id="reminderPreviewText" class="reminder-preview" readonly></textarea>
+    </div>
+
     <div class="match-card" style="margin-bottom:14px;">
       <h3 style="color:var(--gold-bright); font-size:15px; font-weight:800;">💶 5 € Einsatz – Bezahlstatus</h3>
       <p style="font-size:12px; color:var(--muted);">
@@ -2134,9 +2199,9 @@
     </div>
 
     <div class="match-card" style="margin-bottom:14px;">
-      <h3 style="color:var(--gold-bright); font-size:15px; font-weight:800;">🔒 Sessions schnell sperren (Runde 1: S1 – S16)</h3>
+      <h3 style="color:var(--gold-bright); font-size:15px; font-weight:800;">🔒 Sessions schnell sperren (S1 – S16 & Runde 2+)</h3>
       <p style="font-size:12px; color:var(--muted);">
-        Sperrt oder öffnet alle 4 Spiele der gewählten Session mit einem Klick (bereits beendete Spiele bleiben unberührt).
+        Sperrt oder öffnet alle Spiele der gewählten Session mit einem Klick. Sobald du ab Runde 2 im Terminfeld z. B. <code>(S17)</code> speicherst, erscheint die Session hier automatisch.
       </p>
       <div class="session-lock-grid" id="adminSessionLockGrid"></div>
     </div>
@@ -2144,7 +2209,7 @@
     <div class="match-card" style="margin-bottom:14px;">
       <h3 style="color:var(--gold-bright); font-size:15px; font-weight:800;">⚙️ Turnier-Verwaltung (Admin)</h3>
       <p style="font-size:12px; color:var(--muted);">
-        Initialisiert alle 127 Spiele inklusive Datum, MEZ-Anwurfzeiten und Tipico-Quoten. Ab Runde 2 kannst du hier Termine, neue Tipico-Quoten und Statistik-Bilder pro Spiel anpassen.
+        Initialisiert alle 127 Spiele inklusive Datum, MEZ-Anwurfzeiten und Tipico-Quoten. Ab Runde 2 kannst du hier Termine (inkl. Session-Kürzel wie <code>(S17)</code>), Quoten und Statistik-Bilder pro Spiel anpassen.
       </p>
       <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;">
         <button class="btn" id="btnSeedTournament">1. Alle 127 WM-Spiele + Termine speichern</button>
@@ -2203,6 +2268,11 @@
 
     <div class="awards-section-title">Runde 1 Sessions (S1 – S16) • Klicken für die 4 Spiele</div>
     <div class="awards-grid" id="sessionAwardsGrid"></div>
+
+    <div id="laterSessionsAwardsWrap" class="hidden">
+      <div class="awards-section-title">Sessions ab Runde 2 (S17+) • Klicken für die Spiele</div>
+      <div class="awards-grid" id="laterSessionAwardsGrid"></div>
+    </div>
 
     <div class="awards-section-title">Turnierrunden (Runde 1 – Finale)</div>
     <div class="awards-grid" id="roundAwardsGrid"></div>
@@ -2729,33 +2799,6 @@
     { session: "S16", p1: "Luke Woodhouse", p2: "Ben Robb", ts: "2026-12-19T23:15:00", label: "Sa, 19.12. • 23:15 Uhr (S16)" }
   ];
 
-  function findScheduleEntry(m) {
-    if (!m || !m.player1 || !m.player2) return null;
-    return ROUND1_SCHEDULE.find(s =>
-      (samePlayer(s.p1, m.player1) && samePlayer(s.p2, m.player2)) ||
-      (samePlayer(s.p1, m.player2) && samePlayer(s.p2, m.player1))
-    ) || null;
-  }
-
-  function getMatchSessionCode(m) {
-    const entry = findScheduleEntry(m);
-    if (entry && entry.session) return entry.session;
-    const lbl = String(m.match_date || '');
-    const match = lbl.match(/\((S\d+)\)/);
-    if (match) return match[1];
-    const s = SESSION_GUIDE_R1.find(x => m.match_order >= x.from && m.match_order <= x.to);
-    return s ? s.code : null;
-  }
-
-  function getMatchTimestamp(m) {
-    const entry = findScheduleEntry(m);
-    if (entry && entry.ts) {
-      const t = Date.parse(entry.ts);
-      if (!isNaN(t)) return t;
-    }
-    return 9999999999999 + (m.match_order || 0);
-  }
-
   const SESSION_GUIDE_R1 = [
     { code: "S1",  short: "Fr 11.12. 20:15", from: 1,  to: 4,  label: "Fr, 11.12. • 20:15 Uhr (S1)" },
     { code: "S2",  short: "Sa 12.12. 13:45", from: 5,  to: 8,  label: "Sa, 12.12. • 13:45 Uhr (S2)" },
@@ -2785,9 +2828,124 @@
     { round: 7, title: "🏆 Finale", sub: "1 Spiel • Bo13" }
   ];
 
+  function findScheduleEntry(m) {
+    if (!m || !m.player1 || !m.player2) return null;
+    return ROUND1_SCHEDULE.find(s =>
+      (samePlayer(s.p1, m.player1) && samePlayer(s.p2, m.player2)) ||
+      (samePlayer(s.p1, m.player2) && samePlayer(s.p2, m.player1))
+    ) || null;
+  }
+
+  function extractSessionCodeFromLabel(label) {
+    const str = String(label || '');
+    const m = str.match(/\b(S\d+)\b/i);
+    return m ? m[1].toUpperCase() : null;
+  }
+
+  function getSessionNumber(code) {
+    const m = String(code || '').match(/^S(\d+)$/i);
+    return m ? parseInt(m[1], 10) : 9999;
+  }
+
+  function getMatchSessionCode(m) {
+    if (!m) return null;
+    if (m.round === 1) {
+      const entry = findScheduleEntry(m);
+      if (entry && entry.session) return entry.session;
+      const fromLbl = extractSessionCodeFromLabel(m.match_date);
+      if (fromLbl) return fromLbl;
+      const s = SESSION_GUIDE_R1.find(x => m.match_order >= x.from && m.match_order <= x.to);
+      return s ? s.code : null;
+    }
+    // Ab Runde 2: Session-Code dynamisch aus dem eingetragenen Terminfeld lesen (z.B. "(S17)")
+    return extractSessionCodeFromLabel(m.match_date);
+  }
+
+  function parseGermanDateTimestamp(dateLabel) {
+    const str = String(dateLabel || '').trim();
+    if (!str) return null;
+    // Ignoriere Bereichsangaben wie "So, 20.12. – Mi, 23.12."
+    if (/[–-]/.test(str.split('•')[0])) return null;
+    const dm = str.match(/(\d{1,2})\.(\d{1,2})\./);
+    if (!dm) return null;
+    const day = parseInt(dm[1], 10);
+    const month = parseInt(dm[2], 10);
+    const year = month === 1 ? 2027 : 2026;
+    const tm = str.match(/(\d{1,2}):(\d{2})/);
+    const hour = tm ? parseInt(tm[1], 10) : 20;
+    const minute = tm ? parseInt(tm[2], 10) : 0;
+    const t = Date.UTC(year, month - 1, day, hour, minute, 0);
+    return Number.isFinite(t) ? t : null;
+  }
+
+  function getMatchTimestamp(m) {
+    if (m.round === 1) {
+      const entry = findScheduleEntry(m);
+      if (entry && entry.ts) {
+        const t = Date.parse(entry.ts);
+        if (!isNaN(t)) return t;
+      }
+    }
+    const parsed = parseGermanDateTimestamp(m.match_date);
+    if (parsed !== null) return parsed + (m.match_order || 0);
+    return 9999999999999 + (m.round || 0) * 1000 + (m.match_order || 0);
+  }
+
+  // Liefert alle Sessions (S1-S16 fest + alle dynamisch in R2–R7 angelegten S17+)
+  function getAllSessionsCatalog() {
+    const map = new Map();
+
+    SESSION_GUIDE_R1.forEach(s => {
+      const matches = state.matches
+        .filter(m => m.round === 1 && getMatchSessionCode(m) === s.code)
+        .sort((a, b) => getMatchTimestamp(a) - getMatchTimestamp(b) || a.match_order - b.match_order);
+      map.set(s.code, {
+        code: s.code,
+        round: 1,
+        short: s.short,
+        label: s.label,
+        matches,
+        isDynamic: false
+      });
+    });
+
+    const laterMatches = state.matches.filter(m => m.round >= 2);
+    laterMatches.forEach(m => {
+      const code = getMatchSessionCode(m);
+      if (!code) return;
+      if (!map.has(code)) {
+        map.set(code, {
+          code,
+          round: m.round,
+          short: '',
+          label: '',
+          matches: [],
+          isDynamic: true
+        });
+      }
+      map.get(code).matches.push(m);
+    });
+
+    for (const entry of map.values()) {
+      if (entry.isDynamic) {
+        entry.matches.sort((a, b) => getMatchTimestamp(a) - getMatchTimestamp(b) || a.match_order - b.match_order);
+        const first = entry.matches[0];
+        const rawDate = first ? getMatchDisplayDate(first) : '';
+        const cleanShort = rawDate.replace(/\s*\(S\d+\)\s*/gi, '').replace(/\s*Uhr\s*/gi, '').trim();
+        const rMeta = ROUND_META.find(r => r.round === entry.round);
+        entry.short = cleanShort || (rMeta ? rMeta.title : `Runde ${entry.round}`);
+        entry.label = rawDate || `${entry.code} (${entry.short})`;
+      }
+    }
+
+    return [...map.values()].sort((a, b) => getSessionNumber(a.code) - getSessionNumber(b.code));
+  }
+
   function getMatchDisplayDate(m) {
-    const entry = findScheduleEntry(m);
-    if (entry && entry.label) return entry.label;
+    if (m.round === 1) {
+      const entry = findScheduleEntry(m);
+      if (entry && entry.label) return entry.label;
+    }
     if (m.match_date && !m.match_date.includes('20:00') && !m.match_date.includes('13:30')) {
       return m.match_date;
     }
@@ -2958,6 +3116,7 @@
     selectedRound: 1,
     selectedSessionInspect: '',
     filterBySelectedSession: false,
+    reminderTarget: '',
     sortByTime: true,
     quickFilter: 'all',
     bracketHalf: 'left',
@@ -3360,7 +3519,7 @@
   }
 
   /* =====================================================================
-     SESSION-INSPECTOR DROPDOWN (OBEN & UNTEN SYNCHRONISIERT)
+     SESSION-INSPECTOR DROPDOWN (OBEN & UNTEN SYNCHRONISIERT – S1..S16 & S17+)
      ===================================================================== */
   window.onSessionInspectorChange = (sessionCode) => {
     state.selectedSessionInspect = sessionCode || '';
@@ -3375,20 +3534,26 @@
   window.toggleSessionListFilter = () => {
     if (!state.selectedSessionInspect) return;
     state.filterBySelectedSession = !state.filterBySelectedSession;
-    if (state.filterBySelectedSession && state.selectedRound !== 1) {
-      state.selectedRound = 1;
-      document.querySelectorAll('#roundFilterBar .chip').forEach(x => {
-        x.classList.toggle('active', parseInt(x.dataset.round, 10) === 1);
-      });
+    if (state.filterBySelectedSession) {
+      const catalog = getAllSessionsCatalog();
+      const entry = catalog.find(s => s.code === state.selectedSessionInspect);
+      const targetRound = entry ? entry.round : 1;
+      if (state.selectedRound !== targetRound) {
+        state.selectedRound = targetRound;
+        document.querySelectorAll('#roundFilterBar .chip').forEach(x => {
+          x.classList.toggle('active', parseInt(x.dataset.round, 10) === targetRound);
+        });
+      }
     }
     renderSessionInspectors();
     renderMatchesView();
   };
 
   function getSessionGamesForInspector(sessionCode) {
-    const r1Matches = state.matches.filter(m => m.round === 1 && getMatchSessionCode(m) === sessionCode);
-    if (r1Matches.length > 0) {
-      return [...r1Matches].sort((a, b) => getMatchTimestamp(a) - getMatchTimestamp(b) || a.match_order - b.match_order);
+    const catalog = getAllSessionsCatalog();
+    const entry = catalog.find(s => s.code === sessionCode);
+    if (entry && entry.matches.length > 0) {
+      return entry.matches;
     }
     return ROUND1_SCHEDULE
       .filter(s => s.session === sessionCode)
@@ -3408,24 +3573,35 @@
 
   function buildSessionInspectorHtml(placement) {
     const selCode = state.selectedSessionInspect;
-    const optionsHtml = SESSION_GUIDE_R1.map(s => {
+    const catalog = getAllSessionsCatalog();
+    const r1Catalog = catalog.filter(s => s.round === 1);
+    const laterCatalog = catalog.filter(s => s.round >= 2);
+
+    const renderOpt = (s) => {
+      const cnt = s.matches.length || 4;
       const selectedAttr = s.code === selCode ? 'selected' : '';
-      return `<option value="${s.code}" ${selectedAttr}>${s.code} • ${s.short} (4 Spiele)</option>`;
-    }).join('');
+      return `<option value="${s.code}" ${selectedAttr}>${s.code} • ${s.short} (${cnt} ${cnt === 1 ? 'Spiel' : 'Spiele'})</option>`;
+    };
+
+    const optionsHtml = laterCatalog.length > 0
+      ? `<optgroup label="Runde 1 (S1 – S16)">${r1Catalog.map(renderOpt).join('')}</optgroup>
+         <optgroup label="Ab Runde 2 (S17+)">${laterCatalog.map(renderOpt).join('')}</optgroup>`
+      : r1Catalog.map(renderOpt).join('');
 
     let bodyHtml = '';
     if (selCode) {
-      const sessMeta = SESSION_GUIDE_R1.find(s => s.code === selCode);
+      const sessMeta = catalog.find(s => s.code === selCode);
       const games = getSessionGamesForInspector(selCode);
+      const gameCount = games.length;
       const res = evaluateSliceWinners(games.filter(g => !g._isPreview));
 
       const winnerSummary = res.status === 'won'
         ? `<span class="award-col-pill">🏅 Führend / Sieger: ${res.winners.map(w => w.name).join(' & ')} (${res.points} Pkt)</span>`
-        : `<span style="color:var(--muted);">Diese 4 Spiele zählen zusammen für den <b>${selCode}-Orden</b>.</span>`;
+        : `<span style="color:var(--muted);">Diese ${gameCount} ${gameCount === 1 ? 'Partie zählt' : 'Spiele zählen'} zusammen für den <b>${selCode}-Orden</b>.</span>`;
 
       const filterBtnHtml = placement === 'top'
         ? `<button type="button" class="btn ${state.filterBySelectedSession ? '' : 'btn-outline'}" style="padding:5px 10px; font-size:11px;" onclick="toggleSessionListFilter()">
-             ${state.filterBySelectedSession ? `✓ Nur ${selCode} unten aktiv (Alle zeigen)` : `🎯 Nur diese 4 Spiele unten anzeigen`}
+             ${state.filterBySelectedSession ? `✓ Nur ${selCode} unten aktiv (Alle zeigen)` : `🎯 Nur diese ${gameCount} Spiele unten anzeigen`}
            </button>`
         : '';
 
@@ -3452,7 +3628,7 @@
         return `
           <div class="session-mini-game ${isGermanMatch(m) ? 'ger' : ''}">
             <div class="session-mini-top">
-              <span>Spiel ${i + 1}/4 • ${timePart}</span>
+              <span>Spiel ${i + 1}/${gameCount} • ${timePart}</span>
               <span>${statusLbl}</span>
             </div>
             <div class="session-mini-player ${p1Win ? 'win' : ''}">
@@ -3482,15 +3658,17 @@
       `;
     }
 
+    const maxCode = laterCatalog.length > 0 ? laterCatalog[laterCatalog.length - 1].code : 'S16';
+
     return `
       <div class="session-inspector-head">
         <div class="session-inspector-title">
-          <strong>📅 Session-Wertung & zugehörige 4 Spiele (S1 – S16)</strong>
-          <span>Wähle eine Session aus, um sofort zu sehen, welche 4 Spiele in diese Wertung fallen.</span>
+          <strong>📅 Session-Wertung & zugehörige Spiele (S1 – ${maxCode})</strong>
+          <span>Wähle eine Session aus, um sofort zu sehen, welche Spiele in diese Wertung fallen.</span>
         </div>
         <div class="session-inspector-controls">
           <select class="session-select" onchange="onSessionInspectorChange(this.value)">
-            <option value="">-- Session auswählen (S1 – S16) --</option>
+            <option value="">-- Session auswählen (S1 – ${maxCode}) --</option>
             ${optionsHtml}
           </select>
           ${selCode ? `<button type="button" class="btn btn-outline" style="padding:6px 10px; font-size:11px;" onclick="onSessionInspectorChange('')">Schließen ✕</button>` : ''}
@@ -3671,15 +3849,16 @@
     const counts = {};
     state.users.forEach(u => { counts[u.id] = 0; });
 
-    const r1Matches = state.matches.filter(m => m.round === 1);
-    SESSION_GUIDE_R1.forEach(sess => {
-      const sessMatches = r1Matches.filter(m => getMatchSessionCode(m) === sess.code);
-      const res = evaluateSliceWinners(sessMatches);
+    // Alle Sessions (S1–S16 + dynamische S17+)
+    const allSessions = getAllSessionsCatalog();
+    allSessions.forEach(sess => {
+      const res = evaluateSliceWinners(sess.matches);
       if (res.status === 'won') {
         res.winners.forEach(w => { counts[w.userId] = (counts[w.userId] || 0) + 1; });
       }
     });
 
+    // Alle Turnierrunden (R1–Finale)
     ROUND_META.forEach(rm => {
       const rMatches = state.matches.filter(m => m.round === rm.round);
       const res = evaluateSliceWinners(rMatches);
@@ -3691,43 +3870,57 @@
     return counts;
   }
 
-  function renderAwardsSection() {
-    const sessGrid = document.getElementById('sessionAwardsGrid');
-    const roundGrid = document.getElementById('roundAwardsGrid');
-    const r1Matches = state.matches.filter(m => m.round === 1);
+  function renderSessionAwardTileHtml(sess) {
+    const gameCount = sess.matches.length > 0 ? sess.matches.length : 4;
+    const gameLabel = `${gameCount} ${gameCount === 1 ? 'Spiel' : 'Spiele'}`;
+    const res = evaluateSliceWinners(sess.matches);
+    const isSelected = state.selectedSessionInspect === sess.code;
 
-    sessGrid.innerHTML = SESSION_GUIDE_R1.map(sess => {
-      const sessMatches = r1Matches.filter(m => getMatchSessionCode(m) === sess.code);
-      const gameCount = sessMatches.length > 0 ? sessMatches.length : (sess.to - sess.from + 1);
-      const gameLabel = `${gameCount} ${gameCount === 1 ? 'Spiel' : 'Spiele'}`;
-      const res = evaluateSliceWinners(sessMatches);
-      const isSelected = state.selectedSessionInspect === sess.code;
-
-      if (res.status !== 'won') {
-        return `
-          <div class="award-tile ${isSelected ? 'selected-sess' : ''}" onclick="onSessionInspectorChange('${sess.code}')">
-            <div class="award-tile-top">
-              <span>${sess.code} <span class="award-tile-games">• ${gameLabel}</span></span>
-              <span class="award-tile-time">${sess.short}</span>
-            </div>
-            <div class="award-tile-pending">Noch kein Sieger • Spiele ansehen ▾</div>
-          </div>
-        `;
-      }
-
-      const namesText = res.winners.map(w => w.name).join(' & ');
-      const tieNote = res.winners.length > 1 ? ' (geteilt)' : '';
+    if (res.status !== 'won') {
       return `
-        <div class="award-tile won ${isSelected ? 'selected-sess' : ''}" onclick="onSessionInspectorChange('${sess.code}')">
+        <div class="award-tile ${isSelected ? 'selected-sess' : ''}" onclick="onSessionInspectorChange('${sess.code}')">
           <div class="award-tile-top">
-            <span>🏅 ${sess.code} <span class="award-tile-games">• ${gameLabel}</span></span>
-            <span class="award-tile-time">${sess.short}</span>
+            <span>${sess.code} <span class="award-tile-games">• ${gameLabel}</span></span>
+            <span class="award-tile-time">${escapeAttr(sess.short)}</span>
           </div>
-          <div class="award-tile-winner">${namesText}${tieNote}</div>
-          <div class="award-tile-pts">${res.points} Pkt • ${res.exact}x exakt</div>
+          <div class="award-tile-pending">Noch kein Sieger • Spiele ansehen ▾</div>
         </div>
       `;
-    }).join('');
+    }
+
+    const namesText = res.winners.map(w => w.name).join(' & ');
+    const tieNote = res.winners.length > 1 ? ' (geteilt)' : '';
+    return `
+      <div class="award-tile won ${isSelected ? 'selected-sess' : ''}" onclick="onSessionInspectorChange('${sess.code}')">
+        <div class="award-tile-top">
+          <span>🏅 ${sess.code} <span class="award-tile-games">• ${gameLabel}</span></span>
+          <span class="award-tile-time">${escapeAttr(sess.short)}</span>
+        </div>
+        <div class="award-tile-winner">${namesText}${tieNote}</div>
+        <div class="award-tile-pts">${res.points} Pkt • ${res.exact}x exakt</div>
+      </div>
+    `;
+  }
+
+  function renderAwardsSection() {
+    const sessGrid = document.getElementById('sessionAwardsGrid');
+    const laterWrap = document.getElementById('laterSessionsAwardsWrap');
+    const laterGrid = document.getElementById('laterSessionAwardsGrid');
+    const roundGrid = document.getElementById('roundAwardsGrid');
+
+    const catalog = getAllSessionsCatalog();
+    const r1Sessions = catalog.filter(s => s.round === 1);
+    const laterSessions = catalog.filter(s => s.round >= 2);
+
+    sessGrid.innerHTML = r1Sessions.map(renderSessionAwardTileHtml).join('');
+
+    if (laterSessions.length > 0) {
+      laterWrap.classList.remove('hidden');
+      laterGrid.innerHTML = laterSessions.map(renderSessionAwardTileHtml).join('');
+    } else {
+      laterWrap.classList.add('hidden');
+      laterGrid.innerHTML = '';
+    }
 
     roundGrid.innerHTML = ROUND_META.map(rm => {
       const rMatches = state.matches.filter(m => m.round === rm.round);
@@ -3793,7 +3986,7 @@
 
     let filtered = getSortedRoundMatches(state.selectedRound);
 
-    if (state.filterBySelectedSession && state.selectedSessionInspect && state.selectedRound === 1) {
+    if (state.filterBySelectedSession && state.selectedSessionInspect) {
       filtered = filtered.filter(m => getMatchSessionCode(m) === state.selectedSessionInspect);
     }
 
@@ -4240,6 +4433,184 @@
     }).join('');
   }
 
+  /* =====================================================================
+     WHATSAPP-TIPP-REMINDER PRO SESSION / RUNDE (DYNAMISCH FÜR S1..S36)
+     ===================================================================== */
+  function getDefaultReminderTarget() {
+    const catalog = getAllSessionsCatalog();
+    for (const sess of catalog) {
+      if (sess.matches.some(m => m.status === 'open' && m.player1 && m.player2)) {
+        return `sess:${sess.code}`;
+      }
+    }
+    for (let r = 2; r <= 7; r++) {
+      if (state.matches.some(m => m.round === r && m.status === 'open' && m.player1 && m.player2)) {
+        return `round:${r}`;
+      }
+    }
+    return 'sess:S1';
+  }
+
+  function getReminderTargetMatches(targetKey) {
+    if (!targetKey) return [];
+    if (targetKey.startsWith('sess:')) {
+      const code = targetKey.slice(5);
+      return [...state.matches.filter(m => getMatchSessionCode(m) === code)]
+        .sort((a, b) => getMatchTimestamp(a) - getMatchTimestamp(b) || a.match_order - b.match_order);
+    }
+    if (targetKey.startsWith('round:')) {
+      const roundNum = parseInt(targetKey.slice(6), 10);
+      return [...state.matches.filter(m => m.round === roundNum && m.status === 'open')]
+        .sort((a, b) => getMatchTimestamp(a) - getMatchTimestamp(b) || a.match_order - b.match_order);
+    }
+    return [];
+  }
+
+  function buildWhatsAppReminderText(targetKey) {
+    const key = targetKey || state.reminderTarget || getDefaultReminderTarget();
+    const targetMatches = getReminderTargetMatches(key);
+    const openMatches = targetMatches.filter(m => m.status === 'open' && m.player1 && m.player2);
+
+    let titleLine = 'für die nächste Session';
+    if (key.startsWith('sess:')) {
+      const code = key.slice(5);
+      const catalog = getAllSessionsCatalog();
+      const meta = catalog.find(s => s.code === code);
+      titleLine = meta ? `für *${meta.code}* (${meta.short} Uhr)` : `für *${code}*`;
+    } else if (key.startsWith('round:')) {
+      const rNum = parseInt(key.slice(6), 10);
+      const rMeta = ROUND_META.find(r => r.round === rNum);
+      titleLine = rMeta ? `für *${rMeta.title}*` : `für Runde ${rNum}`;
+    }
+
+    if (openMatches.length === 0) {
+      return `✅ Für ${titleLine.replace(/\*/g, '')} sind aktuell keine offenen Spiele mehr vorhanden.`;
+    }
+
+    const allMissingSet = new Set();
+    const lines = [];
+
+    openMatches.forEach(m => {
+      const missing = getMissingUsersForMatch(m.id);
+      const p1 = canonPlayerName(m.player1);
+      const p2 = canonPlayerName(m.player2);
+      const dateStr = getMatchDisplayDate(m);
+      const timePart = dateStr.includes('•') ? dateStr.split('•')[1].split('(')[0].trim() : dateStr.split('(')[0].trim();
+
+      if (missing.length > 0) {
+        missing.forEach(u => allMissingSet.add(u.name));
+        lines.push(`- *${p1} vs. ${p2}* (${timePart})\n  ⏳ Fehlt noch: *${missing.map(u => u.name).join(', ')}*`);
+      } else {
+        lines.push(`- *${p1} vs. ${p2}* (${timePart})\n  ✅ Alle Tipps komplett!`);
+      }
+    });
+
+    if (allMissingSet.size === 0) {
+      return `✅ Stark! ${titleLine.replace(/\*/g, '')} haben bereits alle ${state.users.length} Mitspieler komplett getippt! 🎯`;
+    }
+
+    const missingSummary = [...allMissingSet].sort((a, b) => a.localeCompare(b, 'de')).join(', ');
+
+    return [
+      `⏰ *Tipp-Reminder Darts WM!* 🎯`,
+      `Gleich startet die Session ${titleLine} – bitte denkt rechtzeitig ans Tippen!`,
+      ``,
+      `👉 *Es fehlen noch Tipps von:* ${missingSummary}`,
+      ``,
+      ...lines,
+      ``,
+      `15 Minuten vor dem 1. Spiel wird die Session gesperrt! 🏆`
+    ].join('\n');
+  }
+
+  function renderAdminReminderBox() {
+    const sel = document.getElementById('reminderSessionSelect');
+    const area = document.getElementById('reminderPreviewText');
+    const lockBtn = document.getElementById('btnLockReminderTarget');
+    if (!sel || !area) return;
+
+    const catalog = getAllSessionsCatalog();
+    const r1Catalog = catalog.filter(s => s.round === 1);
+    const laterCatalog = catalog.filter(s => s.round >= 2);
+
+    if (!state.reminderTarget) {
+      state.reminderTarget = getDefaultReminderTarget();
+    }
+
+    const renderOpt = (s) => {
+      const openCnt = s.matches.filter(m => m.status === 'open').length;
+      const statusSuffix = s.matches.length === 0
+        ? ''
+        : (openCnt === 0 ? ' • ✅ zu' : ` • ${openCnt} offen`);
+      const val = `sess:${s.code}`;
+      return `<option value="${val}" ${state.reminderTarget === val ? 'selected' : ''}>${s.code} • ${s.short}${statusSuffix}</option>`;
+    };
+
+    const roundOptions = ROUND_META.filter(r => r.round >= 2).map(r => {
+      const openCnt = state.matches.filter(m => m.round === r.round && m.status === 'open' && m.player1 && m.player2).length;
+      const val = `round:${r.round}`;
+      return `<option value="${val}" ${state.reminderTarget === val ? 'selected' : ''}>${r.title} (${openCnt} offen)</option>`;
+    }).join('');
+
+    sel.innerHTML = `
+      <optgroup label="Runde 1 – Sessions (S1 – S16)">
+        ${r1Catalog.map(renderOpt).join('')}
+      </optgroup>
+      ${laterCatalog.length > 0 ? `
+        <optgroup label="Ab Runde 2 – Sessions (S17+)">
+          ${laterCatalog.map(renderOpt).join('')}
+        </optgroup>
+      ` : ''}
+      <optgroup label="Ab Runde 2 – Ganze Runden">
+        ${roundOptions}
+      </optgroup>
+    `;
+
+    area.value = buildWhatsAppReminderText(state.reminderTarget);
+
+    if (lockBtn) {
+      const openCount = getReminderTargetMatches(state.reminderTarget).filter(m => m.status === 'open').length;
+      lockBtn.disabled = openCount === 0;
+      lockBtn.textContent = openCount > 0 ? `🔒 Auswahl sperren (${openCount})` : '✅ Bereits gesperrt';
+    }
+  }
+
+  document.getElementById('reminderSessionSelect').onchange = (e) => {
+    state.reminderTarget = e.target.value;
+    renderAdminReminderBox();
+  };
+
+  document.getElementById('btnCopyWhatsAppReminder').onclick = async () => {
+    const text = buildWhatsAppReminderText(state.reminderTarget);
+    const area = document.getElementById('reminderPreviewText');
+    if (area) area.value = text;
+    try {
+      await navigator.clipboard.writeText(text);
+      alert('WhatsApp-Reminder wurde in die Zwischenablage kopiert!');
+    } catch (e) {
+      if (area) {
+        area.select();
+        document.execCommand('copy');
+        alert('WhatsApp-Reminder wurde kopiert!');
+      }
+    }
+  };
+
+  document.getElementById('btnLockReminderTarget').onclick = async () => {
+    if (!state.adminUnlocked) return;
+    const openIds = getReminderTargetMatches(state.reminderTarget)
+      .filter(m => m.status === 'open')
+      .map(m => m.id);
+
+    if (openIds.length === 0) {
+      alert('In dieser Auswahl sind keine offenen Spiele mehr vorhanden.');
+      return;
+    }
+
+    await sb.from('wm_matches').update({ status: 'locked' }).in('id', openIds);
+    await loadAllData();
+  };
+
   window.togglePaidStatus = async (userId, currentPaid) => {
     if (!state.adminUnlocked) return;
     await sb.from('wm_users').update({ paid: !currentPaid }).eq('id', userId);
@@ -4267,7 +4638,7 @@
     if (!state.adminUnlocked) return;
 
     const targetIds = state.matches
-      .filter(m => m.round === 1 && getMatchSessionCode(m) === sessionCode && m.status !== 'finished')
+      .filter(m => getMatchSessionCode(m) === sessionCode && m.status !== 'finished')
       .map(m => m.id);
 
     if (targetIds.length === 0) {
@@ -4284,15 +4655,14 @@
 
   function renderAdminSessionLocks() {
     const grid = document.getElementById('adminSessionLockGrid');
-    const r1Matches = state.matches.filter(m => m.round === 1);
-
-    if (r1Matches.length === 0) {
+    if (state.matches.length === 0) {
       grid.innerHTML = `<span style="font-size:12px; color:var(--muted);">Bitte zuerst die 127 WM-Spiele speichern.</span>`;
       return;
     }
 
-    grid.innerHTML = SESSION_GUIDE_R1.map(sess => {
-      const sessMatches = r1Matches.filter(m => getMatchSessionCode(m) === sess.code);
+    const catalog = getAllSessionsCatalog();
+    grid.innerHTML = catalog.map(sess => {
+      const sessMatches = sess.matches;
       const openCount = sessMatches.filter(m => m.status === 'open').length;
       const allClosed = openCount === 0;
       const nextActionLock = !allClosed;
@@ -4303,7 +4673,7 @@
           class="session-lock-btn ${allClosed ? 'all-closed' : ''}"
           onclick="toggleSessionLock('${sess.code}', ${nextActionLock})"
         >
-          <span><b>${sess.code}</b> • ${sess.short}</span>
+          <span><b>${sess.code}</b> • ${escapeAttr(sess.short)}</span>
           <span class="${allClosed ? 'session-badge-closed' : 'session-badge-open'}">
             ${allClosed ? '✅ zu' : `🔒 ${openCount}/${sessMatches.length} offen`}
           </span>
@@ -4373,6 +4743,7 @@
   };
 
   function renderAdminView() {
+    renderAdminReminderBox();
     renderAdminPaidList();
     renderAdminSessionLocks();
     const grid = document.getElementById('adminMatchesGrid');
@@ -4394,160 +4765,144 @@
             </button>
           </div>
           <div style="display:flex; gap:6px; align-items:center;">
-            <input type="text" id="admDate_${m.id}" value="${escapeAttr(currentDate)}" placeholder="Datum & Uhrzeit..." style="flex:1; background:var(--bg); color:#7dd3fc; border:1px solid var(--border); border-radius:7px; padding:5px 8px; font-size:11px; font-weight:700;" />
-            <button class="btn btn-outline" style="padding:5px 8px; font-size:11px;" onclick="saveAdminDate('${m.id}')">Termin 💾</button>
+            <input type="text" id="ad_${m.id}" value="${escapeAttr(currentDate)}" placeholder="z.B. So, 20.12. • 13:45 Uhr (S17)"
+              style="flex:1; background:var(--bg); border:1px solid rgba(56,189,248,0.4); border-radius:7px; color:#7dd3fc; padding:5px 8px; font-size:11px; font-weight:700;" />
+            <button class="btn btn-outline" style="padding:5px 9px; font-size:11px;" onclick="saveMatchDate('${m.id}')">Termin 💾</button>
           </div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <span style="font-size:11px; color:#fda4af; font-weight:800;">Tipico:</span>
-            <input type="text" id="admOdd1_${m.id}" value="${escapeAttr(o1)}" placeholder="z.B. 1,45" style="width:74px; text-align:center; background:var(--bg); color:#fda4af; border:1px solid var(--border); border-radius:7px; padding:4px 6px; font-size:11px; font-weight:700;" />
-            <input type="text" id="admOdd2_${m.id}" value="${escapeAttr(o2)}" placeholder="z.B. 2,70" style="width:74px; text-align:center; background:var(--bg); color:#fda4af; border:1px solid var(--border); border-radius:7px; padding:4px 6px; font-size:11px; font-weight:700;" />
-            <button class="btn btn-outline" style="padding:4px 8px; font-size:11px; margin-left:auto;" onclick="saveAdminOdds('${m.id}')">Quoten 💾</button>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span style="font-size:10.5px; color:#fda4af; font-weight:800;">Tipico:</span>
+            <input type="text" id="ao1_${m.id}" value="${escapeAttr(o1)}" placeholder="Q1 (1,45)"
+              style="width:74px; background:var(--bg); border:1px solid rgba(244,63,94,0.45); border-radius:7px; color:var(--text); padding:5px 7px; font-size:11px; font-weight:700; text-align:center;" />
+            <span style="font-size:11px; color:var(--muted);">:</span>
+            <input type="text" id="ao2_${m.id}" value="${escapeAttr(o2)}" placeholder="Q2 (2,70)"
+              style="width:74px; background:var(--bg); border:1px solid rgba(244,63,94,0.45); border-radius:7px; color:var(--text); padding:5px 7px; font-size:11px; font-weight:700; text-align:center;" />
+            <button class="btn btn-outline" style="padding:5px 9px; font-size:11px;" onclick="saveMatchOdds('${m.id}')">Quoten 💾</button>
           </div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <span style="font-size:11px; color:#7dd3fc; font-weight:800;">stats:/</span>
-            <input type="text" id="admStats_${m.id}" value="${escapeAttr(statsVal)}" placeholder="z.B. stats:/spiel1.png oder spiel1.png" style="flex:1; background:var(--bg); color:#e2e8f0; border:1px solid var(--border); border-radius:7px; padding:4px 8px; font-size:11px; font-weight:700;" />
-            <button class="btn btn-outline" style="padding:4px 8px; font-size:11px;" onclick="saveAdminStatsImage('${m.id}')" title="Statistik-Bild für alle User in Supabase speichern">Statistik 💾</button>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span style="font-size:10.5px; color:#7dd3fc; font-weight:800;">📊 Statistik:</span>
+            <input type="text" id="astats_${m.id}" value="${escapeAttr(statsVal)}" placeholder="Dateiname in stats/ (z.B. cullen-morris.png)"
+              style="flex:1; min-width:140px; background:var(--bg); border:1px solid rgba(56,189,248,0.45); border-radius:7px; color:var(--text); padding:5px 8px; font-size:11px; font-weight:700;" />
+            <button class="btn btn-outline" style="padding:5px 9px; font-size:11px;" onclick="saveMatchStatsImage('${m.id}')">Statistik 💾</button>
           </div>
-          <div class="player-line">
-            <span class="player-name-wrap">${formatPlayer(m.player1)}</span>
-            <input type="number" min="0" max="${maxSets}" id="adm1_${m.id}" value="${m.score1 ?? ''}" style="width:46px; text-align:center; background:var(--bg); color:#fff; border:1px solid var(--border); border-radius:7px; padding:4px;" />
+          <div class="players-row">
+            <div class="player-line"><span class="player-name-wrap">${formatPlayer(m.player1)}</span></div>
+            <div class="player-line"><span class="player-name-wrap">${formatPlayer(m.player2)}</span></div>
           </div>
-          <div class="player-line">
-            <span class="player-name-wrap">${formatPlayer(m.player2)}</span>
-            <input type="number" min="0" max="${maxSets}" id="adm2_${m.id}" value="${m.score2 ?? ''}" style="width:46px; text-align:center; background:var(--bg); color:#fff; border:1px solid var(--border); border-radius:7px; padding:4px;" />
+          <div class="tip-bar">
+            <div class="tip-inputs">
+              <span style="font-size:11px; color:var(--muted);">Ergebnis:</span>
+              <input type="number" min="0" max="${maxSets}" id="as1_${m.id}" value="${m.score1 ?? ''}" />
+              <span>:</span>
+              <input type="number" min="0" max="${maxSets}" id="as2_${m.id}" value="${m.score2 ?? ''}" />
+            </div>
+            <button class="btn" onclick="saveResult('${m.id}', ${maxSets})">Speichern</button>
           </div>
-          <button class="btn" onclick="saveAdminResult('${m.id}')">Ergebnis speichern & Sieger vorrücken</button>
         </div>
       `;
     }).join('');
   }
 
-  window.saveAdminOdds = (matchId) => {
-    if (!state.adminUnlocked || !matchId) return;
-    const inp1 = document.getElementById(`admOdd1_${matchId}`);
-    const inp2 = document.getElementById(`admOdd2_${matchId}`);
-    if (!inp1 || !inp2) return;
+  window.saveMatchDate = async (matchId) => {
+    if (!state.adminUnlocked) return;
+    const val = document.getElementById(`ad_${matchId}`).value.trim();
+    if (!val) return;
+    await sb.from('wm_matches').update({ match_date: val }).eq('id', matchId);
+    await loadAllData();
+  };
 
-    const norm1 = normalizeOddString(inp1.value);
-    const norm2 = normalizeOddString(inp2.value);
-
-    if (!state.localOdds || typeof state.localOdds !== 'object') {
-      state.localOdds = {};
-    }
+  window.saveMatchOdds = (matchId) => {
+    if (!state.adminUnlocked) return;
+    const raw1 = document.getElementById(`ao1_${matchId}`).value;
+    const raw2 = document.getElementById(`ao2_${matchId}`).value;
+    const norm1 = normalizeOddString(raw1);
+    const norm2 = normalizeOddString(raw2);
 
     if (!norm1 && !norm2) {
       delete state.localOdds[matchId];
     } else {
       state.localOdds[matchId] = { o1: norm1, o2: norm2 };
     }
-
     localStorage.setItem('wm_tipico_odds', JSON.stringify(state.localOdds));
     renderAllViews();
   };
 
-  window.saveAdminStatsImage = async (matchId) => {
-    if (!state.adminUnlocked || !matchId) return;
-    const inpStats = document.getElementById(`admStats_${matchId}`);
-    if (!inpStats) return;
+  window.saveMatchStatsImage = async (matchId) => {
+    if (!state.adminUnlocked) return;
+    const inputEl = document.getElementById(`astats_${matchId}`);
+    const val = inputEl ? inputEl.value.trim() : '';
 
-    const rawVal = inpStats.value.trim();
-    const isPlaceholder =
-      !rawVal ||
-      rawVal === 'z.B. cullen-morris.png' ||
-      rawVal.toLowerCase().startsWith('z.b.');
-
-    const normalized = isPlaceholder ? '' : normalizeStatsPath(rawVal);
-    const valueToSave = normalized || null;
-
-    if (!state.statsImages || typeof state.statsImages !== 'object') {
-      state.statsImages = {};
+    if (!val) {
+      delete state.statsImages[matchId];
+    } else {
+      state.statsImages[matchId] = val;
     }
+    localStorage.setItem('wm_stats_images', JSON.stringify(state.statsImages));
 
-    const { data, error } = await sb
+    const { error } = await sb
       .from('wm_matches')
-      .update({ stats_image: valueToSave })
-      .eq('id', matchId)
-      .select('id, stats_image')
-      .single();
+      .update({ stats_image: val || null })
+      .eq('id', matchId);
 
     if (error) {
-      alert('Fehler beim Speichern in Supabase (Spalte stats_image vorhanden?): ' + error.message);
-      return;
+      alert('Hinweis: In der Datenbank konnte stats_image noch nicht gespeichert werden (' + error.message + '). Lokal ist der Eintrag aktiv.');
     }
 
-    const savedVal = data?.stats_image ?? valueToSave;
-
-    const targetMatch = (state.matches || []).find(m => String(m.id) === String(matchId));
-    if (targetMatch) {
-      targetMatch.stats_image = savedVal;
-    }
-
-    if (savedVal) {
-      state.statsImages[matchId] = savedVal;
-      inpStats.value = savedVal;
-    } else {
-      delete state.statsImages[matchId];
-      inpStats.value = '';
-    }
-
-    localStorage.setItem('wm_stats_images', JSON.stringify(state.statsImages));
-    renderAllViews();
-  };
-
-  window.saveAdminDate = async (matchId) => {
-    if (!state.adminUnlocked) return;
-    const newDate = document.getElementById(`admDate_${matchId}`).value.trim();
-    await sb.from('wm_matches').update({ match_date: newDate }).eq('id', matchId);
     await loadAllData();
   };
 
   window.toggleLock = async (matchId, currentStatus) => {
     if (!state.adminUnlocked) return;
-    const nextStatus = currentStatus === 'open' ? 'locked' : 'open';
-    await sb.from('wm_matches').update({ status: nextStatus }).eq('id', matchId);
+    const next = currentStatus === 'open' ? 'locked' : 'open';
+    await sb.from('wm_matches').update({ status: next }).eq('id', matchId);
     await loadAllData();
   };
 
-  window.saveAdminResult = async (matchId) => {
+  window.saveResult = async (matchId, maxSets) => {
     if (!state.adminUnlocked) return;
-    const match = state.matches.find(m => m.id === matchId);
-    const s1 = parseInt(document.getElementById(`adm1_${matchId}`).value, 10);
-    const s2 = parseInt(document.getElementById(`adm2_${matchId}`).value, 10);
+    const s1 = parseInt(document.getElementById(`as1_${matchId}`).value, 10);
+    const s2 = parseInt(document.getElementById(`as2_${matchId}`).value, 10);
 
-    if (isNaN(s1) || isNaN(s2) || s1 === s2) {
-      alert('Bitte gültige Satzzahlen für beide Spieler eingeben.');
+    if (isNaN(s1) || isNaN(s2) || (s1 !== maxSets && s2 !== maxSets) || s1 === s2) {
+      alert(`Bitte gültiges Endergebnis eingeben (ein Spieler muss ${maxSets} Sätze haben).`);
       return;
     }
 
+    const match = state.matches.find(m => m.id === matchId);
     await sb.from('wm_matches').update({
       score1: s1,
       score2: s2,
       status: 'finished'
     }).eq('id', matchId);
 
-    if (match.next_match_id) {
-      const winnerName = s1 > s2 ? canonPlayerName(match.player1) : canonPlayerName(match.player2);
+    if (match && match.next_match_id) {
+      const winnerName = s1 > s2 ? match.player1 : match.player2;
       const winnerSeed = s1 > s2 ? match.seed1 : match.seed2;
-      const updatePayload = match.next_slot === 1
+      const updateObj = match.next_slot === 1
         ? { player1: winnerName, seed1: winnerSeed }
         : { player2: winnerName, seed2: winnerSeed };
-
-      await sb.from('wm_matches').update(updatePayload).eq('id', match.next_match_id);
+      await sb.from('wm_matches').update(updateObj).eq('id', match.next_match_id);
     }
 
     await loadAllData();
   };
 
-  window.switchToTab = (tab) => {
-    if (tab === 'admin' && !state.adminUnlocked) {
-      const entered = prompt('Admin-Passwort eingeben:');
-      if (entered !== ADMIN_PIN) {
-        if (entered !== null) alert('Falsches Admin-Passwort.');
-        return;
-      }
+  function requestAdminAccess() {
+    if (state.adminUnlocked) return true;
+    const entered = prompt('Admin-Bereich geschützt.\nBitte 4-stellige Admin-PIN eingeben:');
+    if (entered === null) return false;
+    if (entered.trim() === ADMIN_PIN) {
       state.adminUnlocked = true;
       sessionStorage.setItem('wm_admin_unlocked', '1');
       updateAdminNavIcon();
+      return true;
+    }
+    alert('Falsche Admin-PIN.');
+    return false;
+  }
+
+  window.switchToTab = (tab) => {
+    if (tab === 'admin' && !requestAdminAccess()) {
+      return;
     }
 
     document.querySelectorAll('.nav-item').forEach(b => {
@@ -4556,9 +4911,6 @@
     ['matches', 'bracket', 'leaderboard', 'admin'].forEach(v => {
       document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
     });
-    document.getElementById('bottomStandingsCard').classList.toggle('hidden', tab === 'leaderboard');
-    document.getElementById('awardsCard').classList.remove('hidden');
-    document.getElementById('prizeCard').classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     renderAllViews();
   };
@@ -4572,10 +4924,6 @@
       document.querySelectorAll('#roundFilterBar .chip').forEach(x => x.classList.remove('active'));
       c.classList.add('active');
       state.selectedRound = parseInt(c.dataset.round, 10);
-      if (state.selectedRound !== 1) {
-        state.filterBySelectedSession = false;
-      }
-      renderSessionInspectors();
       renderMatchesView();
     };
   });
@@ -4613,7 +4961,9 @@
     renderMatchesView();
     renderBracketView();
     renderLeaderboard();
-    renderAdminView();
+    if (state.adminUnlocked) {
+      renderAdminView();
+    }
   }
 
   loadAllData();
