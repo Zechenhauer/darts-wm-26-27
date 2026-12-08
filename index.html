@@ -2857,14 +2857,12 @@
       const s = SESSION_GUIDE_R1.find(x => m.match_order >= x.from && m.match_order <= x.to);
       return s ? s.code : null;
     }
-    // Ab Runde 2: Session-Code dynamisch aus dem eingetragenen Terminfeld lesen (z.B. "(S17)")
     return extractSessionCodeFromLabel(m.match_date);
   }
 
   function parseGermanDateTimestamp(dateLabel) {
     const str = String(dateLabel || '').trim();
     if (!str) return null;
-    // Ignoriere Bereichsangaben wie "So, 20.12. – Mi, 23.12."
     if (/[–-]/.test(str.split('•')[0])) return null;
     const dm = str.match(/(\d{1,2})\.(\d{1,2})\./);
     if (!dm) return null;
@@ -2891,7 +2889,6 @@
     return 9999999999999 + (m.round || 0) * 1000 + (m.match_order || 0);
   }
 
-  // Liefert alle Sessions (S1-S16 fest + alle dynamisch in R2–R7 angelegten S17+)
   function getAllSessionsCatalog() {
     const map = new Map();
 
@@ -3224,9 +3221,14 @@
     const [uRes, mRes, pRes, cRes] = await Promise.all([
       sb.from('wm_users').select('*').order('name'),
       sb.from('wm_matches').select('*').order('round').order('match_order'),
-      sb.from('wm_predictions').select('*'),
+      sb.from('wm_predictions').select('*').limit(10000),
       sb.from('wm_chat').select('*').order('created_at', { ascending: false }).limit(50)
     ]);
+
+    if (uRes.error) console.error('wm_users load error:', uRes.error);
+    if (mRes.error) console.error('wm_matches load error:', mRes.error);
+    if (pRes.error) console.error('wm_predictions load error:', pRes.error);
+    if (cRes.error) console.error('wm_chat load error:', cRes.error);
 
     if (uRes.data) state.users = uRes.data;
     if (mRes.data) {
@@ -3849,7 +3851,6 @@
     const counts = {};
     state.users.forEach(u => { counts[u.id] = 0; });
 
-    // Alle Sessions (S1–S16 + dynamische S17+)
     const allSessions = getAllSessionsCatalog();
     allSessions.forEach(sess => {
       const res = evaluateSliceWinners(sess.matches);
@@ -3858,7 +3859,6 @@
       }
     });
 
-    // Alle Turnierrunden (R1–Finale)
     ROUND_META.forEach(rm => {
       const rMatches = state.matches.filter(m => m.round === rm.round);
       const res = evaluateSliceWinners(rMatches);
@@ -4204,27 +4204,52 @@
       document.getElementById('authModal').classList.add('open');
       return;
     }
-    const v1 = parseInt(document.getElementById(`p1_${matchId}`).value, 10);
-    const v2 = parseInt(document.getElementById(`p2_${matchId}`).value, 10);
+    const inp1 = document.getElementById(`p1_${matchId}`);
+    const inp2 = document.getElementById(`p2_${matchId}`);
+    const v1 = parseInt(inp1.value, 10);
+    const v2 = parseInt(inp2.value, 10);
 
-    if (isNaN(v1) || isNaN(v2) || v1 < 0 || v2 < 0 || v1 > maxSets || v2 > maxSets || (v1 !== maxSets && v2 !== maxSets) || v1 === v2) {
+    if (
+      isNaN(v1) || isNaN(v2) ||
+      v1 < 0 || v2 < 0 ||
+      v1 > maxSets || v2 > maxSets ||
+      (v1 !== maxSets && v2 !== maxSets) ||
+      v1 === v2
+    ) {
       alert(`Bitte ein gültiges Satzergebnis eingeben (ein Spieler muss exakt ${maxSets} Sätze gewinnen, z. B. ${maxSets}:1).`);
       return;
     }
 
-    const { error } = await sb.from('wm_predictions').upsert({
+    const payload = {
       user_id: state.currentUser.id,
       match_id: matchId,
       pred1: v1,
       pred2: v2,
       updated_at: new Date().toISOString()
-    }, { onConflict: 'user_id,match_id' });
+    };
+
+    const { data, error } = await sb
+      .from('wm_predictions')
+      .upsert(payload, { onConflict: 'user_id,match_id' })
+      .select();
 
     if (error) {
+      console.error('savePrediction error:', error);
       alert('Fehler beim Speichern: ' + error.message);
       return;
     }
-    await loadAllData();
+
+    if (data && data[0]) {
+      const saved = data[0];
+      const idx = state.predictions.findIndex(
+        p => p.user_id === saved.user_id && p.match_id === saved.match_id
+      );
+      if (idx >= 0) state.predictions[idx] = saved;
+      else state.predictions.push(saved);
+      renderMatchesView();
+    } else {
+      await loadAllData();
+    }
   };
 
   function renderBracketView() {
@@ -4765,195 +4790,178 @@
             </button>
           </div>
           <div style="display:flex; gap:6px; align-items:center;">
-            <input type="text" id="ad_${m.id}" value="${escapeAttr(currentDate)}" placeholder="z.B. So, 20.12. • 13:45 Uhr (S17)"
-              style="flex:1; background:var(--bg); border:1px solid rgba(56,189,248,0.4); border-radius:7px; color:#7dd3fc; padding:5px 8px; font-size:11px; font-weight:700;" />
-            <button class="btn btn-outline" style="padding:5px 9px; font-size:11px;" onclick="saveMatchDate('${m.id}')">Termin 💾</button>
+            <input type="text" id="ad_${m.id}" value="${escapeAttr(currentDate)}" placeholder="z.B. So, 20.12. • 13:45 Uhr (S17)" style="flex:1; padding:6px 8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:#7dd3fc; font-size:11px; font-weight:700;" />
+            <button class="btn btn-outline" style="padding:6px 9px; font-size:10px;" onclick="saveAdminDate('${m.id}')">Termin</button>
           </div>
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <span style="font-size:10.5px; color:#fda4af; font-weight:800;">Tipico:</span>
-            <input type="text" id="ao1_${m.id}" value="${escapeAttr(o1)}" placeholder="Q1 (1,45)"
-              style="width:74px; background:var(--bg); border:1px solid rgba(244,63,94,0.45); border-radius:7px; color:var(--text); padding:5px 7px; font-size:11px; font-weight:700; text-align:center;" />
-            <span style="font-size:11px; color:var(--muted);">:</span>
-            <input type="text" id="ao2_${m.id}" value="${escapeAttr(o2)}" placeholder="Q2 (2,70)"
-              style="width:74px; background:var(--bg); border:1px solid rgba(244,63,94,0.45); border-radius:7px; color:var(--text); padding:5px 7px; font-size:11px; font-weight:700; text-align:center;" />
-            <button class="btn btn-outline" style="padding:5px 9px; font-size:11px;" onclick="saveMatchOdds('${m.id}')">Quoten 💾</button>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span style="font-size:10.5px; color:#fda4af; font-weight:800; min-width:54px;">Quoten:</span>
+            <input type="text" id="ao1_${m.id}" value="${escapeAttr(o1)}" placeholder="Quote 1" style="width:68px; padding:5px 7px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:11px; font-weight:700; text-align:center;" />
+            <input type="text" id="ao2_${m.id}" value="${escapeAttr(o2)}" placeholder="Quote 2" style="width:68px; padding:5px 7px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:11px; font-weight:700; text-align:center;" />
+            <button class="btn btn-outline" style="padding:5px 9px; font-size:10px;" onclick="saveAdminOdds('${m.id}')">Quote</button>
           </div>
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <span style="font-size:10.5px; color:#7dd3fc; font-weight:800;">📊 Statistik:</span>
-            <input type="text" id="astats_${m.id}" value="${escapeAttr(statsVal)}" placeholder="Dateiname in stats/ (z.B. cullen-morris.png)"
-              style="flex:1; min-width:140px; background:var(--bg); border:1px solid rgba(56,189,248,0.45); border-radius:7px; color:var(--text); padding:5px 8px; font-size:11px; font-weight:700;" />
-            <button class="btn btn-outline" style="padding:5px 9px; font-size:11px;" onclick="saveMatchStatsImage('${m.id}')">Statistik 💾</button>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span style="font-size:10.5px; color:#7dd3fc; font-weight:800; min-width:54px;">Statistik:</span>
+            <input type="text" id="astats_${m.id}" value="${escapeAttr(statsVal)}" placeholder="Dateiname in stats/ (z.B. r1-01.png)" style="flex:1; padding:5px 8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:11px;" />
+            <button class="btn btn-outline" style="padding:5px 9px; font-size:10px;" onclick="saveAdminStatsImage('${m.id}')">Bild</button>
           </div>
-          <div class="players-row">
-            <div class="player-line"><span class="player-name-wrap">${formatPlayer(m.player1)}</span></div>
-            <div class="player-line"><span class="player-name-wrap">${formatPlayer(m.player2)}</span></div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="text" id="ap1_${m.id}" value="${escapeAttr(m.player1 || '')}" placeholder="Spieler 1" style="flex:1; padding:6px 8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px;" />
+            <input type="number" id="as1_${m.id}" value="${m.score1 ?? ''}" min="0" max="${maxSets}" style="width:44px; padding:6px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); text-align:center; font-weight:800;" />
           </div>
-          <div class="tip-bar">
-            <div class="tip-inputs">
-              <span style="font-size:11px; color:var(--muted);">Ergebnis:</span>
-              <input type="number" min="0" max="${maxSets}" id="as1_${m.id}" value="${m.score1 ?? ''}" />
-              <span>:</span>
-              <input type="number" min="0" max="${maxSets}" id="as2_${m.id}" value="${m.score2 ?? ''}" />
-            </div>
-            <button class="btn" onclick="saveResult('${m.id}', ${maxSets})">Speichern</button>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="text" id="ap2_${m.id}" value="${escapeAttr(m.player2 || '')}" placeholder="Spieler 2" style="flex:1; padding:6px 8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px;" />
+            <input type="number" id="as2_${m.id}" value="${m.score2 ?? ''}" min="0" max="${maxSets}" style="width:44px; padding:6px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); text-align:center; font-weight:800;" />
           </div>
+          <button class="btn" onclick="saveAdminMatch('${m.id}', ${maxSets})">Ergebnis speichern & Sieger weiterleiten</button>
         </div>
       `;
     }).join('');
   }
 
-  window.saveMatchDate = async (matchId) => {
+  window.saveAdminDate = async (matchId) => {
     if (!state.adminUnlocked) return;
-    const val = document.getElementById(`ad_${matchId}`).value.trim();
-    if (!val) return;
-    await sb.from('wm_matches').update({ match_date: val }).eq('id', matchId);
+    const newDate = document.getElementById(`ad_${matchId}`).value.trim();
+    const { error } = await sb.from('wm_matches').update({ match_date: newDate || null }).eq('id', matchId);
+    if (error) {
+      alert('Fehler beim Speichern des Termins: ' + error.message);
+      return;
+    }
     await loadAllData();
   };
 
-  window.saveMatchOdds = (matchId) => {
+  window.saveAdminOdds = async (matchId) => {
     if (!state.adminUnlocked) return;
-    const raw1 = document.getElementById(`ao1_${matchId}`).value;
-    const raw2 = document.getElementById(`ao2_${matchId}`).value;
-    const norm1 = normalizeOddString(raw1);
-    const norm2 = normalizeOddString(raw2);
+    const o1 = normalizeOddString(document.getElementById(`ao1_${matchId}`).value);
+    const o2 = normalizeOddString(document.getElementById(`ao2_${matchId}`).value);
 
-    if (!norm1 && !norm2) {
-      delete state.localOdds[matchId];
+    if (o1 || o2) {
+      state.localOdds[matchId] = { o1, o2 };
     } else {
-      state.localOdds[matchId] = { o1: norm1, o2: norm2 };
+      delete state.localOdds[matchId];
     }
     localStorage.setItem('wm_tipico_odds', JSON.stringify(state.localOdds));
-    renderAllViews();
+
+    const { error } = await sb.from('wm_matches').update({
+      odds1: o1 || null,
+      odds2: o2 || null
+    }).eq('id', matchId);
+
+    if (error) {
+      console.warn('Supabase odds update info:', error.message);
+      alert('Quote lokal gespeichert (Hinweis DB: ' + error.message + ').');
+    } else {
+      alert('Tipico-Quoten gespeichert!');
+    }
+    await loadAllData();
   };
 
-  window.saveMatchStatsImage = async (matchId) => {
+  window.saveAdminStatsImage = async (matchId) => {
     if (!state.adminUnlocked) return;
-    const inputEl = document.getElementById(`astats_${matchId}`);
-    const val = inputEl ? inputEl.value.trim() : '';
+    const rawVal = document.getElementById(`astats_${matchId}`).value.trim();
 
-    if (!val) {
-      delete state.statsImages[matchId];
+    if (rawVal) {
+      state.statsImages[matchId] = rawVal;
     } else {
-      state.statsImages[matchId] = val;
+      delete state.statsImages[matchId];
     }
     localStorage.setItem('wm_stats_images', JSON.stringify(state.statsImages));
 
-    const { error } = await sb
-      .from('wm_matches')
-      .update({ stats_image: val || null })
-      .eq('id', matchId);
+    const { error } = await sb.from('wm_matches').update({
+      stats_image: rawVal || null
+    }).eq('id', matchId);
 
     if (error) {
-      alert('Hinweis: In der Datenbank konnte stats_image noch nicht gespeichert werden (' + error.message + '). Lokal ist der Eintrag aktiv.');
+      console.warn('Supabase stats_image update:', error.message);
+      alert('Statistikbild lokal gespeichert (Hinweis DB: ' + error.message + ').');
+    } else {
+      alert(rawVal ? 'Statistikbild in Datenbank gespeichert!' : 'Statistikbild entfernt!');
     }
-
     await loadAllData();
   };
 
   window.toggleLock = async (matchId, currentStatus) => {
     if (!state.adminUnlocked) return;
-    const next = currentStatus === 'open' ? 'locked' : 'open';
-    await sb.from('wm_matches').update({ status: next }).eq('id', matchId);
+    const nextStatus = currentStatus === 'open' ? 'locked' : 'open';
+    await sb.from('wm_matches').update({ status: nextStatus }).eq('id', matchId);
     await loadAllData();
   };
 
-  window.saveResult = async (matchId, maxSets) => {
+  window.saveAdminMatch = async (matchId, maxSets) => {
     if (!state.adminUnlocked) return;
-    const s1 = parseInt(document.getElementById(`as1_${matchId}`).value, 10);
-    const s2 = parseInt(document.getElementById(`as2_${matchId}`).value, 10);
+    const p1Raw = document.getElementById(`ap1_${matchId}`).value.trim() || null;
+    const p2Raw = document.getElementById(`ap2_${matchId}`).value.trim() || null;
+    const p1 = p1Raw ? canonPlayerName(p1Raw) : null;
+    const p2 = p2Raw ? canonPlayerName(p2Raw) : null;
+    const s1Val = document.getElementById(`as1_${matchId}`).value;
+    const s2Val = document.getElementById(`as2_${matchId}`).value;
+    const dVal = document.getElementById(`ad_${matchId}`).value.trim();
+    const o1 = normalizeOddString(document.getElementById(`ao1_${matchId}`).value);
+    const o2 = normalizeOddString(document.getElementById(`ao2_${matchId}`).value);
+    const statsVal = document.getElementById(`astats_${matchId}`).value.trim();
 
-    if (isNaN(s1) || isNaN(s2) || (s1 !== maxSets && s2 !== maxSets) || s1 === s2) {
-      alert(`Bitte gültiges Endergebnis eingeben (ein Spieler muss ${maxSets} Sätze haben).`);
+    if (o1 || o2) {
+      state.localOdds[matchId] = { o1, o2 };
+    } else {
+      delete state.localOdds[matchId];
+    }
+    localStorage.setItem('wm_tipico_odds', JSON.stringify(state.localOdds));
+
+    if (statsVal) {
+      state.statsImages[matchId] = statsVal;
+    } else {
+      delete state.statsImages[matchId];
+    }
+    localStorage.setItem('wm_stats_images', JSON.stringify(state.statsImages));
+
+    const s1 = s1Val === '' ? null : parseInt(s1Val, 10);
+    const s2 = s2Val === '' ? null : parseInt(s2Val, 10);
+
+    let status = 'open';
+    let winner = null;
+    if (s1 !== null && s2 !== null && !isNaN(s1) && !isNaN(s2)) {
+      if (s1 === maxSets || s2 === maxSets) {
+        status = 'finished';
+        winner = s1 > s2 ? p1 : p2;
+      } else {
+        status = 'locked';
+      }
+    }
+
+    const currentMatch = state.matches.find(m => m.id === matchId);
+
+    const fullPayload = {
+      player1: p1,
+      player2: p2,
+      score1: isNaN(s1) ? null : s1,
+      score2: isNaN(s2) ? null : s2,
+      match_date: dVal || null,
+      odds1: o1 || null,
+      odds2: o2 || null,
+      stats_image: statsVal || null,
+      status
+    };
+
+    let { error } = await sb.from('wm_matches').update(fullPayload).eq('id', matchId);
+    if (error) {
+      delete fullPayload.odds1;
+      delete fullPayload.odds2;
+      delete fullPayload.stats_image;
+      const retry = await sb.from('wm_matches').update(fullPayload).eq('id', matchId);
+      error = retry.error;
+    }
+
+    if (error) {
+      alert('Fehler beim Speichern: ' + error.message);
       return;
     }
 
-    const match = state.matches.find(m => m.id === matchId);
-    await sb.from('wm_matches').update({
-      score1: s1,
-      score2: s2,
-      status: 'finished'
-    }).eq('id', matchId);
-
-    if (match && match.next_match_id) {
-      const winnerName = s1 > s2 ? match.player1 : match.player2;
-      const winnerSeed = s1 > s2 ? match.seed1 : match.seed2;
-      const updateObj = match.next_slot === 1
-        ? { player1: winnerName, seed1: winnerSeed }
-        : { player2: winnerName, seed2: winnerSeed };
-      await sb.from('wm_matches').update(updateObj).eq('id', match.next_match_id);
+    if (status === 'finished' && winner && currentMatch && currentMatch.next_match_id) {
+      const slotField = currentMatch.next_slot === 1 ? 'player1' : 'player2';
+      await sb.from('wm_matches').update({ [slotField]: winner }).eq('id', currentMatch.next_match_id);
     }
 
     await loadAllData();
   };
-
-  function requestAdminAccess() {
-    if (state.adminUnlocked) return true;
-    const entered = prompt('Admin-Bereich geschützt.\nBitte 4-stellige Admin-PIN eingeben:');
-    if (entered === null) return false;
-    if (entered.trim() === ADMIN_PIN) {
-      state.adminUnlocked = true;
-      sessionStorage.setItem('wm_admin_unlocked', '1');
-      updateAdminNavIcon();
-      return true;
-    }
-    alert('Falsche Admin-PIN.');
-    return false;
-  }
-
-  window.switchToTab = (tab) => {
-    if (tab === 'admin' && !requestAdminAccess()) {
-      return;
-    }
-
-    document.querySelectorAll('.nav-item').forEach(b => {
-      b.classList.toggle('active', b.dataset.tab === tab);
-    });
-    ['matches', 'bracket', 'leaderboard', 'admin'].forEach(v => {
-      document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
-    });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    renderAllViews();
-  };
-
-  document.querySelectorAll('.nav-item').forEach(btn => {
-    btn.onclick = () => switchToTab(btn.dataset.tab);
-  });
-
-  document.querySelectorAll('#roundFilterBar .chip').forEach(c => {
-    c.onclick = () => {
-      document.querySelectorAll('#roundFilterBar .chip').forEach(x => x.classList.remove('active'));
-      c.classList.add('active');
-      state.selectedRound = parseInt(c.dataset.round, 10);
-      renderMatchesView();
-    };
-  });
-
-  document.querySelectorAll('#quickFilterBar .chip[data-qfilter]').forEach(c => {
-    c.onclick = () => {
-      document.querySelectorAll('#quickFilterBar .chip[data-qfilter]').forEach(x => x.classList.remove('active'));
-      c.classList.add('active');
-      state.quickFilter = c.dataset.qfilter;
-      renderMatchesView();
-    };
-  });
-
-  document.querySelectorAll('#bracketHalfBar .chip').forEach(c => {
-    c.onclick = () => {
-      document.querySelectorAll('#bracketHalfBar .chip').forEach(x => x.classList.remove('active'));
-      c.classList.add('active');
-      state.bracketHalf = c.dataset.half;
-      renderBracketView();
-    };
-  });
-
-  document.querySelectorAll('#adminRoundBar .chip').forEach(c => {
-    c.onclick = () => {
-      document.querySelectorAll('#adminRoundBar .chip').forEach(x => x.classList.remove('active'));
-      c.classList.add('active');
-      state.adminRound = parseInt(c.dataset.around, 10);
-      renderAdminView();
-    };
-  });
 
   function renderAllViews() {
     renderChatView();
@@ -4966,6 +4974,71 @@
     }
   }
 
+  function switchToTab(tabName) {
+    if (tabName === 'admin' && !state.adminUnlocked) {
+      const pin = prompt('Admin-PIN eingeben:');
+      if (pin !== ADMIN_PIN) {
+        alert('Falscher Admin-PIN!');
+        return;
+      }
+      state.adminUnlocked = true;
+      sessionStorage.setItem('wm_admin_unlocked', '1');
+      updateAdminNavIcon();
+    }
+
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tabName));
+    ['matches', 'bracket', 'leaderboard', 'admin'].forEach(t => {
+      document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+    });
+    renderAllViews();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.onclick = () => switchToTab(item.dataset.tab);
+  });
+
+  document.querySelectorAll('#roundFilterBar .chip').forEach(chip => {
+    chip.onclick = () => {
+      document.querySelectorAll('#roundFilterBar .chip').forEach(x => x.classList.remove('active'));
+      chip.classList.add('active');
+      state.selectedRound = parseInt(chip.dataset.round, 10);
+      renderMatchesView();
+    };
+  });
+
+  document.querySelectorAll('#quickFilterBar .chip[data-qfilter]').forEach(chip => {
+    chip.onclick = () => {
+      document.querySelectorAll('#quickFilterBar .chip[data-qfilter]').forEach(x => x.classList.remove('active'));
+      chip.classList.add('active');
+      state.quickFilter = chip.dataset.qfilter;
+      renderMatchesView();
+    };
+  });
+
+  document.querySelectorAll('#bracketHalfBar .chip').forEach(chip => {
+    chip.onclick = () => {
+      document.querySelectorAll('#bracketHalfBar .chip').forEach(x => x.classList.remove('active'));
+      chip.classList.add('active');
+      state.bracketHalf = chip.dataset.half;
+      renderBracketView();
+    };
+  });
+
+  document.querySelectorAll('#adminRoundBar .chip').forEach(chip => {
+    chip.onclick = () => {
+      document.querySelectorAll('#adminRoundBar .chip').forEach(x => x.classList.remove('active'));
+      chip.classList.add('active');
+      state.adminRound = parseInt(chip.dataset.around, 10);
+      renderAdminView();
+    };
+  });
+
+  updateUserHeader();
+  updateAdminNavIcon();
+  populatePlayerSelects();
+  renderSessionInspectors();
+  renderAwardsSection();
   loadAllData();
   setupRealtime();
 </script>
