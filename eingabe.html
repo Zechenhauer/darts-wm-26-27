@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Darts WM 2026/27 • Admin-Eingabemaske – Webmanagement Jürgen Schützendorf</title>
+  <link rel="icon" type="image/png" href="./logo01.png" />
+  <link rel="apple-touch-icon" href="./logo01.png" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #090d16;
+      --bg-elevated: #0f1624;
+      --surface: #151e30;
+      --surface-2: #1d283e;
+      --border: #2c3b57;
+      --border-soft: rgba(212, 175, 55, 0.28);
+      --gold: #eab308;
+      --gold-bright: #facc15;
+      --gold-dim: rgba(234, 179, 8, 0.16);
+      --gold-grad: linear-gradient(135deg, #facc15 0%, #d4af37 55%, #b4881d 100%);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --green-dim: rgba(34, 197, 94, 0.18);
+      --orange: #f59e0b;
+      --orange-dim: rgba(245, 158, 11, 0.18);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.18);
+      --cyan: #38bdf8;
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.38);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(234, 179, 8, 0.12), transparent 38%),
+        radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.08), transparent 34%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding-bottom: 32px;
+    }
+
+    header {
+      background: linear-gradient(180deg, rgba(21, 30, 48, 0.96) 0%, rgba(11, 16, 27, 0.96) 100%);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-logo-wrap {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-logo-img {
+      height: 100%;
+      width: auto;
+      max-width: 68px;
+      object-fit: contain;
+    }
+
+    .brand h1 {
+      font-size: 15px;
+      font-weight: 900;
+      background: var(--gold-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--surface) 0%, var(--bg-elevated) 100%);
+      border: 1.5px solid rgba(148, 163, 184, 0.26);
+      box-shadow: var(--shadow-card);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-gold {
+      border-color: rgba(250, 204, 21, 0.5);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    /* Login Gate */
+    .login-box {
+      max-width: 400px;
+      margin: 48px auto;
+      text-align: center;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 4px;
+      margin: 12px 0;
+    }
+
+    .login-box input:focus {
+      outline: none;
+      border-color: var(--gold-bright);
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      background: var(--gold-grad);
+      color: #090d16;
+      border: 1px solid var(--gold-bright);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn:hover { filter: brightness(1.06); }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-outline {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #04130a;
+      border-color: #4ade80;
+    }
+
+    .btn-red {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.48);
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    select, input[type="text"], input[type="number"] {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--gold-bright);
+    }
+
+    /* Match Editor Box */
+    .match-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(9, 13, 22, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 11px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 10.5px;
+      text-transform: uppercase;
+    }
+    .badge-open { background: var(--green-dim); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .badge-locked { background: var(--orange-dim); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-finished { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+
+    .duel-box {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+      background: rgba(9, 13, 22, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .duel-box {
+        grid-template-columns: 1fr;
+      }
+      .duel-vs {
+        text-align: center;
+      }
+    }
+
+    .duel-side {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .duel-score-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .duel-score-row input[type="number"] {
+      width: 74px;
+      height: 46px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 900;
+      border-color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .duel-vs {
+      font-weight: 900;
+      color: var(--gold-bright);
+      font-size: 14px;
+    }
+
+    /* Quick Score Preset Buttons */
+    .presets-wrap {
+      margin-bottom: 14px;
+    }
+
+    .presets-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+    }
+
+    .preset-btn.p1-win {
+      border-left: 3px solid var(--green);
+    }
+
+    .preset-btn.p2-win {
+      border-left: 3px solid var(--cyan);
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #4ade80;
+      border: 1.5px solid #22c55e;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      z-index: 99;
+      display: none;
+    }
+
+    .toast.error {
+      color: #fca5a5;
+      border-color: #ef4444;
+    }
+
+    .paid-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .paid-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .paid-btn.is-paid {
+      background: var(--green-dim);
+      border-color: rgba(34, 197, 94, 0.55);
+    }
+
+    .session-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 8px;
+    }
+
+    .session-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .session-btn.all-closed {
+      background: var(--green-dim);
+      border-color: rgba(34, 197, 94, 0.5);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo-wrap">
+        <img src="./logo01.png" alt="Logo" class="brand-logo-img" onerror="this.style.display='none'" />
+      </div>
+      <div>
+        <h1>Admin-Eingabemaske • Darts WM 2026/27</h1>
+        <small>Webmanagement Jürgen Schützendorf</small>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="./index.html" class="btn btn-outline" style="padding:7px 11px; font-size:12px;">← Zum Tippspiel</a>
+      <button type="button" id="btnLogout" class="btn btn-red hidden" style="padding:7px 11px; font-size:12px;">Sperren</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- PIN-SPERRE -->
+  <section id="pinGate" class="card card-gold login-box">
+    <div style="font-size:28px; margin-bottom:6px;">🔐</div>
+    <h2 style="color:var(--gold-bright); font-size:18px; font-weight:900;">Admin-Zugang</h2>
+    <p style="font-size:12px; color:var(--muted); margin-top:4px;">Bitte Admin-PIN eingeben, um Ergebnisse und Spielpläne zu bearbeiten.</p>
+    <form id="pinForm">
+      <input type="password" id="pinInput" maxlength="8" inputmode="numeric" placeholder="••••" autocomplete="off" />
+      <button type="submit" class="btn" style="width:100%;">Freischalten</button>
+    </form>
+  </section>
+
+  <!-- HAUPTBEREICH NACH LOGIN -->
+  <main id="adminApp" class="hidden">
+
+    <!-- 1. SCHNELLEINGABE FÜR EIN SPIEL -->
+    <section class="card card-gold">
+      <div class="card-title">
+        <span>🎯 Spiel-Ergebnis & Daten eintragen</span>
+        <button type="button" class="btn btn-outline" id="btnReload" style="padding:5px 10px; font-size:11.5px;">↻ Aktualisieren</button>
+      </div>
+      <p class="card-sub">
+        Spiel auswählen, Satzergebnis anklicken oder eintippen und speichern. Bei einem Sieg wird der Gewinner automatisch in die nächste Runde weitergeleitet.
+      </p>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="roundSelect">Turnierrunde</label>
+          <select id="roundSelect">
+            <option value="1">Runde 1 (First to 3 Sets)</option>
+            <option value="2">Runde 2 (First to 3 Sets)</option>
+            <option value="3">Runde 3 (First to 4 Sets)</option>
+            <option value="4">Achtelfinale (First to 4 Sets)</option>
+            <option value="5">Viertelfinale (First to 5 Sets)</option>
+            <option value="6">Halbfinale (First to 6 Sets)</option>
+            <option value="7">Finale (First to 7 Sets)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="statusFilterSelect">Filter</label>
+          <select id="statusFilterSelect">
+            <option value="active">Nur offene & gesperrte Spiele</option>
+            <option value="all">Alle Spiele der Runde</option>
+            <option value="finished">Nur beendete Spiele</option>
+          </select>
+        </div>
+
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="matchSelect">Partie auswählen</label>
+          <select id="matchSelect"></select>
+        </div>
+      </div>
+
+      <div id="editorContent">
+        <div class="match-banner" id="matchMetaBanner"></div>
+
+        <div class="duel-box">
+          <div class="duel-side">
+            <label style="font-size:11px; color:var(--muted); font-weight:800;">SPIELER 1 (OBEN)</label>
+            <div class="duel-score-row">
+              <input type="text" id="edPlayer1" placeholder="Name Spieler 1" />
+              <input type="number" id="edScore1" min="0" max="7" placeholder="-" />
+            </div>
+          </div>
+
+          <div class="duel-vs">VS</div>
+
+          <div class="duel-side">
+            <label style="font-size:11px; color:var(--muted); font-weight:800;">SPIELER 2 (UNTEN)</label>
+            <div class="duel-score-row">
+              <input type="text" id="edPlayer2" placeholder="Name Spieler 2" />
+              <input type="number" id="edScore2" min="0" max="7" placeholder="-" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Schnellwahl-Buttons für gültige Satzergebnisse -->
+        <div class="presets-wrap">
+          <div class="presets-label" id="presetsLabel">Schnellauswahl Satzergebnis</div>
+          <div class="presets-row" id="scorePresetsRow"></div>
+        </div>
+
+        <!-- Zusatzfelder: Termin, Tipico-Quoten, Statistikbild -->
+        <div class="field-grid">
+          <div class="field">
+            <label for="edDate">Termin & Session (z. B. So, 20.12. • 13:45 Uhr (S17))</label>
+            <input type="text" id="edDate" placeholder="Fr, 11.12. • 20:15 Uhr (S1)" />
+          </div>
+          <div class="field">
+            <label for="edStats">Statistik-Bild in stats/ (z. B. r1-01.png)</label>
+            <input type="text" id="edStats" placeholder="Dateiname in stats/" />
+          </div>
+          <div class="field">
+            <label for="edOdds1">Quote Spieler 1 (Tipico)</label>
+            <input type="text" id="edOdds1" placeholder="z. B. 1,45" />
+          </div>
+          <div class="field">
+            <label for="edOdds2">Quote Spieler 2 (Tipico)</label>
+            <input type="text" id="edOdds2" placeholder="z. B. 2,70" />
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button type="button" class="btn btn-green" id="btnSaveMatch">💾 Ergebnis speichern & Sieger weiterleiten</button>
+          <button type="button" class="btn btn-outline" id="btnToggleMatchLock">🔒 Sperren / Öffnen</button>
+          <button type="button" class="btn btn-red" id="btnResetScore">Ergebnis zurücksetzen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SESSIONS SCHNELL SPERREN -->
+    <section class="card">
+      <div class="card-title">
+        <span>🔒 Sessions schnell sperren / öffnen</span>
+      </div>
+      <p class="card-sub">Klicke auf eine Session (S1–S16 sowie alle ab Runde 2 angelegten Sessions), um alle offenen Spiele darin zu sperren oder wieder zu öffnen.</p>
+      <div class="session-grid" id="sessionGrid"></div>
+    </section>
+
+    <!-- 3. 5 € EINSATZ BEZAHLSTATUS -->
+    <section class="card">
+      <div class="card-title">
+        <span>💶 5 € Einsatz – Bezahlstatus</span>
+        <span id="potSummary" style="font-size:12px; color:#86efac;"></span>
+      </div>
+      <p class="card-sub">Klicke auf einen Mitspieler, um zwischen bezahlt und offen umzuschalten.</p>
+      <div class="paid-grid" id="paidGrid"></div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const SUPABASE_URL = 'https://lhusylpjnujlqomougmg.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_yXEueWILvAq-Vm2VfTuYyg_BIQeE1KK';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const ADMIN_PIN = '1919';
+
+  const SESSION_GUIDE_R1 = [
+    { code: "S1",  short: "Fr 11.12. 20:15", from: 1,  to: 4 },
+    { code: "S2",  short: "Sa 12.12. 13:45", from: 5,  to: 8 },
+    { code: "S3",  short: "Sa 12.12. 20:15", from: 9,  to: 12 },
+    { code: "S4",  short: "So 13.12. 13:45", from: 13, to: 16 },
+    { code: "S5",  short: "So 13.12. 20:15", from: 17, to: 20 },
+    { code: "S6",  short: "Mo 14.12. 20:15", from: 21, to: 24 },
+    { code: "S7",  short: "Di 15.12. 13:45", from: 25, to: 28 },
+    { code: "S8",  short: "Di 15.12. 20:15", from: 29, to: 32 },
+    { code: "S9",  short: "Mi 16.12. 13:45", from: 33, to: 36 },
+    { code: "S10", short: "Mi 16.12. 20:15", from: 37, to: 40 },
+    { code: "S11", short: "Do 17.12. 13:45", from: 41, to: 44 },
+    { code: "S12", short: "Do 17.12. 20:15", from: 45, to: 48 },
+    { code: "S13", short: "Fr 18.12. 13:45", from: 49, to: 52 },
+    { code: "S14", short: "Fr 18.12. 20:15", from: 53, to: 56 },
+    { code: "S15", short: "Sa 19.12. 13:45", from: 57, to: 60 },
+    { code: "S16", short: "Sa 19.12. 20:15", from: 61, to: 64 }
+  ];
+
+  let appState = {
+    unlocked: sessionStorage.getItem('wm_admin_unlocked') === '1',
+    matches: [],
+    users: [],
+    selectedRound: 1,
+    statusFilter: 'active',
+    selectedMatchId: ''
+  };
+
+  function showToast(msg, isError = false) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.toggle('error', isError);
+    el.style.display = 'block';
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+  }
+
+  function getSetsToWin(round) {
+    if (round <= 2) return 3;
+    if (round <= 4) return 4;
+    if (round === 5) return 5;
+    if (round === 6) return 6;
+    return 7;
+  }
+
+  function normalizeOddString(raw) {
+    const cleaned = String(raw ?? '').trim().replace(',', '.');
+    if (!cleaned) return '';
+    const num = Number(cleaned);
+    if (!Number.isFinite(num) || num <= 0) return '';
+    return num.toFixed(2).replace('.', ',');
+  }
+
+  function extractSessionCode(label) {
+    const m = String(label || '').match(/\b(S\d+)\b/i);
+    return m ? m[1].toUpperCase() : null;
+  }
+
+  function getMatchSessionCode(m) {
+    if (!m) return null;
+    const fromLbl = extractSessionCode(m.match_date);
+    if (fromLbl) return fromLbl;
+    if (m.round === 1) {
+      const s = SESSION_GUIDE_R1.find(x => m.match_order >= x.from && m.match_order <= x.to);
+      return s ? s.code : null;
+    }
+    return null;
+  }
+
+  function parseGermanDateTimestamp(dateLabel) {
+    const str = String(dateLabel || '').trim();
+    if (!str || /[–-]/.test(str.split('•')[0])) return null;
+    const dm = str.match(/(\d{1,2})\.(\d{1,2})\./);
+    if (!dm) return null;
+    const day = parseInt(dm[1], 10);
+    const month = parseInt(dm[2], 10);
+    const year = month === 1 ? 2027 : 2026;
+    const tm = str.match(/(\d{1,2}):(\d{2})/);
+    const hour = tm ? parseInt(tm[1], 10) : 20;
+    const minute = tm ? parseInt(tm[2], 10) : 0;
+    return Date.UTC(year, month - 1, day, hour, minute, 0);
+  }
+
+  function getMatchSortKey(m) {
+    const ts = parseGermanDateTimestamp(m.match_date);
+    if (ts !== null) return ts + (m.match_order || 0);
+    return 9999999999999 + (m.round || 0) * 1000 + (m.match_order || 0);
+  }
+
+  function checkGate() {
+    document.getElementById('pinGate').classList.toggle('hidden', appState.unlocked);
+    document.getElementById('adminApp').classList.toggle('hidden', !appState.unlocked);
+    document.getElementById('btnLogout').classList.toggle('hidden', !appState.unlocked);
+    if (appState.unlocked) {
+      loadData();
+    }
+  }
+
+  document.getElementById('pinForm').onsubmit = (e) => {
+    e.preventDefault();
+    const val = document.getElementById('pinInput').value.trim();
+    if (val !== ADMIN_PIN) {
+      showToast('Falsche Admin-PIN!', true);
+      return;
+    }
+    appState.unlocked = true;
+    sessionStorage.setItem('wm_admin_unlocked', '1');
+    document.getElementById('pinInput').value = '';
+    checkGate();
+  };
+
+  document.getElementById('btnLogout').onclick = () => {
+    appState.unlocked = false;
+    sessionStorage.removeItem('wm_admin_unlocked');
+    checkGate();
+  };
+
+  async function loadData() {
+    const [mRes, uRes] = await Promise.all([
+      sb.from('wm_matches').select('*').order('round').order('match_order'),
+      sb.from('wm_users').select('*').order('name')
+    ]);
+
+    if (mRes.error) {
+      showToast('Fehler beim Laden der Spiele: ' + mRes.error.message, true);
+      return;
+    }
+
+    appState.matches = mRes.data || [];
+    appState.users = uRes.data || [];
+
+    // Automatisch die erste Runde mit offenen Spielen wählen, falls R1 schon komplett beendet ist
+    if (!appState._initialRoundChosen) {
+      appState._initialRoundChosen = true;
+      for (let r = 1; r <= 7; r++) {
+        if (appState.matches.some(m => m.round === r && m.status !== 'finished')) {
+          appState.selectedRound = r;
+          document.getElementById('roundSelect').value = String(r);
+          break;
+        }
+      }
+    }
+
+    renderMatchDropdown();
+    renderSessions();
+    renderPaidUsers();
+  }
+
+  function getFilteredMatches() {
+    return appState.matches
+      .filter(m => m.round === appState.selectedRound)
+      .filter(m => {
+        if (appState.statusFilter === 'active') return m.status !== 'finished';
+        if (appState.statusFilter === 'finished') return m.status === 'finished';
+        return true;
+      })
+      .sort((a, b) => getMatchSortKey(a) - getMatchSortKey(b) || a.match_order - b.match_order);
+  }
+
+  function renderMatchDropdown() {
+    const sel = document.getElementById('matchSelect');
+    const list = getFilteredMatches();
+
+    if (list.length === 0) {
+      sel.innerHTML = `<option value="">-- Keine Spiele für diesen Filter vorhanden --</option>`;
+      appState.selectedMatchId = '';
+      document.getElementById('editorContent').classList.add('hidden');
+      return;
+    }
+
+    document.getElementById('editorContent').classList.remove('hidden');
+
+    if (!list.some(m => m.id === appState.selectedMatchId)) {
+      appState.selectedMatchId = list[0].id;
+    }
+
+    sel.innerHTML = list.map(m => {
+      const p1 = m.player1 || 'TBD';
+      const p2 = m.player2 || 'TBD';
+      const sc = (m.score1 !== null && m.score2 !== null) ? ` [${m.score1}:${m.score2}]` : '';
+      const stIcon = m.status === 'finished' ? '🏁' : (m.status === 'locked' ? '🔒' : '🟢');
+      const dateShort = (m.match_date || '').split('(')[0].trim();
+      return `<option value="${m.id}" ${m.id === appState.selectedMatchId ? 'selected' : ''}>${stIcon} ${m.id} • ${p1} vs. ${p2}${sc} (${dateShort})</option>`;
+    }).join('');
+
+    populateEditor();
+  }
+
+  function populateEditor() {
+    const m = appState.matches.find(x => x.id === appState.selectedMatchId);
+    if (!m) return;
+
+    const maxSets = getSetsToWin(m.round);
+    const banner = document.getElementById('matchMetaBanner');
+    let badgeHtml = `<span class="badge badge-open">Offen</span>`;
+    if (m.status === 'locked') badgeHtml = `<span class="badge badge-locked">Gesperrt</span>`;
+    if (m.status === 'finished') badgeHtml = `<span class="badge badge-finished">Beendet</span>`;
+
+    const nextInfo = m.next_match_id ? `Weiterleitung: <b>${m.next_match_id}</b> (Slot ${m.next_slot})` : 'Endspiel';
+    banner.innerHTML = `
+      <span><b>${m.id}</b> • First to <b>${maxSets}</b> Sets • ${nextInfo}</span>
+      ${badgeHtml}
+    `;
+
+    document.getElementById('edPlayer1').value = m.player1 || '';
+    document.getElementById('edPlayer2').value = m.player2 || '';
+    document.getElementById('edScore1').value = m.score1 ?? '';
+    document.getElementById('edScore2').value = m.score2 ?? '';
+    document.getElementById('edScore1').max = String(maxSets);
+    document.getElementById('edScore2').max = String(maxSets);
+    document.getElementById('edDate').value = m.match_date || '';
+    document.getElementById('edStats').value = m.stats_image || '';
+    document.getElementById('edOdds1').value = m.odds1 || '';
+    document.getElementById('edOdds2').value = m.odds2 || '';
+
+    const lockBtn = document.getElementById('btnToggleMatchLock');
+    lockBtn.textContent = m.status === 'open' ? '🔒 Spiel sperren' : '🔓 Spiel öffnen';
+
+    // Schnellwahl-Buttons für gültige Satzergebnisse generieren
+    const p1Short = (m.player1 || 'Spieler 1').split(' ').pop();
+    const p2Short = (m.player2 || 'Spieler 2').split(' ').pop();
+    document.getElementById('presetsLabel').textContent = `Schnellauswahl Satzergebnis (First to ${maxSets} Sets)`;
+
+    const presets = [];
+    for (let loserSets = 0; loserSets < maxSets; loserSets++) {
+      presets.push({ s1: maxSets, s2: loserSets, label: `${p1Short} ${maxSets}:${loserSets}`, cls: 'p1-win' });
+    }
+    for (let loserSets = 0; loserSets < maxSets; loserSets++) {
+      presets.push({ s1: loserSets, s2: maxSets, label: `${p2Short} ${loserSets}:${maxSets}`, cls: 'p2-win' });
+    }
+
+    document.getElementById('scorePresetsRow').innerHTML = presets.map(pr =>
+      `<button type="button" class="preset-btn ${pr.cls}" onclick="applyPresetScore(${pr.s1}, ${pr.s2})">${pr.label}</button>`
+    ).join('');
+  }
+
+  window.applyPresetScore = (s1, s2) => {
+    document.getElementById('edScore1').value = String(s1);
+    document.getElementById('edScore2').value = String(s2);
+  };
+
+  document.getElementById('roundSelect').onchange = (e) => {
+    appState.selectedRound = parseInt(e.target.value, 10);
+    renderMatchDropdown();
+  };
+
+  document.getElementById('statusFilterSelect').onchange = (e) => {
+    appState.statusFilter = e.target.value;
+    renderMatchDropdown();
+  };
+
+  document.getElementById('matchSelect').onchange = (e) => {
+    appState.selectedMatchId = e.target.value;
+    populateEditor();
+  };
+
+  document.getElementById('btnReload').onclick = () => loadData();
+
+  document.getElementById('btnSaveMatch').onclick = async () => {
+    const m = appState.matches.find(x => x.id === appState.selectedMatchId);
+    if (!m) return;
+
+    const maxSets = getSetsToWin(m.round);
+    const p1 = document.getElementById('edPlayer1').value.trim() || null;
+    const p2 = document.getElementById('edPlayer2').value.trim() || null;
+    const s1Raw = document.getElementById('edScore1').value;
+    const s2Raw = document.getElementById('edScore2').value;
+    const dVal = document.getElementById('edDate').value.trim() || null;
+    const statsVal = document.getElementById('edStats').value.trim() || null;
+    const o1 = normalizeOddString(document.getElementById('edOdds1').value) || null;
+    const o2 = normalizeOddString(document.getElementById('edOdds2').value) || null;
+
+    const s1 = s1Raw === '' ? null : parseInt(s1Raw, 10);
+    const s2 = s2Raw === '' ? null : parseInt(s2Raw, 10);
+
+    let status = m.status;
+    let winner = null;
+
+    if (s1 !== null && s2 !== null && !isNaN(s1) && !isNaN(s2)) {
+      if (s1 === maxSets || s2 === maxSets) {
+        status = 'finished';
+        winner = s1 > s2 ? p1 : p2;
+      } else {
+        status = 'locked';
+      }
+    }
+
+    const payload = {
+      player1: p1,
+      player2: p2,
+      score1: isNaN(s1) ? null : s1,
+      score2: isNaN(s2) ? null : s2,
+      match_date: dVal,
+      odds1: o1,
+      odds2: o2,
+      stats_image: statsVal,
+      status
+    };
+
+    const { error } = await sb.from('wm_matches').update(payload).eq('id', m.id);
+    if (error) {
+      showToast('Fehler beim Speichern: ' + error.message, true);
+      return;
+    }
+
+    if (status === 'finished' && winner && m.next_match_id) {
+      const slotField = m.next_slot === 1 ? 'player1' : 'player2';
+      await sb.from('wm_matches').update({ [slotField]: winner }).eq('id', m.next_match_id);
+      showToast(`Gespeichert! ${winner} → ${m.next_match_id}`);
+    } else {
+      showToast(`Spiel ${m.id} gespeichert!`);
+    }
+
+    await loadData();
+  };
+
+  document.getElementById('btnToggleMatchLock').onclick = async () => {
+    const m = appState.matches.find(x => x.id === appState.selectedMatchId);
+    if (!m) return;
+    const nextStatus = m.status === 'open' ? 'locked' : 'open';
+    const { error } = await sb.from('wm_matches').update({ status: nextStatus }).eq('id', m.id);
+    if (error) {
+      showToast('Fehler: ' + error.message, true);
+      return;
+    }
+    showToast(nextStatus === 'locked' ? `${m.id} gesperrt` : `${m.id} geöffnet`);
+    await loadData();
+  };
+
+  document.getElementById('btnResetScore').onclick = async () => {
+    const m = appState.matches.find(x => x.id === appState.selectedMatchId);
+    if (!m) return;
+    const { error } = await sb.from('wm_matches')
+      .update({ score1: null, score2: null, status: 'open' })
+      .eq('id', m.id);
+    if (error) {
+      showToast('Fehler: ' + error.message, true);
+      return;
+    }
+    showToast(`Ergebnis von ${m.id} zurückgesetzt`);
+    await loadData();
+  };
+
+  function renderSessions() {
+    const grid = document.getElementById('sessionGrid');
+    const map = new Map();
+
+    SESSION_GUIDE_R1.forEach(s => {
+      map.set(s.code, { code: s.code, short: s.short, matches: [] });
+    });
+
+    appState.matches.forEach(m => {
+      const code = getMatchSessionCode(m);
+      if (!code) return;
+      if (!map.has(code)) {
+        const cleanShort = (m.match_date || '').replace(/\s*\(S\d+\)\s*/gi, '').replace(/\s*Uhr\s*/gi, '').trim();
+        map.set(code, { code, short: cleanShort || `Runde ${m.round}`, matches: [] });
+      }
+      map.get(code).matches.push(m);
+    });
+
+    const sessions = [...map.values()].sort((a, b) => {
+      const na = parseInt(a.code.replace(/\D/g, ''), 10) || 999;
+      const nb = parseInt(b.code.replace(/\D/g, ''), 10) || 999;
+      return na - nb;
+    });
+
+    grid.innerHTML = sessions.map(s => {
+      const openCnt = s.matches.filter(m => m.status === 'open').length;
+      const allClosed = openCnt === 0;
+      return `
+        <button type="button" class="session-btn ${allClosed ? 'all-closed' : ''}" onclick="toggleSession('${s.code}', ${!allClosed})">
+          <span><b>${s.code}</b> • ${s.short}</span>
+          <span style="color:${allClosed ? '#4ade80' : '#fbbf24'};">${allClosed ? '✅ zu' : `🔒 ${openCnt} offen`}</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  window.toggleSession = async (code, shouldLock) => {
+    const ids = appState.matches
+      .filter(m => getMatchSessionCode(m) === code && m.status !== 'finished')
+      .map(m => m.id);
+
+    if (ids.length === 0) {
+      showToast(`Alle Spiele in ${code} sind bereits beendet.`);
+      return;
+    }
+
+    await sb.from('wm_matches').update({ status: shouldLock ? 'locked' : 'open' }).in('id', ids);
+    showToast(shouldLock ? `Session ${code} gesperrt` : `Session ${code} geöffnet`);
+    await loadData();
+  };
+
+  function renderPaidUsers() {
+    const grid = document.getElementById('paidGrid');
+    const summary = document.getElementById('potSummary');
+    const paidCnt = appState.users.filter(u => !!u.paid).length;
+    summary.textContent = `${paidCnt}/${appState.users.length} bezahlt (${paidCnt * 5} €)`;
+
+    grid.innerHTML = appState.users.map(u => {
+      const isPaid = !!u.paid;
+      return `
+        <button type="button" class="paid-btn ${isPaid ? 'is-paid' : ''}" onclick="toggleUserPaid('${u.id}', ${isPaid})">
+          <span>${u.name}</span>
+          <span>${isPaid ? '✅ 5 €' : '⏳ offen'}</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  window.toggleUserPaid = async (userId, currentPaid) => {
+    await sb.from('wm_users').update({ paid: !currentPaid }).eq('id', userId);
+    showToast('Bezahlstatus aktualisiert');
+    await loadData();
+  };
+
+  checkGate();
+</script>
+</body>
+</html>
