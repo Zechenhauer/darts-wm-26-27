@@ -150,6 +150,28 @@
       margin-bottom: 12px;
     }
 
+    .section-box {
+      background: rgba(9, 13, 22, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-box-title {
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--cyan);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     /* Login Gate */
     .login-box {
       max-width: 400px;
@@ -204,6 +226,12 @@
       border: 1px solid var(--border);
     }
 
+    .btn-blue {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #04121c;
+      border-color: #7dd3fc;
+    }
+
     .btn-green {
       background: linear-gradient(135deg, #22c55e, #16a34a);
       color: #04130a;
@@ -218,9 +246,9 @@
 
     .field-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .field label {
@@ -303,6 +331,7 @@
     .duel-score-row {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
     }
 
@@ -324,7 +353,7 @@
 
     /* Quick Score Preset Buttons */
     .presets-wrap {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .presets-label {
@@ -371,7 +400,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 10px;
     }
 
     .toast {
@@ -423,7 +452,7 @@
 
     .session-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 8px;
     }
 
@@ -440,11 +469,16 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
+      text-align: left;
     }
 
     .session-btn.all-closed {
       background: var(--green-dim);
       border-color: rgba(34, 197, 94, 0.5);
+    }
+
+    .session-btn.has-locked {
+      border-color: rgba(245, 158, 11, 0.55);
     }
 
     .hidden { display: none !important; }
@@ -486,14 +520,14 @@
   <!-- HAUPTBEREICH NACH LOGIN -->
   <main id="adminApp" class="hidden">
 
-    <!-- 1. SCHNELLEINGABE FÜR EIN SPIEL -->
+    <!-- 1. SPIEL VORBEREITEN & ERGEBNIS EINTRAGEN -->
     <section class="card card-gold">
       <div class="card-title">
-        <span>🎯 Spiel-Ergebnis & Daten eintragen</span>
+        <span>🎯 Spiel vorbereiten & Ergebnis eintragen</span>
         <button type="button" class="btn btn-outline" id="btnReload" style="padding:5px 10px; font-size:11.5px;">↻ Aktualisieren</button>
       </div>
       <p class="card-sub">
-        Spiel auswählen, Satzergebnis anklicken oder eintippen und speichern. Bei einem Sieg wird der Gewinner automatisch in die nächste Runde weitergeleitet.
+        Ab Runde 2 stehen die Sieger automatisch im Turnierbaum – trage dort zuerst Paarung (falls nötig), Termin/Session, Statistikbild & Quoten ein und speichere die Vorbereitung ohne Ergebnis. Nach dem Match speicherst du unten das Satzergebnis.
       </p>
 
       <div class="field-grid">
@@ -511,16 +545,23 @@
         </div>
 
         <div class="field">
-          <label for="statusFilterSelect">Filter</label>
+          <label for="sessionSelect">Session (z. B. S1, S2)</label>
+          <select id="sessionSelect">
+            <option value="all">Alle Sessions</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="statusFilterSelect">Status-Filter</label>
           <select id="statusFilterSelect">
             <option value="active">Nur offene & gesperrte Spiele</option>
-            <option value="all">Alle Spiele der Runde</option>
+            <option value="all">Alle Spiele</option>
             <option value="finished">Nur beendete Spiele</option>
           </select>
         </div>
 
         <div class="field" style="grid-column: 1 / -1;">
-          <label for="matchSelect">Partie auswählen</label>
+          <label for="matchSelect">Partie auswählen (innerhalb jeder Session nach Anwurfzeit sortiert)</label>
           <select id="matchSelect"></select>
         </div>
       </div>
@@ -528,56 +569,83 @@
       <div id="editorContent">
         <div class="match-banner" id="matchMetaBanner"></div>
 
-        <div class="duel-box">
-          <div class="duel-side">
-            <label style="font-size:11px; color:var(--muted); font-weight:800;">SPIELER 1 (OBEN)</label>
-            <div class="duel-score-row">
-              <input type="text" id="edPlayer1" placeholder="Name Spieler 1" />
-              <input type="number" id="edScore1" min="0" max="7" placeholder="-" />
+        <!-- BEREICH A: VORBEREITUNG (PAARUNG, TERMIN, SESSION, QUOTEN, STATISTIKBILD) -->
+        <div class="section-box">
+          <div class="section-box-title">
+            <span>📅 1. Spielvorbereitung (Paarung, Termin, Session, Quoten & Statistik)</span>
+            <span style="font-size:11px; color:var(--muted); font-weight:700; text-transform:none;">Speichert Vorbereitung ohne Ergebnis & ohne Spielabschluss</span>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="edPlayer1">Spieler 1 (Oben)</label>
+              <input type="text" id="edPlayer1" placeholder="Automatisch aus Vorrunde oder Name eingeben" />
+            </div>
+            <div class="field">
+              <label for="edPlayer2">Spieler 2 (Unten)</label>
+              <input type="text" id="edPlayer2" placeholder="Automatisch aus Vorrunde oder Name eingeben" />
+            </div>
+            <div class="field">
+              <label for="edDate">Termin & Session (z. B. So, 20.12. • 13:45 Uhr (S17))</label>
+              <input type="text" id="edDate" placeholder="Fr, 11.12. • 20:15 Uhr (S1)" />
+            </div>
+            <div class="field">
+              <label for="edStats">Statistik-Bild in stats/ (z. B. r2-01.png)</label>
+              <input type="text" id="edStats" placeholder="Dateiname in stats/" />
+            </div>
+            <div class="field">
+              <label for="edOdds1">Quote Spieler 1 (Tipico)</label>
+              <input type="text" id="edOdds1" placeholder="z. B. 1,45" />
+            </div>
+            <div class="field">
+              <label for="edOdds2">Quote Spieler 2 (Tipico)</label>
+              <input type="text" id="edOdds2" placeholder="z. B. 2,70" />
             </div>
           </div>
 
-          <div class="duel-vs">VS</div>
+          <div class="action-bar" style="margin-top:6px;">
+            <button type="button" class="btn btn-blue" id="btnSavePrep">📅 Spielvorbereitung speichern</button>
+            <button type="button" class="btn btn-outline" id="btnToggleMatchLock">🔒 Sperren / Öffnen</button>
+          </div>
+        </div>
 
-          <div class="duel-side">
-            <label style="font-size:11px; color:var(--muted); font-weight:800;">SPIELER 2 (UNTEN)</label>
-            <div class="duel-score-row">
-              <input type="text" id="edPlayer2" placeholder="Name Spieler 2" />
-              <input type="number" id="edScore2" min="0" max="7" placeholder="-" />
+        <!-- BEREICH B: ERGEBNIS NACH DEM SPIEL -->
+        <div class="section-box" style="margin-bottom:0;">
+          <div class="section-box-title">
+            <span style="color:var(--gold-bright);">🏆 2. Ergebnis nach dem Spiel eintragen</span>
+            <span style="font-size:11px; color:var(--muted); font-weight:700; text-transform:none;">Leitet den Sieger automatisch in die nächste Runde</span>
+          </div>
+
+          <div class="duel-box">
+            <div class="duel-side">
+              <label style="font-size:11px; color:var(--muted); font-weight:800;">SÄTZE SPIELER 1 (OBEN)</label>
+              <div class="duel-score-row">
+                <span id="lblScorePlayer1" style="flex:1; font-weight:800; font-size:14px;">Spieler 1</span>
+                <input type="number" id="edScore1" min="0" max="7" placeholder="-" />
+              </div>
+            </div>
+
+            <div class="duel-vs">VS</div>
+
+            <div class="duel-side">
+              <label style="font-size:11px; color:var(--muted); font-weight:800;">SÄTZE SPIELER 2 (UNTEN)</label>
+              <div class="duel-score-row">
+                <span id="lblScorePlayer2" style="flex:1; font-weight:800; font-size:14px;">Spieler 2</span>
+                <input type="number" id="edScore2" min="0" max="7" placeholder="-" />
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- Schnellwahl-Buttons für gültige Satzergebnisse -->
-        <div class="presets-wrap">
-          <div class="presets-label" id="presetsLabel">Schnellauswahl Satzergebnis</div>
-          <div class="presets-row" id="scorePresetsRow"></div>
-        </div>
+          <!-- Schnellwahl-Buttons für gültige Satzergebnisse -->
+          <div class="presets-wrap">
+            <div class="presets-label" id="presetsLabel">Schnellauswahl Satzergebnis</div>
+            <div class="presets-row" id="scorePresetsRow"></div>
+          </div>
 
-        <!-- Zusatzfelder: Termin, Tipico-Quoten, Statistikbild -->
-        <div class="field-grid">
-          <div class="field">
-            <label for="edDate">Termin & Session (z. B. So, 20.12. • 13:45 Uhr (S17))</label>
-            <input type="text" id="edDate" placeholder="Fr, 11.12. • 20:15 Uhr (S1)" />
+          <div class="action-bar">
+            <button type="button" class="btn btn-green" id="btnSaveMatch">💾 Ergebnis speichern & Sieger weiterleiten</button>
+            <button type="button" class="btn btn-red" id="btnResetScore">↩️ Ergebnis zurücksetzen</button>
           </div>
-          <div class="field">
-            <label for="edStats">Statistik-Bild in stats/ (z. B. r1-01.png)</label>
-            <input type="text" id="edStats" placeholder="Dateiname in stats/" />
-          </div>
-          <div class="field">
-            <label for="edOdds1">Quote Spieler 1 (Tipico)</label>
-            <input type="text" id="edOdds1" placeholder="z. B. 1,45" />
-          </div>
-          <div class="field">
-            <label for="edOdds2">Quote Spieler 2 (Tipico)</label>
-            <input type="text" id="edOdds2" placeholder="z. B. 2,70" />
-          </div>
-        </div>
-
-        <div class="action-bar">
-          <button type="button" class="btn btn-green" id="btnSaveMatch">💾 Ergebnis speichern & Sieger weiterleiten</button>
-          <button type="button" class="btn btn-outline" id="btnToggleMatchLock">🔒 Sperren / Öffnen</button>
-          <button type="button" class="btn btn-red" id="btnResetScore">Ergebnis zurücksetzen</button>
         </div>
       </div>
     </section>
@@ -587,7 +655,7 @@
       <div class="card-title">
         <span>🔒 Sessions schnell sperren / öffnen</span>
       </div>
-      <p class="card-sub">Klicke auf eine Session (S1–S16 sowie alle ab Runde 2 angelegten Sessions), um alle offenen Spiele darin zu sperren oder wieder zu öffnen.</p>
+      <p class="card-sub">Klicke auf eine Session (S1–S16 sowie alle ab Runde 2 angelegten Sessions mit z. B. 4 Spielen), um alle darin noch offenen Spiele zu sperren oder gesperrte wieder zu öffnen.</p>
       <div class="session-grid" id="sessionGrid"></div>
     </section>
 
@@ -613,30 +681,125 @@
 
   const ADMIN_PIN = '1919';
 
-  const SESSION_GUIDE_R1 = [
-    { code: "S1",  short: "Fr 11.12. 20:15", from: 1,  to: 4 },
-    { code: "S2",  short: "Sa 12.12. 13:45", from: 5,  to: 8 },
-    { code: "S3",  short: "Sa 12.12. 20:15", from: 9,  to: 12 },
-    { code: "S4",  short: "So 13.12. 13:45", from: 13, to: 16 },
-    { code: "S5",  short: "So 13.12. 20:15", from: 17, to: 20 },
-    { code: "S6",  short: "Mo 14.12. 20:15", from: 21, to: 24 },
-    { code: "S7",  short: "Di 15.12. 13:45", from: 25, to: 28 },
-    { code: "S8",  short: "Di 15.12. 20:15", from: 29, to: 32 },
-    { code: "S9",  short: "Mi 16.12. 13:45", from: 33, to: 36 },
-    { code: "S10", short: "Mi 16.12. 20:15", from: 37, to: 40 },
-    { code: "S11", short: "Do 17.12. 13:45", from: 41, to: 44 },
-    { code: "S12", short: "Do 17.12. 20:15", from: 45, to: 48 },
-    { code: "S13", short: "Fr 18.12. 13:45", from: 49, to: 52 },
-    { code: "S14", short: "Fr 18.12. 20:15", from: 53, to: 56 },
-    { code: "S15", short: "Sa 19.12. 13:45", from: 57, to: 60 },
-    { code: "S16", short: "Sa 19.12. 20:15", from: 61, to: 64 }
+  const ROUND1_SCHEDULE = [
+    { session: "S1", p1: "Joe Cullen", p2: "Tommy Morris", ts: "2026-12-11T20:15:00", label: "Fr, 11.12. • 20:15 Uhr (S1)", o1: "2,30", o2: "1,60" },
+    { session: "S1", p1: "Max Hopp", p2: "Greg Ritchie", ts: "2026-12-11T21:15:00", label: "Fr, 11.12. • 21:15 Uhr (S1)", o1: "1,67", o2: "2,15" },
+    { session: "S1", p1: "Luke Littler", p2: "Christian Kist", ts: "2026-12-11T22:15:00", label: "Fr, 11.12. • 22:15 Uhr (S1)", o1: "1,01", o2: "14,00" },
+    { session: "S1", p1: "Jeffrey de Graaf", p2: "David Fidler", ts: "2026-12-11T23:15:00", label: "Fr, 11.12. • 23:15 Uhr (S1)", o1: "1,15", o2: "5,20" },
+
+    { session: "S2", p1: "Scott Williams", p2: "Jeffrey de Zwaan", ts: "2026-12-12T13:45:00", label: "Sa, 12.12. • 13:45 Uhr (S2)", o1: "1,52", o2: "2,50" },
+    { session: "S2", p1: "Cameron Menzies", p2: "Jack Drayton", ts: "2026-12-12T14:45:00", label: "Sa, 12.12. • 14:45 Uhr (S2)", o1: "1,30", o2: "3,40" },
+    { session: "S2", p1: "Callan Rydz", p2: "Kaya Baysal", ts: "2026-12-12T15:45:00", label: "Sa, 12.12. • 15:45 Uhr (S2)", o1: "1,47", o2: "2,60" },
+    { session: "S2", p1: "Wessel Nijman", p2: "Jamai van den Herik", ts: "2026-12-12T16:45:00", label: "Sa, 12.12. • 16:45 Uhr (S2)", o1: "1,12", o2: "6,00" },
+
+    { session: "S3", p1: "Maik Kuivenhoven", p2: "Adam Sevada", ts: "2026-12-12T20:15:00", label: "Sa, 12.12. • 20:15 Uhr (S3)", o1: "1,37", o2: "3,00" },
+    { session: "S3", p1: "Niels Zonneveld", p2: "Gary Mawson", ts: "2026-12-12T21:15:00", label: "Sa, 12.12. • 21:15 Uhr (S3)", o1: "1,12", o2: "6,00" },
+    { session: "S3", p1: "James Wade", p2: "Beau Greaves", ts: "2026-12-12T22:15:00", label: "Sa, 12.12. • 22:15 Uhr (S3)", o1: "1,42", o2: "2,80" },
+    { session: "S3", p1: "Gabriel Clemens", p2: "Mal Cuming", ts: "2026-12-12T23:15:00", label: "Sa, 12.12. • 23:15 Uhr (S3)", o1: "1,37", o2: "3,00" },
+
+    { session: "S4", p1: "Ian White", p2: "Kam Weng Cheng", ts: "2026-12-13T13:45:00", label: "So, 13.12. • 13:45 Uhr (S4)", o1: "1,20", o2: "4,40" },
+    { session: "S4", p1: "Connor Scutt", p2: "Carl Wilson", ts: "2026-12-13T14:45:00", label: "So, 13.12. • 14:45 Uhr (S4)", o1: "1,33", o2: "3,20" },
+    { session: "S4", p1: "Andrew Gilding", p2: "Lok Yin Lee", ts: "2026-12-13T15:45:00", label: "So, 13.12. • 15:45 Uhr (S4)", o1: "1,22", o2: "4,10" },
+    { session: "S4", p1: "Chris Dobey", p2: "Cor Dekker", ts: "2026-12-13T16:45:00", label: "So, 13.12. • 16:45 Uhr (S4)", o1: "1,15", o2: "5,20" },
+
+    { session: "S5", p1: "Madars Razma", p2: "Paolo Nebrida", ts: "2026-12-13T20:15:00", label: "So, 13.12. • 20:15 Uhr (S5)", o1: "1,55", o2: "2,40" },
+    { session: "S5", p1: "Lukas Wenig", p2: "Vicky Pruim", ts: "2026-12-13T21:15:00", label: "So, 13.12. • 21:15 Uhr (S5)" },
+    { session: "S5", p1: "Gian van Veen", p2: "Fred Krueger", ts: "2026-12-13T22:15:00", label: "So, 13.12. • 22:15 Uhr (S5)" },
+    { session: "S5", p1: "Gary Anderson", p2: "Jurjen van der Velde", ts: "2026-12-13T23:15:00", label: "So, 13.12. • 23:15 Uhr (S5)" },
+
+    { session: "S6", p1: "Kim Huybrechts", p2: "Haruki Muramatsu", ts: "2026-12-14T20:15:00", label: "Mo, 14.12. • 20:15 Uhr (S6)" },
+    { session: "S6", p1: "Rob Cross", p2: "Derek Coulson", ts: "2026-12-14T21:15:00", label: "Mo, 14.12. • 21:15 Uhr (S6)" },
+    { session: "S6", p1: "Ross Smith", p2: "Rusty-Jake Rodriguez", ts: "2026-12-14T22:15:00", label: "Mo, 14.12. • 22:15 Uhr (S6)" },
+    { session: "S6", p1: "Michael Smith", p2: "Brody Klinge", ts: "2026-12-14T23:15:00", label: "Mo, 14.12. • 23:15 Uhr (S6)" },
+
+    { session: "S7", p1: "Justin Hood", p2: "Daniel Larsson", ts: "2026-12-15T13:45:00", label: "Di, 15.12. • 13:45 Uhr (S7)" },
+    { session: "S7", p1: "Daryl Gurney", p2: "Andras Borbely", ts: "2026-12-15T14:45:00", label: "Di, 15.12. • 14:45 Uhr (S7)" },
+    { session: "S7", p1: "Alan Soutar", p2: "Alexander Merkx", ts: "2026-12-15T15:45:00", label: "Di, 15.12. • 15:45 Uhr (S7)" },
+    { session: "S7", p1: "Ryan Searle", p2: "Tom Sykes", ts: "2026-12-15T16:45:00", label: "Di, 15.12. • 16:45 Uhr (S7)" },
+
+    { session: "S8", p1: "Cristo Reyes", p2: "Archie Self", ts: "2026-12-15T20:15:00", label: "Di, 15.12. • 20:15 Uhr (S8)" },
+    { session: "S8", p1: "James Hurrell", p2: "Charlie Manby", ts: "2026-12-15T21:15:00", label: "Di, 15.12. • 21:15 Uhr (S8)" },
+    { session: "S8", p1: "Jonny Clayton", p2: "Joe Hunt", ts: "2026-12-15T22:15:00", label: "Di, 15.12. • 22:15 Uhr (S8)" },
+    { session: "S8", p1: "Damon Heta", p2: "Anton Ostlund", ts: "2026-12-15T23:15:00", label: "Di, 15.12. • 23:15 Uhr (S8)" },
+
+    { session: "S9", p1: "Sebastian Bialecki", p2: "Christian Perez", ts: "2026-12-16T13:45:00", label: "Mi, 16.12. • 13:45 Uhr (S9)" },
+    { session: "S9", p1: "Rob Owen", p2: "David Cameron", ts: "2026-12-16T14:45:00", label: "Mi, 16.12. • 14:45 Uhr (S9)" },
+    { session: "S9", p1: "Kevin Doets", p2: "Dawid Herberg", ts: "2026-12-16T15:45:00", label: "Mi, 16.12. • 15:45 Uhr (S9)" },
+    { session: "S9", p1: "Josh Rock", p2: "Adam Gawlas", ts: "2026-12-16T16:45:00", label: "Mi, 16.12. • 16:45 Uhr (S9)" },
+
+    { session: "S10", p1: "Karel Sedlacek", p2: "David Munyua", ts: "2026-12-16T20:15:00", label: "Mi, 16.12. • 20:15 Uhr (S10)" },
+    { session: "S10", p1: "Raymond van Barneveld", p2: "Gemma Hayter", ts: "2026-12-16T21:15:00", label: "Mi, 16.12. • 21:15 Uhr (S10)" },
+    { session: "S10", p1: "Luke Humphries", p2: "Owen Bates", ts: "2026-12-16T22:15:00", label: "Mi, 16.12. • 22:15 Uhr (S10)" },
+    { session: "S10", p1: "Niko Springer", p2: "Tom Bissell", ts: "2026-12-16T23:15:00", label: "Mi, 16.12. • 23:15 Uhr (S10)" },
+
+    { session: "S11", p1: "Mensur Suljovic", p2: "Stef Kosters", ts: "2026-12-17T13:45:00", label: "Do, 17.12. • 13:45 Uhr (S11)" },
+    { session: "S11", p1: "Ritchie Edhouse", p2: "Darius Labanauskas", ts: "2026-12-17T14:45:00", label: "Do, 17.12. • 14:45 Uhr (S11)" },
+    { session: "S11", p1: "Dirk van Duijvenbode", p2: "Rudie van Staden", ts: "2026-12-17T15:45:00", label: "Do, 17.12. • 15:45 Uhr (S11)" },
+    { session: "S11", p1: "Stephen Bunting", p2: "Motomu Sakai", ts: "2026-12-17T16:45:00", label: "Do, 17.12. • 16:45 Uhr (S11)" },
+
+    { session: "S12", p1: "Bradley Brooks", p2: "Paul Krohne", ts: "2026-12-17T20:15:00", label: "Do, 17.12. • 20:15 Uhr (S12)" },
+    { session: "S12", p1: "Jermaine Wattimena", p2: "Jesus Salate", ts: "2026-12-17T21:15:00", label: "Do, 17.12. • 21:15 Uhr (S12)" },
+    { session: "S12", p1: "Gerwyn Price", p2: "Raymond Smith", ts: "2026-12-17T22:15:00", label: "Do, 17.12. • 22:15 Uhr (S12)" },
+    { session: "S12", p1: "Ricky Evans", p2: "Darryl Pilgrim", ts: "2026-12-17T23:15:00", label: "Do, 17.12. • 23:15 Uhr (S12)" },
+
+    { session: "S13", p1: "Brendan Dolan", p2: "Ryuta Arihara", ts: "2026-12-18T13:45:00", label: "Fr, 18.12. • 13:45 Uhr (S13)" },
+    { session: "S13", p1: "Ryan Joyce", p2: "Leon Weber", ts: "2026-12-18T14:45:00", label: "Fr, 18.12. • 14:45 Uhr (S13)" },
+    { session: "S13", p1: "Peter Wright", p2: "Henry Coates", ts: "2026-12-18T15:45:00", label: "Fr, 18.12. • 15:45 Uhr (S13)" },
+    { session: "S13", p1: "Martin Schindler", p2: "Mario Vandenbogaerde", ts: "2026-12-18T16:45:00", label: "Fr, 18.12. • 16:45 Uhr (S13)" },
+
+    { session: "S14", p1: "Mickey Mansell", p2: "Cam Crabtree", ts: "2026-12-18T20:15:00", label: "Fr, 18.12. • 20:15 Uhr (S14)" },
+    { session: "S14", p1: "Keane Barry", p2: "Fallon Sherrock", ts: "2026-12-18T21:15:00", label: "Fr, 18.12. • 21:15 Uhr (S14)" },
+    { session: "S14", p1: "Michael van Gerwen", p2: "Jose Marques", ts: "2026-12-18T22:15:00", label: "Fr, 18.12. • 22:15 Uhr (S14)" },
+    { session: "S14", p1: "William O'Connor", p2: "Lihao Wen", ts: "2026-12-18T23:15:00", label: "Fr, 18.12. • 23:15 Uhr (S14)" },
+
+    { session: "S15", p1: "Richard Veenstra", p2: "Man Lok Leung", ts: "2026-12-19T13:45:00", label: "Sa, 19.12. • 13:45 Uhr (S15)" },
+    { session: "S15", p1: "Dave Chisnall", p2: "Lisa Ashton", ts: "2026-12-19T14:45:00", label: "Sa, 19.12. • 14:45 Uhr (S15)" },
+    { session: "S15", p1: "Krzysztof Ratajski", p2: "Jim Long", ts: "2026-12-19T15:45:00", label: "Sa, 19.12. • 15:45 Uhr (S15)" },
+    { session: "S15", p1: "Danny Noppert", p2: "Brayden Hall", ts: "2026-12-19T16:45:00", label: "Sa, 19.12. • 16:45 Uhr (S15)" },
+
+    { session: "S16", p1: "Mike De Decker", p2: "Nitin Kumar", ts: "2026-12-19T20:15:00", label: "Sa, 19.12. • 20:15 Uhr (S16)" },
+    { session: "S16", p1: "Ricardo Pietreczko", p2: "Daniel Klose", ts: "2026-12-19T21:15:00", label: "Sa, 19.12. • 21:15 Uhr (S16)" },
+    { session: "S16", p1: "Nathan Aspinall", p2: "Jimmy van Schie", ts: "2026-12-19T22:15:00", label: "Sa, 19.12. • 22:15 Uhr (S16)" },
+    { session: "S16", p1: "Luke Woodhouse", p2: "Ben Robb", ts: "2026-12-19T23:15:00", label: "Sa, 19.12. • 23:15 Uhr (S16)" }
   ];
+
+  const SESSION_GUIDE_R1 = [
+    { code: "S1",  short: "Fr 11.12. 20:15–23:15", from: 1,  to: 4,  label: "Fr, 11.12. • 20:15 Uhr (S1)" },
+    { code: "S2",  short: "Sa 12.12. 13:45–16:45", from: 5,  to: 8,  label: "Sa, 12.12. • 13:45 Uhr (S2)" },
+    { code: "S3",  short: "Sa 12.12. 20:15–23:15", from: 9,  to: 12, label: "Sa, 12.12. • 20:15 Uhr (S3)" },
+    { code: "S4",  short: "So 13.12. 13:45–16:45", from: 13, to: 16, label: "So, 13.12. • 13:45 Uhr (S4)" },
+    { code: "S5",  short: "So 13.12. 20:15–23:15", from: 17, to: 20, label: "So, 13.12. • 20:15 Uhr (S5)" },
+    { code: "S6",  short: "Mo 14.12. 20:15–23:15", from: 21, to: 24, label: "Mo, 14.12. • 20:15 Uhr (S6)" },
+    { code: "S7",  short: "Di 15.12. 13:45–16:45", from: 25, to: 28, label: "Di, 15.12. • 13:45 Uhr (S7)" },
+    { code: "S8",  short: "Di 15.12. 20:15–23:15", from: 29, to: 32, label: "Di, 15.12. • 20:15 Uhr (S8)" },
+    { code: "S9",  short: "Mi 16.12. 13:45–16:45", from: 33, to: 36, label: "Mi, 16.12. • 13:45 Uhr (S9)" },
+    { code: "S10", short: "Mi 16.12. 20:15–23:15", from: 37, to: 40, label: "Mi, 16.12. • 20:15 Uhr (S10)" },
+    { code: "S11", short: "Do 17.12. 13:45–16:45", from: 41, to: 44, label: "Do, 17.12. • 13:45 Uhr (S11)" },
+    { code: "S12", short: "Do 17.12. 20:15–23:15", from: 45, to: 48, label: "Do, 17.12. • 20:15 Uhr (S12)" },
+    { code: "S13", short: "Fr 18.12. 13:45–16:45", from: 49, to: 52, label: "Fr, 18.12. • 13:45 Uhr (S13)" },
+    { code: "S14", short: "Fr 18.12. 20:15–23:15", from: 53, to: 56, label: "Fr, 18.12. • 20:15 Uhr (S14)" },
+    { code: "S15", short: "Sa 19.12. 13:45–16:45", from: 57, to: 60, label: "Sa, 19.12. • 13:45 Uhr (S15)" },
+    { code: "S16", short: "Sa 19.12. 20:15–23:15", from: 61, to: 64, label: "Sa, 19.12. • 20:15 Uhr (S16)" }
+  ];
+
+  const R1_SCHEDULE_MAP = new Map();
+  ROUND1_SCHEDULE.forEach(item => {
+    const key = `${item.p1.trim().toLowerCase()}|${item.p2.trim().toLowerCase()}`;
+    R1_SCHEDULE_MAP.set(key, item);
+  });
+
+  function findR1ScheduleEntry(m) {
+    if (!m || m.round !== 1) return null;
+    const key = `${String(m.player1 || '').trim().toLowerCase()}|${String(m.player2 || '').trim().toLowerCase()}`;
+    return R1_SCHEDULE_MAP.get(key) || null;
+  }
 
   let appState = {
     unlocked: sessionStorage.getItem('wm_admin_unlocked') === '1',
     matches: [],
     users: [],
     selectedRound: 1,
+    selectedSession: 'all',
     statusFilter: 'active',
     selectedMatchId: ''
   };
@@ -673,8 +836,12 @@
 
   function getMatchSessionCode(m) {
     if (!m) return null;
+    const sched = findR1ScheduleEntry(m);
+    if (sched?.session) return sched.session;
+
     const fromLbl = extractSessionCode(m.match_date);
     if (fromLbl) return fromLbl;
+
     if (m.round === 1) {
       const s = SESSION_GUIDE_R1.find(x => m.match_order >= x.from && m.match_order <= x.to);
       return s ? s.code : null;
@@ -682,24 +849,87 @@
     return null;
   }
 
-  function parseGermanDateTimestamp(dateLabel) {
-    const str = String(dateLabel || '').trim();
-    if (!str || /[–-]/.test(str.split('•')[0])) return null;
-    const dm = str.match(/(\d{1,2})\.(\d{1,2})\./);
-    if (!dm) return null;
-    const day = parseInt(dm[1], 10);
-    const month = parseInt(dm[2], 10);
-    const year = month === 1 ? 2027 : 2026;
-    const tm = str.match(/(\d{1,2}):(\d{2})/);
-    const hour = tm ? parseInt(tm[1], 10) : 20;
-    const minute = tm ? parseInt(tm[2], 10) : 0;
-    return Date.UTC(year, month - 1, day, hour, minute, 0);
+  function getSessionNumber(codeOrMatch) {
+    const code = typeof codeOrMatch === 'string' ? codeOrMatch : getMatchSessionCode(codeOrMatch);
+    if (!code) return 9999;
+    const n = parseInt(String(code).replace(/\D/g, ''), 10);
+    return Number.isFinite(n) ? n : 9999;
   }
 
-  function getMatchSortKey(m) {
-    const ts = parseGermanDateTimestamp(m.match_date);
-    if (ts !== null) return ts + (m.match_order || 0);
-    return 9999999999999 + (m.round || 0) * 1000 + (m.match_order || 0);
+  function getEffectiveMatchLabel(m) {
+    const dbDate = String(m?.match_date || '').trim();
+    if (/\d{1,2}:\d{2}/.test(dbDate)) return dbDate;
+    const sched = findR1ScheduleEntry(m);
+    if (sched?.label) return sched.label;
+    return dbDate;
+  }
+
+  function getKickoffTimeText(m) {
+    const lbl = getEffectiveMatchLabel(m);
+    const tm = lbl.match(/(\d{1,2}:\d{2})/);
+    return tm ? tm[1] : '';
+  }
+
+  function getKickoffMinutes(m) {
+    const sched = findR1ScheduleEntry(m);
+    if (sched?.ts) {
+      const tm = sched.ts.match(/T(\d{2}):(\d{2})/);
+      if (tm) return parseInt(tm[1], 10) * 60 + parseInt(tm[2], 10);
+    }
+    const t = getKickoffTimeText(m);
+    if (!t) return 9999;
+    const [h, min] = t.split(':').map(Number);
+    return h * 60 + min;
+  }
+
+  function getKickoffDateText(m) {
+    const lbl = getEffectiveMatchLabel(m);
+    const dm = lbl.match(/(\d{1,2}\.\d{1,2}\.)/);
+    return dm ? dm[1] : '';
+  }
+
+  function compareMatchesWithinSession(a, b) {
+    const sessA = getSessionNumber(a);
+    const sessB = getSessionNumber(b);
+    if (sessA !== sessB) return sessA - sessB;
+
+    const timeA = getKickoffMinutes(a);
+    const timeB = getKickoffMinutes(b);
+    if (timeA !== timeB) return timeA - timeB;
+
+    return (a.match_order || 0) - (b.match_order || 0);
+  }
+
+  function renderSessionFilterOptions() {
+    const sel = document.getElementById('sessionSelect');
+    const roundMatches = appState.matches.filter(m => m.round === appState.selectedRound);
+    const codesSet = new Set();
+
+    if (appState.selectedRound === 1) {
+      SESSION_GUIDE_R1.forEach(s => codesSet.add(s.code));
+    }
+
+    roundMatches.forEach(m => {
+      const c = getMatchSessionCode(m);
+      if (c) codesSet.add(c);
+    });
+
+    const sortedCodes = [...codesSet].sort((a, b) => getSessionNumber(a) - getSessionNumber(b));
+
+    if (appState.selectedSession !== 'all' && !sortedCodes.includes(appState.selectedSession)) {
+      appState.selectedSession = 'all';
+    }
+
+    const optionsHtml = [
+      `<option value="all" ${appState.selectedSession === 'all' ? 'selected' : ''}>Alle Sessions</option>`,
+      ...sortedCodes.map(code => {
+        const cnt = roundMatches.filter(m => getMatchSessionCode(m) === code).length;
+        const suffix = cnt > 0 ? ` (${cnt} Spiele)` : '';
+        return `<option value="${code}" ${appState.selectedSession === code ? 'selected' : ''}>${code}${suffix}</option>`;
+      })
+    ];
+
+    sel.innerHTML = optionsHtml.join('');
   }
 
   function checkGate() {
@@ -744,7 +974,6 @@
     appState.matches = mRes.data || [];
     appState.users = uRes.data || [];
 
-    // Automatisch die erste Runde mit offenen Spielen wählen, falls R1 schon komplett beendet ist
     if (!appState._initialRoundChosen) {
       appState._initialRoundChosen = true;
       for (let r = 1; r <= 7; r++) {
@@ -756,6 +985,7 @@
       }
     }
 
+    renderSessionFilterOptions();
     renderMatchDropdown();
     renderSessions();
     renderPaidUsers();
@@ -765,11 +995,15 @@
     return appState.matches
       .filter(m => m.round === appState.selectedRound)
       .filter(m => {
+        if (appState.selectedSession === 'all') return true;
+        return getMatchSessionCode(m) === appState.selectedSession;
+      })
+      .filter(m => {
         if (appState.statusFilter === 'active') return m.status !== 'finished';
         if (appState.statusFilter === 'finished') return m.status === 'finished';
         return true;
       })
-      .sort((a, b) => getMatchSortKey(a) - getMatchSortKey(b) || a.match_order - b.match_order);
+      .sort(compareMatchesWithinSession);
   }
 
   function renderMatchDropdown() {
@@ -789,22 +1023,56 @@
       appState.selectedMatchId = list[0].id;
     }
 
+    const sessionCounter = new Map();
+
     sel.innerHTML = list.map(m => {
+      const sCode = getMatchSessionCode(m) || 'Ohne Session';
+      const nextNum = (sessionCounter.get(sCode) || 0) + 1;
+      sessionCounter.set(sCode, nextNum);
+
       const p1 = m.player1 || 'TBD';
       const p2 = m.player2 || 'TBD';
       const sc = (m.score1 !== null && m.score2 !== null) ? ` [${m.score1}:${m.score2}]` : '';
       const stIcon = m.status === 'finished' ? '🏁' : (m.status === 'locked' ? '🔒' : '🟢');
-      const dateShort = (m.match_date || '').split('(')[0].trim();
-      return `<option value="${m.id}" ${m.id === appState.selectedMatchId ? 'selected' : ''}>${stIcon} ${m.id} • ${p1} vs. ${p2}${sc} (${dateShort})</option>`;
+      const timeTxt = getKickoffTimeText(m);
+      const dateTxt = getKickoffDateText(m);
+      const timingInfo = [dateTxt, timeTxt ? `${timeTxt} Uhr` : ''].filter(Boolean).join(' ');
+
+      return `<option value="${m.id}" ${m.id === appState.selectedMatchId ? 'selected' : ''}>${stIcon} ${sCode} • ${nextNum}. Spiel${timingInfo ? ` (${timingInfo})` : ''} • ${p1} vs. ${p2}${sc}</option>`;
     }).join('');
 
     populateEditor();
+  }
+
+  function refreshScoreLabelsAndPresets() {
+    const m = appState.matches.find(x => x.id === appState.selectedMatchId);
+    if (!m) return;
+    const maxSets = getSetsToWin(m.round);
+    const p1Name = document.getElementById('edPlayer1').value.trim() || 'Spieler 1';
+    const p2Name = document.getElementById('edPlayer2').value.trim() || 'Spieler 2';
+
+    document.getElementById('lblScorePlayer1').textContent = p1Name;
+    document.getElementById('lblScorePlayer2').textContent = p2Name;
+
+    const p1Short = p1Name.split(' ').pop();
+    const p2Short = p2Name.split(' ').pop();
+    const presets = [];
+    for (let loserSets = 0; loserSets < maxSets; loserSets++) {
+      presets.push({ s1: maxSets, s2: loserSets, label: `${p1Short} ${maxSets}:${loserSets}`, cls: 'p1-win' });
+    }
+    for (let loserSets = 0; loserSets < maxSets; loserSets++) {
+      presets.push({ s1: loserSets, s2: maxSets, label: `${p2Short} ${loserSets}:${maxSets}`, cls: 'p2-win' });
+    }
+    document.getElementById('scorePresetsRow').innerHTML = presets.map(pr =>
+      `<button type="button" class="preset-btn ${pr.cls}" onclick="applyPresetScore(${pr.s1}, ${pr.s2})">${pr.label}</button>`
+    ).join('');
   }
 
   function populateEditor() {
     const m = appState.matches.find(x => x.id === appState.selectedMatchId);
     if (!m) return;
 
+    const sched = findR1ScheduleEntry(m);
     const maxSets = getSetsToWin(m.round);
     const banner = document.getElementById('matchMetaBanner');
     let badgeHtml = `<span class="badge badge-open">Offen</span>`;
@@ -823,30 +1091,17 @@
     document.getElementById('edScore2').value = m.score2 ?? '';
     document.getElementById('edScore1').max = String(maxSets);
     document.getElementById('edScore2').max = String(maxSets);
-    document.getElementById('edDate').value = m.match_date || '';
+
+    document.getElementById('edDate').value = getEffectiveMatchLabel(m) || '';
     document.getElementById('edStats').value = m.stats_image || '';
-    document.getElementById('edOdds1').value = m.odds1 || '';
-    document.getElementById('edOdds2').value = m.odds2 || '';
+    document.getElementById('edOdds1').value = m.odds1 || sched?.o1 || '';
+    document.getElementById('edOdds2').value = m.odds2 || sched?.o2 || '';
 
     const lockBtn = document.getElementById('btnToggleMatchLock');
     lockBtn.textContent = m.status === 'open' ? '🔒 Spiel sperren' : '🔓 Spiel öffnen';
 
-    // Schnellwahl-Buttons für gültige Satzergebnisse generieren
-    const p1Short = (m.player1 || 'Spieler 1').split(' ').pop();
-    const p2Short = (m.player2 || 'Spieler 2').split(' ').pop();
     document.getElementById('presetsLabel').textContent = `Schnellauswahl Satzergebnis (First to ${maxSets} Sets)`;
-
-    const presets = [];
-    for (let loserSets = 0; loserSets < maxSets; loserSets++) {
-      presets.push({ s1: maxSets, s2: loserSets, label: `${p1Short} ${maxSets}:${loserSets}`, cls: 'p1-win' });
-    }
-    for (let loserSets = 0; loserSets < maxSets; loserSets++) {
-      presets.push({ s1: loserSets, s2: maxSets, label: `${p2Short} ${loserSets}:${maxSets}`, cls: 'p2-win' });
-    }
-
-    document.getElementById('scorePresetsRow').innerHTML = presets.map(pr =>
-      `<button type="button" class="preset-btn ${pr.cls}" onclick="applyPresetScore(${pr.s1}, ${pr.s2})">${pr.label}</button>`
-    ).join('');
+    refreshScoreLabelsAndPresets();
   }
 
   window.applyPresetScore = (s1, s2) => {
@@ -854,8 +1109,18 @@
     document.getElementById('edScore2').value = String(s2);
   };
 
+  document.getElementById('edPlayer1').addEventListener('input', refreshScoreLabelsAndPresets);
+  document.getElementById('edPlayer2').addEventListener('input', refreshScoreLabelsAndPresets);
+
   document.getElementById('roundSelect').onchange = (e) => {
     appState.selectedRound = parseInt(e.target.value, 10);
+    appState.selectedSession = 'all';
+    renderSessionFilterOptions();
+    renderMatchDropdown();
+  };
+
+  document.getElementById('sessionSelect').onchange = (e) => {
+    appState.selectedSession = e.target.value;
     renderMatchDropdown();
   };
 
@@ -870,6 +1135,36 @@
   };
 
   document.getElementById('btnReload').onclick = () => loadData();
+
+  document.getElementById('btnSavePrep').onclick = async () => {
+    const m = appState.matches.find(x => x.id === appState.selectedMatchId);
+    if (!m) return;
+
+    const p1 = document.getElementById('edPlayer1').value.trim() || null;
+    const p2 = document.getElementById('edPlayer2').value.trim() || null;
+    const dVal = document.getElementById('edDate').value.trim() || null;
+    const statsVal = document.getElementById('edStats').value.trim() || null;
+    const o1 = normalizeOddString(document.getElementById('edOdds1').value) || null;
+    const o2 = normalizeOddString(document.getElementById('edOdds2').value) || null;
+
+    const payload = {
+      player1: p1,
+      player2: p2,
+      match_date: dVal,
+      odds1: o1,
+      odds2: o2,
+      stats_image: statsVal
+    };
+
+    const { error } = await sb.from('wm_matches').update(payload).eq('id', m.id);
+    if (error) {
+      showToast('Fehler beim Speichern der Vorbereitung: ' + error.message, true);
+      return;
+    }
+
+    showToast(`Vorbereitung für ${m.id} gespeichert!`);
+    await loadData();
+  };
 
   document.getElementById('btnSaveMatch').onclick = async () => {
     const m = appState.matches.find(x => x.id === appState.selectedMatchId);
@@ -956,37 +1251,64 @@
     await loadData();
   };
 
+  function buildSessionLabel(code, matchesInSession, fallbackShort) {
+    if (fallbackShort) return fallbackShort;
+    const sortedByTime = [...matchesInSession].sort(compareMatchesWithinSession);
+    const firstTime = getKickoffTimeText(sortedByTime[0]);
+    const lastTime = getKickoffTimeText(sortedByTime[sortedByTime.length - 1]);
+    const firstDate = getKickoffDateText(sortedByTime[0]);
+
+    let timeSpan = '';
+    if (firstTime && lastTime && firstTime !== lastTime) {
+      timeSpan = `${firstTime}–${lastTime}`;
+    } else if (firstTime) {
+      timeSpan = firstTime;
+    }
+
+    return [firstDate, timeSpan].filter(Boolean).join(' ') || `Runde ${sortedByTime[0]?.round || ''}`;
+  }
+
   function renderSessions() {
     const grid = document.getElementById('sessionGrid');
     const map = new Map();
 
     SESSION_GUIDE_R1.forEach(s => {
-      map.set(s.code, { code: s.code, short: s.short, matches: [] });
+      map.set(s.code, { code: s.code, fallbackShort: s.short, matches: [] });
     });
 
     appState.matches.forEach(m => {
       const code = getMatchSessionCode(m);
       if (!code) return;
       if (!map.has(code)) {
-        const cleanShort = (m.match_date || '').replace(/\s*\(S\d+\)\s*/gi, '').replace(/\s*Uhr\s*/gi, '').trim();
-        map.set(code, { code, short: cleanShort || `Runde ${m.round}`, matches: [] });
+        map.set(code, { code, fallbackShort: '', matches: [] });
       }
       map.get(code).matches.push(m);
     });
 
-    const sessions = [...map.values()].sort((a, b) => {
-      const na = parseInt(a.code.replace(/\D/g, ''), 10) || 999;
-      const nb = parseInt(b.code.replace(/\D/g, ''), 10) || 999;
-      return na - nb;
-    });
+    const sessions = [...map.values()].sort((a, b) => getSessionNumber(a.code) - getSessionNumber(b.code));
 
     grid.innerHTML = sessions.map(s => {
+      const totalCnt = s.matches.length;
       const openCnt = s.matches.filter(m => m.status === 'open').length;
-      const allClosed = openCnt === 0;
+      const lockedCnt = s.matches.filter(m => m.status === 'locked').length;
+      const allClosed = totalCnt > 0 && openCnt === 0;
+      const shouldLock = !allClosed;
+      const labelText = buildSessionLabel(s.code, s.matches, s.fallbackShort);
+
+      let statusText = `${openCnt}/${totalCnt} offen`;
+      let statusColor = '#fbbf24';
+      if (allClosed && lockedCnt > 0) {
+        statusText = `🔒 ${lockedCnt} gesperrt`;
+        statusColor = '#fbbf24';
+      } else if (allClosed) {
+        statusText = '✅ erledigt';
+        statusColor = '#4ade80';
+      }
+
       return `
-        <button type="button" class="session-btn ${allClosed ? 'all-closed' : ''}" onclick="toggleSession('${s.code}', ${!allClosed})">
-          <span><b>${s.code}</b> • ${s.short}</span>
-          <span style="color:${allClosed ? '#4ade80' : '#fbbf24'};">${allClosed ? '✅ zu' : `🔒 ${openCnt} offen`}</span>
+        <button type="button" class="session-btn ${allClosed ? 'all-closed' : ''} ${lockedCnt > 0 ? 'has-locked' : ''}" onclick="toggleSession('${s.code}', ${shouldLock})">
+          <span><b>${s.code}</b> • ${labelText}</span>
+          <span style="color:${statusColor}; white-space:nowrap;">${statusText}</span>
         </button>
       `;
     }).join('');
@@ -1002,8 +1324,13 @@
       return;
     }
 
-    await sb.from('wm_matches').update({ status: shouldLock ? 'locked' : 'open' }).in('id', ids);
-    showToast(shouldLock ? `Session ${code} gesperrt` : `Session ${code} geöffnet`);
+    const nextStatus = shouldLock ? 'locked' : 'open';
+    const { error } = await sb.from('wm_matches').update({ status: nextStatus }).in('id', ids);
+    if (error) {
+      showToast('Fehler beim Aktualisieren der Session: ' + error.message, true);
+      return;
+    }
+    showToast(shouldLock ? `Session ${code} (${ids.length} Spiele) gesperrt` : `Session ${code} (${ids.length} Spiele) geöffnet`);
     await loadData();
   };
 
