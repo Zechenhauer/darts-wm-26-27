@@ -132,6 +132,11 @@
       border-color: rgba(250, 204, 21, 0.5);
     }
 
+    .card-green-tint {
+      background: linear-gradient(180deg, rgba(16, 40, 36, 0.92) 0%, var(--bg-elevated) 100%);
+      border-color: rgba(34, 197, 94, 0.42);
+    }
+
     .card-title {
       font-size: 15px;
       font-weight: 900;
@@ -259,7 +264,7 @@
       margin-bottom: 4px;
     }
 
-    select, input[type="text"], input[type="number"] {
+    select, input[type="text"], input[type="number"], textarea {
       width: 100%;
       background: var(--bg);
       color: var(--text);
@@ -270,9 +275,36 @@
       font-weight: 600;
     }
 
-    select:focus, input:focus {
+    select:focus, input:focus, textarea:focus {
       outline: none;
       border-color: var(--gold-bright);
+    }
+
+    /* Reminder Box */
+    .reminder-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .reminder-controls select {
+      flex: 1;
+      min-width: 220px;
+      max-width: 320px;
+      border-color: rgba(34, 197, 94, 0.5);
+    }
+
+    .reminder-textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      min-height: 220px;
+      resize: vertical;
+      background: #070b13;
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #f1f5f9;
     }
 
     /* Match Editor Box */
@@ -650,7 +682,25 @@
       </div>
     </section>
 
-    <!-- 2. SESSIONS SCHNELL SPERREN -->
+    <!-- 2. WHATSAPP-TIPP-REMINDER PRO SESSION -->
+    <section class="card card-green-tint">
+      <div class="card-title" style="color:#4ade80;">
+        <span>📋 WhatsApp-Tipp-Reminder pro Session</span>
+      </div>
+      <p class="card-sub">
+        Session auswählen (S1–S16 sowie alle ab Runde 2 per Termin (S17) angelegten Sessions), kopieren und 30 Min. vor Anwurf sperren.
+      </p>
+
+      <div class="reminder-controls">
+        <select id="reminderSessionSelect"></select>
+        <button type="button" class="btn" id="btnCopyReminder">📋 Reminder kopieren</button>
+        <button type="button" class="btn btn-outline" id="btnLockReminderSession">🔒 Auswahl sperren (0)</button>
+      </div>
+
+      <textarea id="reminderText" class="reminder-textarea" readonly></textarea>
+    </section>
+
+    <!-- 3. SESSIONS SCHNELL SPERREN -->
     <section class="card">
       <div class="card-title">
         <span>🔒 Sessions schnell sperren / öffnen</span>
@@ -659,7 +709,7 @@
       <div class="session-grid" id="sessionGrid"></div>
     </section>
 
-    <!-- 3. 5 € EINSATZ BEZAHLSTATUS -->
+    <!-- 4. 5 € EINSATZ BEZAHLSTATUS -->
     <section class="card">
       <div class="card-title">
         <span>💶 5 € Einsatz – Bezahlstatus</span>
@@ -764,22 +814,22 @@
   ];
 
   const SESSION_GUIDE_R1 = [
-    { code: "S1",  short: "Fr 11.12. 20:15–23:15", from: 1,  to: 4,  label: "Fr, 11.12. • 20:15 Uhr (S1)" },
-    { code: "S2",  short: "Sa 12.12. 13:45–16:45", from: 5,  to: 8,  label: "Sa, 12.12. • 13:45 Uhr (S2)" },
-    { code: "S3",  short: "Sa 12.12. 20:15–23:15", from: 9,  to: 12, label: "Sa, 12.12. • 20:15 Uhr (S3)" },
-    { code: "S4",  short: "So 13.12. 13:45–16:45", from: 13, to: 16, label: "So, 13.12. • 13:45 Uhr (S4)" },
-    { code: "S5",  short: "So 13.12. 20:15–23:15", from: 17, to: 20, label: "So, 13.12. • 20:15 Uhr (S5)" },
-    { code: "S6",  short: "Mo 14.12. 20:15–23:15", from: 21, to: 24, label: "Mo, 14.12. • 20:15 Uhr (S6)" },
-    { code: "S7",  short: "Di 15.12. 13:45–16:45", from: 25, to: 28, label: "Di, 15.12. • 13:45 Uhr (S7)" },
-    { code: "S8",  short: "Di 15.12. 20:15–23:15", from: 29, to: 32, label: "Di, 15.12. • 20:15 Uhr (S8)" },
-    { code: "S9",  short: "Mi 16.12. 13:45–16:45", from: 33, to: 36, label: "Mi, 16.12. • 13:45 Uhr (S9)" },
-    { code: "S10", short: "Mi 16.12. 20:15–23:15", from: 37, to: 40, label: "Mi, 16.12. • 20:15 Uhr (S10)" },
-    { code: "S11", short: "Do 17.12. 13:45–16:45", from: 41, to: 44, label: "Do, 17.12. • 13:45 Uhr (S11)" },
-    { code: "S12", short: "Do 17.12. 20:15–23:15", from: 45, to: 48, label: "Do, 17.12. • 20:15 Uhr (S12)" },
-    { code: "S13", short: "Fr 18.12. 13:45–16:45", from: 49, to: 52, label: "Fr, 18.12. • 13:45 Uhr (S13)" },
-    { code: "S14", short: "Fr 18.12. 20:15–23:15", from: 53, to: 56, label: "Fr, 18.12. • 20:15 Uhr (S14)" },
-    { code: "S15", short: "Sa 19.12. 13:45–16:45", from: 57, to: 60, label: "Sa, 19.12. • 13:45 Uhr (S15)" },
-    { code: "S16", short: "Sa 19.12. 20:15–23:15", from: 61, to: 64, label: "Sa, 19.12. • 20:15 Uhr (S16)" }
+    { code: "S1",  short: "Fr 11.12. 20:15", range: "Fr 11.12. 20:15–23:15", from: 1,  to: 4,  label: "Fr, 11.12. • 20:15 Uhr (S1)" },
+    { code: "S2",  short: "Sa 12.12. 13:45", range: "Sa 12.12. 13:45–16:45", from: 5,  to: 8,  label: "Sa, 12.12. • 13:45 Uhr (S2)" },
+    { code: "S3",  short: "Sa 12.12. 20:15", range: "Sa 12.12. 20:15–23:15", from: 9,  to: 12, label: "Sa, 12.12. • 20:15 Uhr (S3)" },
+    { code: "S4",  short: "So 13.12. 13:45", range: "So 13.12. 13:45–16:45", from: 13, to: 16, label: "So, 13.12. • 13:45 Uhr (S4)" },
+    { code: "S5",  short: "So 13.12. 20:15", range: "So 13.12. 20:15–23:15", from: 17, to: 20, label: "So, 13.12. • 20:15 Uhr (S5)" },
+    { code: "S6",  short: "Mo 14.12. 20:15", range: "Mo 14.12. 20:15–23:15", from: 21, to: 24, label: "Mo, 14.12. • 20:15 Uhr (S6)" },
+    { code: "S7",  short: "Di 15.12. 13:45", range: "Di 15.12. 13:45–16:45", from: 25, to: 28, label: "Di, 15.12. • 13:45 Uhr (S7)" },
+    { code: "S8",  short: "Di 15.12. 20:15", range: "Di 15.12. 20:15–23:15", from: 29, to: 32, label: "Di, 15.12. • 20:15 Uhr (S8)" },
+    { code: "S9",  short: "Mi 16.12. 13:45", range: "Mi 16.12. 13:45–16:45", from: 33, to: 36, label: "Mi, 16.12. • 13:45 Uhr (S9)" },
+    { code: "S10", short: "Mi 16.12. 20:15", range: "Mi 16.12. 20:15–23:15", from: 37, to: 40, label: "Mi, 16.12. • 20:15 Uhr (S10)" },
+    { code: "S11", short: "Do 17.12. 13:45", range: "Do 17.12. 13:45–16:45", from: 41, to: 44, label: "Do, 17.12. • 13:45 Uhr (S11)" },
+    { code: "S12", short: "Do 17.12. 20:15", range: "Do 17.12. 20:15–23:15", from: 45, to: 48, label: "Do, 17.12. • 20:15 Uhr (S12)" },
+    { code: "S13", short: "Fr 18.12. 13:45", range: "Fr 18.12. 13:45–16:45", from: 49, to: 52, label: "Fr, 18.12. • 13:45 Uhr (S13)" },
+    { code: "S14", short: "Fr 18.12. 20:15", range: "Fr 18.12. 20:15–23:15", from: 53, to: 56, label: "Fr, 18.12. • 20:15 Uhr (S14)" },
+    { code: "S15", short: "Sa 19.12. 13:45", range: "Sa 19.12. 13:45–16:45", from: 57, to: 60, label: "Sa, 19.12. • 13:45 Uhr (S15)" },
+    { code: "S16", short: "Sa 19.12. 20:15", range: "Sa 19.12. 20:15–23:15", from: 61, to: 64, label: "Sa, 19.12. • 20:15 Uhr (S16)" }
   ];
 
   const R1_SCHEDULE_MAP = new Map();
@@ -798,10 +848,12 @@
     unlocked: sessionStorage.getItem('wm_admin_unlocked') === '1',
     matches: [],
     users: [],
+    predictions: [],
     selectedRound: 1,
     selectedSession: 'all',
     statusFilter: 'active',
-    selectedMatchId: ''
+    selectedMatchId: '',
+    reminderSession: 'S1'
   };
 
   function showToast(msg, isError = false) {
@@ -888,6 +940,13 @@
     return dm ? dm[1] : '';
   }
 
+  function getKickoffDayAndDateText(m) {
+    const lbl = getEffectiveMatchLabel(m);
+    const dm = lbl.match(/([A-Za-zÄÖÜäöü]{2},?\s*\d{1,2}\.\d{1,2}\.)/);
+    if (dm) return dm[1].replace(',', '');
+    return getKickoffDateText(m);
+  }
+
   function compareMatchesWithinSession(a, b) {
     const sessA = getSessionNumber(a);
     const sessB = getSessionNumber(b);
@@ -898,6 +957,50 @@
     if (timeA !== timeB) return timeA - timeB;
 
     return (a.match_order || 0) - (b.match_order || 0);
+  }
+
+  function getAllSessionsList() {
+    const map = new Map();
+
+    SESSION_GUIDE_R1.forEach(s => {
+      map.set(s.code, {
+        code: s.code,
+        shortStart: s.short,
+        rangeText: s.range,
+        matches: []
+      });
+    });
+
+    appState.matches.forEach(m => {
+      const code = getMatchSessionCode(m);
+      if (!code) return;
+      if (!map.has(code)) {
+        map.set(code, { code, shortStart: '', rangeText: '', matches: [] });
+      }
+      map.get(code).matches.push(m);
+    });
+
+    const list = [...map.values()].sort((a, b) => getSessionNumber(a.code) - getSessionNumber(b.code));
+    list.forEach(s => {
+      s.matches.sort(compareMatchesWithinSession);
+      if (!s.shortStart && s.matches.length > 0) {
+        const first = s.matches[0];
+        const dTxt = getKickoffDayAndDateText(first);
+        const tTxt = getKickoffTimeText(first);
+        s.shortStart = [dTxt, tTxt].filter(Boolean).join(' ') || `Runde ${first.round}`;
+      }
+      if (!s.rangeText && s.matches.length > 0) {
+        const first = s.matches[0];
+        const last = s.matches[s.matches.length - 1];
+        const dTxt = getKickoffDayAndDateText(first);
+        const t1 = getKickoffTimeText(first);
+        const t2 = getKickoffTimeText(last);
+        const span = (t1 && t2 && t1 !== t2) ? `${t1}–${t2}` : t1;
+        s.rangeText = [dTxt, span].filter(Boolean).join(' ') || `Runde ${first.round}`;
+      }
+    });
+
+    return list;
   }
 
   function renderSessionFilterOptions() {
@@ -961,9 +1064,10 @@
   };
 
   async function loadData() {
-    const [mRes, uRes] = await Promise.all([
+    const [mRes, uRes, pRes] = await Promise.all([
       sb.from('wm_matches').select('*').order('round').order('match_order'),
-      sb.from('wm_users').select('*').order('name')
+      sb.from('wm_users').select('*').order('name'),
+      sb.from('wm_predictions').select('user_id, match_id, pred1, pred2')
     ]);
 
     if (mRes.error) {
@@ -973,6 +1077,7 @@
 
     appState.matches = mRes.data || [];
     appState.users = uRes.data || [];
+    appState.predictions = pRes.data || [];
 
     if (!appState._initialRoundChosen) {
       appState._initialRoundChosen = true;
@@ -983,10 +1088,16 @@
           break;
         }
       }
+      const allSess = getAllSessionsList();
+      const firstOpenSess = allSess.find(s => s.matches.some(m => m.status === 'open'));
+      if (firstOpenSess) {
+        appState.reminderSession = firstOpenSess.code;
+      }
     }
 
     renderSessionFilterOptions();
     renderMatchDropdown();
+    renderReminderSection();
     renderSessions();
     renderPaidUsers();
   }
@@ -1251,41 +1362,121 @@
     await loadData();
   };
 
-  function buildSessionLabel(code, matchesInSession, fallbackShort) {
-    if (fallbackShort) return fallbackShort;
-    const sortedByTime = [...matchesInSession].sort(compareMatchesWithinSession);
-    const firstTime = getKickoffTimeText(sortedByTime[0]);
-    const lastTime = getKickoffTimeText(sortedByTime[sortedByTime.length - 1]);
-    const firstDate = getKickoffDateText(sortedByTime[0]);
+  /* ================= WHATSAPP-TIPP-REMINDER PRO SESSION ================= */
+  function buildReminderTextForSession(sessionObj) {
+    if (!sessionObj) return '';
+    const allUsers = [...appState.users].sort((a, b) => a.name.localeCompare(b.name, 'de'));
+    const predSet = new Set(
+      appState.predictions
+        .filter(p => p.pred1 !== null && p.pred2 !== null)
+        .map(p => `${p.match_id}|${p.user_id}`)
+    );
 
-    let timeSpan = '';
-    if (firstTime && lastTime && firstTime !== lastTime) {
-      timeSpan = `${firstTime}–${lastTime}`;
-    } else if (firstTime) {
-      timeSpan = firstTime;
+    const missingOverallSet = new Set();
+    const matchLines = [];
+
+    sessionObj.matches.forEach(m => {
+      const p1 = m.player1 || 'TBD';
+      const p2 = m.player2 || 'TBD';
+      const tTxt = getKickoffTimeText(m);
+      const timePart = tTxt ? ` (${tTxt} Uhr)` : '';
+
+      const missingForMatch = allUsers
+        .filter(u => !predSet.has(`${m.id}|${u.id}`))
+        .map(u => u.name);
+
+      missingForMatch.forEach(name => missingOverallSet.add(name));
+
+      matchLines.push(`- *${p1} vs. ${p2}*${timePart}`);
+      if (missingForMatch.length === 0) {
+        matchLines.push(`  ✅ Alle Tipps komplett!`);
+      } else {
+        matchLines.push(`  ⏳ Fehlt noch: *${missingForMatch.join(', ')}*`);
+      }
+    });
+
+    const missingOverallList = allUsers
+      .filter(u => missingOverallSet.has(u.name))
+      .map(u => u.name);
+
+    const startInfo = sessionObj.shortStart ? ` (${sessionObj.shortStart} Uhr)` : '';
+    const lines = [
+      `⏰ *Tipp-Reminder Darts WM!* 🎯`,
+      `Gleich startet die Session für *${sessionObj.code}*${startInfo} – bitte denkt rechtzeitig ans Tippen!`,
+      ``
+    ];
+
+    if (missingOverallList.length > 0) {
+      lines.push(`👉 *Es fehlen noch Tipps von:* ${missingOverallList.join(', ')}`);
+    } else {
+      lines.push(`✅ *Alle Mitspieler haben diese Session komplett getippt!*`);
     }
 
-    return [firstDate, timeSpan].filter(Boolean).join(' ') || `Runde ${sortedByTime[0]?.round || ''}`;
+    lines.push(``);
+    lines.push(...matchLines);
+    lines.push(``);
+    lines.push(`30 Minuten vor dem 1. Spiel wird die Session gesperrt! 🏆`);
+
+    return lines.join('\n');
   }
 
+  function renderReminderSection() {
+    const sel = document.getElementById('reminderSessionSelect');
+    const sessions = getAllSessionsList();
+
+    if (sessions.length === 0) {
+      sel.innerHTML = `<option value="">Keine Sessions vorhanden</option>`;
+      document.getElementById('reminderText').value = '';
+      return;
+    }
+
+    if (!sessions.some(s => s.code === appState.reminderSession)) {
+      appState.reminderSession = sessions[0].code;
+    }
+
+    sel.innerHTML = sessions.map(s => {
+      const openCnt = s.matches.filter(m => m.status === 'open').length;
+      const startPart = s.shortStart ? ` • ${s.shortStart}` : '';
+      return `<option value="${s.code}" ${s.code === appState.reminderSession ? 'selected' : ''}>${s.code}${startPart} • ${openCnt} offen</option>`;
+    }).join('');
+
+    const currentSess = sessions.find(s => s.code === appState.reminderSession);
+    const openCnt = currentSess ? currentSess.matches.filter(m => m.status === 'open').length : 0;
+    const lockBtn = document.getElementById('btnLockReminderSession');
+    lockBtn.textContent = `🔒 Auswahl sperren (${openCnt})`;
+    lockBtn.disabled = openCnt === 0;
+
+    document.getElementById('reminderText').value = buildReminderTextForSession(currentSess);
+  }
+
+  document.getElementById('reminderSessionSelect').onchange = (e) => {
+    appState.reminderSession = e.target.value;
+    renderReminderSection();
+  };
+
+  document.getElementById('btnCopyReminder').onclick = async () => {
+    const txt = document.getElementById('reminderText').value;
+    if (!txt) return;
+    try {
+      await navigator.clipboard.writeText(txt);
+      showToast('WhatsApp-Reminder kopiert!');
+    } catch {
+      const ta = document.getElementById('reminderText');
+      ta.select();
+      document.execCommand('copy');
+      showToast('WhatsApp-Reminder kopiert!');
+    }
+  };
+
+  document.getElementById('btnLockReminderSession').onclick = async () => {
+    if (!appState.reminderSession) return;
+    await window.toggleSession(appState.reminderSession, true);
+  };
+
+  /* ================= SESSIONS SCHNELL SPERREN ================= */
   function renderSessions() {
     const grid = document.getElementById('sessionGrid');
-    const map = new Map();
-
-    SESSION_GUIDE_R1.forEach(s => {
-      map.set(s.code, { code: s.code, fallbackShort: s.short, matches: [] });
-    });
-
-    appState.matches.forEach(m => {
-      const code = getMatchSessionCode(m);
-      if (!code) return;
-      if (!map.has(code)) {
-        map.set(code, { code, fallbackShort: '', matches: [] });
-      }
-      map.get(code).matches.push(m);
-    });
-
-    const sessions = [...map.values()].sort((a, b) => getSessionNumber(a.code) - getSessionNumber(b.code));
+    const sessions = getAllSessionsList();
 
     grid.innerHTML = sessions.map(s => {
       const totalCnt = s.matches.length;
@@ -1293,7 +1484,6 @@
       const lockedCnt = s.matches.filter(m => m.status === 'locked').length;
       const allClosed = totalCnt > 0 && openCnt === 0;
       const shouldLock = !allClosed;
-      const labelText = buildSessionLabel(s.code, s.matches, s.fallbackShort);
 
       let statusText = `${openCnt}/${totalCnt} offen`;
       let statusColor = '#fbbf24';
@@ -1307,7 +1497,7 @@
 
       return `
         <button type="button" class="session-btn ${allClosed ? 'all-closed' : ''} ${lockedCnt > 0 ? 'has-locked' : ''}" onclick="toggleSession('${s.code}', ${shouldLock})">
-          <span><b>${s.code}</b> • ${labelText}</span>
+          <span><b>${s.code}</b> • ${s.rangeText}</span>
           <span style="color:${statusColor}; white-space:nowrap;">${statusText}</span>
         </button>
       `;
@@ -1334,6 +1524,7 @@
     await loadData();
   };
 
+  /* ================= 5 € BEZAHLSTATUS ================= */
   function renderPaidUsers() {
     const grid = document.getElementById('paidGrid');
     const summary = document.getElementById('potSummary');
