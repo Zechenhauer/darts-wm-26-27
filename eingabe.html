@@ -481,12 +481,12 @@
       white-space: nowrap;
     }
 
-    /* Runde 1 Statistik Box */
+    /* Runden-Statistik Box */
     .r1-stats-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: center;
+      align-items: stretch;
       gap: 10px;
       margin-bottom: 12px;
     }
@@ -498,6 +498,9 @@
       padding: 10px 12px;
       flex: 1;
       min-width: 240px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
     .r1-overall-line {
@@ -510,8 +513,22 @@
       margin-bottom: 6px;
     }
 
+    .r1-controls-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .r1-round-select {
+      width: auto;
+      min-width: 155px;
+      border-color: rgba(168, 85, 247, 0.45);
+    }
+
     .r1-sort-select {
-      max-width: 250px;
+      width: auto;
+      min-width: 225px;
       border-color: rgba(168, 85, 247, 0.45);
     }
 
@@ -954,22 +971,33 @@
       <div class="user-tip-list" id="userTipList"></div>
     </section>
 
-    <!-- 3. STATISTIK RUNDE 1 – GETIPPTE SPIELE IN % -->
+    <!-- 3. STATISTIK PRO RUNDE – GETIPPTE SPIELE IN % -->
     <section class="card card-purple-tint">
       <div class="card-title" style="color:#d8b4fe;">
-        <span>📈 Statistik 1. Runde – getippte Spiele in %</span>
+        <span id="statsRoundTitle">📈 Statistik – getippte Spiele in %</span>
       </div>
       <p class="card-sub">
-        Zeigt für die Spiele der 1. Runde, wie viel Prozent der Mitspieler bereits einen Tipp abgegeben haben.
+        Wechselt automatisch auf die aktive Turnierrunde. Zeigt für jedes angesetzte Spiel der gewählten Runde, wie viel Prozent der Mitspieler bereits getippt haben.
       </p>
 
       <div class="r1-stats-top">
         <div class="r1-overall-box" id="r1OverallBox"></div>
-        <select id="r1SortSelect" class="r1-sort-select">
-          <option value="pct_asc">Wenigste Tipps zuerst (%)</option>
-          <option value="pct_desc">Meiste Tipps zuerst (%)</option>
-          <option value="schedule">Nach Session & Anwurfzeit</option>
-        </select>
+        <div class="r1-controls-stack">
+          <select id="statsRoundSelect" class="r1-round-select">
+            <option value="1">Runde 1</option>
+            <option value="2">Runde 2</option>
+            <option value="3">Runde 3</option>
+            <option value="4">Achtelfinale</option>
+            <option value="5">Viertelfinale</option>
+            <option value="6">Halbfinale</option>
+            <option value="7">Finale</option>
+          </select>
+          <select id="r1SortSelect" class="r1-sort-select">
+            <option value="pct_asc">Wenigste Tipps zuerst (%)</option>
+            <option value="pct_desc">Meiste Tipps zuerst (%)</option>
+            <option value="schedule">Nach Session & Anwurfzeit</option>
+          </select>
+        </div>
       </div>
 
       <div class="r1-match-list" id="r1MatchList"></div>
@@ -1023,6 +1051,16 @@
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   const ADMIN_PIN = '1919';
+
+  const ROUND_NAMES = {
+    1: 'Runde 1',
+    2: 'Runde 2',
+    3: 'Runde 3',
+    4: 'Achtelfinale',
+    5: 'Viertelfinale',
+    6: 'Halbfinale',
+    7: 'Finale'
+  };
 
   const ROUND1_SCHEDULE = [
     { session: "S1", p1: "Joe Cullen", p2: "Tommy Morris", ts: "2026-12-11T20:15:00", label: "Fr, 11.12. • 20:15 Uhr (S1)", o1: "2,30", o2: "1,60" },
@@ -1143,6 +1181,7 @@
     users: [],
     predictions: [],
     selectedRound: 1,
+    statsRound: 1,
     selectedSession: 'all',
     statusFilter: 'active',
     selectedMatchId: '',
@@ -1394,7 +1433,9 @@
       for (let r = 1; r <= 7; r++) {
         if (appState.matches.some(m => m.round === r && m.status !== 'finished')) {
           appState.selectedRound = r;
+          appState.statsRound = r;
           document.getElementById('roundSelect').value = String(r);
+          document.getElementById('statsRoundSelect').value = String(r);
           break;
         }
       }
@@ -1408,7 +1449,7 @@
     renderSessionFilterOptions();
     renderMatchDropdown();
     renderUserTipOverview();
-    renderRound1Stats();
+    renderRoundStats();
     renderReminderSection();
     renderSessions();
     renderPaidUsers();
@@ -1538,8 +1579,11 @@
   document.getElementById('roundSelect').onchange = (e) => {
     appState.selectedRound = parseInt(e.target.value, 10);
     appState.selectedSession = 'all';
+    appState.statsRound = appState.selectedRound;
+    document.getElementById('statsRoundSelect').value = String(appState.statsRound);
     renderSessionFilterOptions();
     renderMatchDropdown();
+    renderRoundStats();
     if (appState.tipScope === 'round_active') {
       renderUserTipOverview();
     }
@@ -1855,12 +1899,19 @@
     renderUserTipOverview();
   };
 
-  /* ================= STATISTIK RUNDE 1 – GETIPPTE SPIELE IN % ================= */
-  function renderRound1Stats() {
+  /* ================= STATISTIK PRO RUNDE – GETIPPTE SPIELE IN % ================= */
+  function renderRoundStats() {
+    const titleEl = document.getElementById('statsRoundTitle');
     const overallBox = document.getElementById('r1OverallBox');
     const listEl = document.getElementById('r1MatchList');
 
-    const r1Matches = appState.matches.filter(m => m.round === 1);
+    const rNum = appState.statsRound || 1;
+    const rLabel = ROUND_NAMES[rNum] || `Runde ${rNum}`;
+    titleEl.textContent = `📈 Statistik ${rLabel} – getippte Spiele in %`;
+
+    const allRoundMatches = appState.matches.filter(m => m.round === rNum);
+    const readyMatches = allRoundMatches.filter(m => (m.player1 || '').trim() && (m.player2 || '').trim());
+    const targetMatches = readyMatches.length > 0 ? readyMatches : allRoundMatches;
     const totalUsers = appState.users.length;
 
     const predSet = new Set(
@@ -1869,7 +1920,7 @@
         .map(p => `${p.match_id}|${p.user_id}`)
     );
 
-    const matchStats = r1Matches.map(m => {
+    const matchStats = targetMatches.map(m => {
       let tippedUsers = 0;
       appState.users.forEach(u => {
         if (predSet.has(`${m.id}|${u.id}`)) tippedUsers++;
@@ -1883,13 +1934,13 @@
       };
     });
 
-    const totalPossible = r1Matches.length * totalUsers;
+    const totalPossible = targetMatches.length * totalUsers;
     const totalActual = matchStats.reduce((acc, x) => acc + x.tippedUsers, 0);
     const overallPct = totalPossible > 0 ? Math.round((totalActual / totalPossible) * 100) : 0;
 
     overallBox.innerHTML = `
       <div class="r1-overall-line">
-        <span style="color:#e9d5ff;">Gesamt Runde 1 (${r1Matches.length} Spiele × ${totalUsers} Mitspieler)</span>
+        <span style="color:#e9d5ff;">Gesamt ${rLabel} (${targetMatches.length} Spiele × ${totalUsers} Mitspieler)</span>
         <span style="color:#d8b4fe;">${totalActual} / ${totalPossible} (${overallPct}%)</span>
       </div>
       <div class="progress-track">
@@ -1910,13 +1961,13 @@
     });
 
     if (sorted.length === 0) {
-      listEl.innerHTML = `<div style="font-size:12px; color:var(--muted);">Keine Spiele der 1. Runde gefunden.</div>`;
+      listEl.innerHTML = `<div style="font-size:12px; color:var(--muted);">Noch keine Spiele für ${rLabel} vorhanden.</div>`;
       return;
     }
 
     listEl.innerHTML = sorted.map(item => {
       const { match: m, tippedUsers, totalUsers: tUsers, pct } = item;
-      const sCode = getMatchSessionCode(m) || 'R1';
+      const sCode = getMatchSessionCode(m) || `R${rNum}`;
       const tTxt = getKickoffTimeText(m);
       const dTxt = getKickoffDateText(m);
       const timeInfo = [dTxt, tTxt ? `${tTxt} Uhr` : ''].filter(Boolean).join(' ');
@@ -1942,9 +1993,14 @@
     }).join('');
   }
 
+  document.getElementById('statsRoundSelect').onchange = (e) => {
+    appState.statsRound = parseInt(e.target.value, 10);
+    renderRoundStats();
+  };
+
   document.getElementById('r1SortSelect').onchange = (e) => {
     appState.r1Sort = e.target.value;
-    renderRound1Stats();
+    renderRoundStats();
   };
 
   /* ================= WHATSAPP-TIPP-REMINDER PRO SESSION ================= */
