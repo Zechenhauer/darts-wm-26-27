@@ -1960,7 +1960,7 @@
       </div>
       <div class="info-step">
         <strong>5. 🏅 Session- & Rundensiege</strong>
-        Wer in einer Session (<b>S1–S36</b>) oder Runde (<b>R1–Finale</b>) die meisten Punkte holt, erhält einen <b>🏅 Orden</b> (bei Gleichstand zählen zuerst exakte Tipps). Die Spalte <b>„🏅 Siege“</b> zählt alle Orden zusammen.
+        Wer in einer abgeschlossenen Session (<b>S1–S36</b>) oder Runde (<b>R1–Finale</b>) die meisten Punkte holt, erhält einen <b>🏅 Orden</b> (bei Gleichstand zählen zuerst exakte Tipps). Die Spalte <b>„🏅 Siege“</b> zählt alle Orden zusammen.
       </div>
     </div>
   </div>
@@ -2260,7 +2260,7 @@
   <section class="awards-card" id="awardsCard">
     <div class="awards-header">
       <h3>🏅 Session- & Runden-Auszeichnungen</h3>
-      <span class="awards-sub">Gleichstand: zuerst exakte Tipps im Abschnitt</span>
+      <span class="awards-sub">Orden nur nach Abschluss aller Spiele • Gleichstand: exakte Tipps</span>
     </div>
 
     <!-- OPTION 2 (UNTEN): SESSION-WERTUNG DROPDOWN -->
@@ -3594,12 +3594,17 @@
     if (selCode) {
       const sessMeta = catalog.find(s => s.code === selCode);
       const games = getSessionGamesForInspector(selCode);
-      const gameCount = games.length;
-      const res = evaluateSliceWinners(games.filter(g => !g._isPreview));
+      const realGames = games.filter(g => !g._isPreview);
+      const gameCount = realGames.length > 0 ? realGames.length : games.length;
+      const finishedCount = realGames.filter(g => g.status === 'finished').length;
+      const res = evaluateSliceWinners(realGames);
 
-      const winnerSummary = res.status === 'won'
-        ? `<span class="award-col-pill">🏅 Führend / Sieger: ${res.winners.map(w => w.name).join(' & ')} (${res.points} Pkt)</span>`
-        : `<span style="color:var(--muted);">Diese ${gameCount} ${gameCount === 1 ? 'Partie zählt' : 'Spiele zählen'} zusammen für den <b>${selCode}-Orden</b>.</span>`;
+      let winnerSummary = '';
+      if (res.status === 'won') {
+        winnerSummary = `<span class="award-col-pill">🏅 Session-Sieger (${selCode}): ${res.winners.map(w => w.name).join(' & ')} (${res.points} Pkt)</span>`;
+      } else {
+        winnerSummary = `<span style="color:var(--muted);">Stand: <b>${finishedCount} / ${gameCount}</b> Spiele beendet – den <b>${selCode}-Orden</b> gibt es erst, wenn <b>alle ${gameCount}</b> Spiele der Session beendet sind.</span>`;
+      }
 
       const filterBtnHtml = placement === 'top'
         ? `<button type="button" class="btn ${state.filterBySelectedSession ? '' : 'btn-outline'}" style="padding:5px 10px; font-size:11px;" onclick="toggleSessionListFilter()">
@@ -3812,9 +3817,22 @@
   }
 
   function evaluateSliceWinners(sliceMatches) {
-    const finishedInSlice = sliceMatches.filter(m => m.status === 'finished');
-    if (finishedInSlice.length === 0 || state.users.length === 0) {
-      return { status: 'pending', winners: [], points: 0, exact: 0 };
+    const validMatches = (sliceMatches || []).filter(m => m && !m._isPreview);
+    if (validMatches.length === 0 || state.users.length === 0) {
+      return { status: 'pending', winners: [], points: 0, exact: 0, finishedCount: 0, totalCount: validMatches.length };
+    }
+
+    const finishedInSlice = validMatches.filter(m => m.status === 'finished');
+    // Ein Session- oder Runden-Orden wird erst vergeben, wenn ALLE Spiele des Abschnitts beendet sind.
+    if (finishedInSlice.length < validMatches.length) {
+      return {
+        status: 'pending',
+        winners: [],
+        points: 0,
+        exact: 0,
+        finishedCount: finishedInSlice.length,
+        totalCount: validMatches.length
+      };
     }
 
     const stats = state.users.map(u => {
@@ -3835,7 +3853,14 @@
 
     const best = [...stats].sort((a, b) => b.pts - a.pts || b.exact - a.exact)[0];
     if (!best || best.pts <= 0) {
-      return { status: 'pending', winners: [], points: 0, exact: 0 };
+      return {
+        status: 'pending',
+        winners: [],
+        points: 0,
+        exact: 0,
+        finishedCount: finishedInSlice.length,
+        totalCount: validMatches.length
+      };
     }
 
     const winners = stats.filter(s => s.pts === best.pts && s.exact === best.exact);
@@ -3843,7 +3868,9 @@
       status: 'won',
       winners,
       points: best.pts,
-      exact: best.exact
+      exact: best.exact,
+      finishedCount: finishedInSlice.length,
+      totalCount: validMatches.length
     };
   }
 
@@ -3877,13 +3904,16 @@
     const isSelected = state.selectedSessionInspect === sess.code;
 
     if (res.status !== 'won') {
+      const progressHint = sess.matches.length > 0
+        ? ` (${res.finishedCount}/${res.totalCount} beendet)`
+        : '';
       return `
         <div class="award-tile ${isSelected ? 'selected-sess' : ''}" onclick="onSessionInspectorChange('${sess.code}')">
           <div class="award-tile-top">
             <span>${sess.code} <span class="award-tile-games">• ${gameLabel}</span></span>
             <span class="award-tile-time">${escapeAttr(sess.short)}</span>
           </div>
-          <div class="award-tile-pending">Noch kein Sieger • Spiele ansehen ▾</div>
+          <div class="award-tile-pending">Noch kein Sieger${progressHint} • Spiele ansehen ▾</div>
         </div>
       `;
     }
@@ -3927,13 +3957,16 @@
       const res = evaluateSliceWinners(rMatches);
 
       if (res.status !== 'won') {
+        const progressHint = rMatches.length > 0
+          ? ` (${res.finishedCount}/${res.totalCount} beendet)`
+          : '';
         return `
           <div class="award-tile" style="cursor:default;">
             <div class="award-tile-top">
               <span>${rm.title}</span>
               <span class="award-tile-time">${rm.sub}</span>
             </div>
-            <div class="award-tile-pending">Noch kein Sieger</div>
+            <div class="award-tile-pending">Noch kein Sieger${progressHint}</div>
           </div>
         `;
       }
@@ -4752,13 +4785,21 @@
       }
     }
 
-    const { error } = await sb.from('wm_matches').upsert(rows);
+    const { error } = await sb.from('wm_matches').upsert(rows, { onConflict: 'id', ignoreDuplicates: true });
     if (error) {
-      alert('Fehler beim Initialisieren: ' + error.message);
-    } else {
-      alert('Alle 127 WM-Spiele inklusive Anwurfzeiten wurden gespeichert!');
-      await loadAllData();
+      alert('Fehler beim Anlegen: ' + error.message);
+      return;
     }
+
+    for (const r1 of rows.filter(x => x.round === 1)) {
+      await sb.from('wm_matches')
+        .update({ match_date: r1.match_date })
+        .eq('id', r1.id)
+        .is('match_date', null);
+    }
+
+    alert('Alle 127 WM-Spiele inklusive Datum & Uhrzeiten sind bereit!');
+    await loadAllData();
   };
 
   document.getElementById('btnLockRound1').onclick = async () => {
@@ -4767,186 +4808,167 @@
     await loadAllData();
   };
 
-  function renderAdminView() {
+  function renderAdminMatches() {
     renderAdminReminderBox();
     renderAdminPaidList();
     renderAdminSessionLocks();
+
     const grid = document.getElementById('adminMatchesGrid');
-    const filtered = [...state.matches.filter(m => m.round === state.adminRound)]
-      .sort((a, b) => getMatchTimestamp(a) - getMatchTimestamp(b) || a.match_order - b.match_order);
+    const list = getSortedRoundMatches(state.adminRound);
     const maxSets = getSetsToWin(state.adminRound);
 
-    grid.innerHTML = filtered.map(m => {
-      const currentDate = getMatchDisplayDate(m);
+    const allKnownPlayers = [];
+    ROUND1_DRAW.forEach(m => { allKnownPlayers.push(m.p1, m.p2); });
+    state.matches.forEach(m => {
+      if (m.player1) allKnownPlayers.push(canonPlayerName(m.player1));
+      if (m.player2) allKnownPlayers.push(canonPlayerName(m.player2));
+    });
+    const uniquePlayers = [...new Set(allKnownPlayers)].sort((a, b) => a.localeCompare(b, 'de'));
+
+    grid.innerHTML = list.map(m => {
+      const dateStr = getMatchDisplayDate(m);
       const { o1, o2 } = getMatchOdds(m);
-      const statsVal = getRawStatsValue(m);
+      const rawStats = getRawStatsValue(m);
+      const statsUrl = getMatchStatsImage(m);
+
+      const playerOpts = (currentVal) => {
+        const canonCurr = canonPlayerName(currentVal || '');
+        const hasCurr = canonCurr && uniquePlayers.some(p => samePlayer(p, canonCurr));
+        const extraOpt = (!hasCurr && canonCurr)
+          ? `<option value="${escapeAttr(canonCurr)}" selected>${escapeAttr(canonCurr)}</option>`
+          : '';
+        return `<option value="">-- Offen / TBD --</option>` + extraOpt + uniquePlayers
+          .map(p => `<option value="${escapeAttr(p)}" ${samePlayer(p, canonCurr) ? 'selected' : ''}>${escapeAttr(p)}</option>`)
+          .join('');
+      };
+
+      const statsPreviewBtn = statsUrl
+        ? `<button type="button" class="stats-open-btn" onclick="openMatchStatsModal(event, '${escapeAttr(m.id)}')">📊 Vorschau</button>`
+        : '';
 
       return `
-        <div class="match-card ${isGermanMatch(m) ? 'german-highlight' : ''}">
+        <div class="match-card">
           <div class="match-meta">
-            <span>${m.id} • Status: <b>${m.status}</b></span>
-            <button class="btn btn-outline" style="padding:3px 8px; font-size:10px;" onclick="toggleLock('${m.id}', '${m.status}')">
-              ${m.status === 'open' ? '🔒 Sperren' : '🔓 Öffnen'}
-            </button>
+            <span><b>${m.id}</b> (Baum #${m.match_order}) • First to ${maxSets}</span>
+            <span>Status: <b>${m.status}</b></span>
           </div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <input type="text" id="ad_${m.id}" value="${escapeAttr(currentDate)}" placeholder="z.B. So, 20.12. • 13:45 Uhr (S17)" style="flex:1; padding:6px 8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:#7dd3fc; font-size:11px; font-weight:700;" />
-            <button class="btn btn-outline" style="padding:6px 9px; font-size:10px;" onclick="saveAdminDate('${m.id}')">Termin</button>
+
+          <div style="display:flex; flex-direction:column; gap:6px; background:rgba(9,13,22,0.55); padding:8px; border-radius:9px; border:1px solid rgba(255,255,255,0.06);">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span style="font-size:11px; color:var(--muted); min-width:58px;">Spieler 1:</span>
+              <select id="ap1_${m.id}" style="flex:1; min-width:165px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:7px; padding:5px 8px; font-size:12px;">
+                ${playerOpts(m.player1)}
+              </select>
+              <input type="number" min="0" max="${maxSets}" id="as1_${m.id}" value="${m.score1 ?? ''}" placeholder="Sätze" style="width:54px; padding:5px; border-radius:7px; border:1px solid var(--border); background:var(--bg); color:var(--text); text-align:center; font-weight:800;" />
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span style="font-size:11px; color:var(--muted); min-width:58px;">Spieler 2:</span>
+              <select id="ap2_${m.id}" style="flex:1; min-width:165px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:7px; padding:5px 8px; font-size:12px;">
+                ${playerOpts(m.player2)}
+              </select>
+              <input type="number" min="0" max="${maxSets}" id="as2_${m.id}" value="${m.score2 ?? ''}" placeholder="Sätze" style="width:54px; padding:5px; border-radius:7px; border:1px solid var(--border); background:var(--bg); color:var(--text); text-align:center; font-weight:800;" />
+            </div>
           </div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <span style="font-size:10.5px; color:#fda4af; font-weight:800; min-width:54px;">Quoten:</span>
-            <input type="text" id="ao1_${m.id}" value="${escapeAttr(o1)}" placeholder="Quote 1" style="width:68px; padding:5px 7px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:11px; font-weight:700; text-align:center;" />
-            <input type="text" id="ao2_${m.id}" value="${escapeAttr(o2)}" placeholder="Quote 2" style="width:68px; padding:5px 7px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:11px; font-weight:700; text-align:center;" />
-            <button class="btn btn-outline" style="padding:5px 9px; font-size:10px;" onclick="saveAdminOdds('${m.id}')">Quote</button>
+
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span style="font-size:11px; color:var(--muted); min-width:58px;">Termin:</span>
+            <input type="text" id="adate_${m.id}" value="${escapeAttr(dateStr)}" placeholder="z. B. So, 20.12. • 20:15 Uhr (S17)" style="flex:1; min-width:180px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:7px; padding:5px 8px; font-size:11.5px;" />
           </div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <span style="font-size:10.5px; color:#7dd3fc; font-weight:800; min-width:54px;">Statistik:</span>
-            <input type="text" id="astats_${m.id}" value="${escapeAttr(statsVal)}" placeholder="Dateiname in stats/ (z.B. r1-01.png)" style="flex:1; padding:5px 8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:11px;" />
-            <button class="btn btn-outline" style="padding:5px 9px; font-size:10px;" onclick="saveAdminStatsImage('${m.id}')">Bild</button>
+
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span style="font-size:11px; color:#fda4af; min-width:58px; font-weight:700;">Quoten:</span>
+            <input type="text" id="ao1_${m.id}" value="${escapeAttr(o1)}" placeholder="Quote 1" style="width:74px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:7px; padding:5px 7px; font-size:11.5px; text-align:center;" />
+            <span style="color:var(--muted); font-size:11px;">/</span>
+            <input type="text" id="ao2_${m.id}" value="${escapeAttr(o2)}" placeholder="Quote 2" style="width:74px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:7px; padding:5px 7px; font-size:11.5px; text-align:center;" />
           </div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <input type="text" id="ap1_${m.id}" value="${escapeAttr(m.player1 || '')}" placeholder="Spieler 1" style="flex:1; padding:6px 8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px;" />
-            <input type="number" id="as1_${m.id}" value="${m.score1 ?? ''}" min="0" max="${maxSets}" style="width:44px; padding:6px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); text-align:center; font-weight:800;" />
+
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span style="font-size:11px; color:#7dd3fc; min-width:58px; font-weight:700;">Statistik:</span>
+            <input type="text" id="astats_${m.id}" value="${escapeAttr(rawStats)}" placeholder="z. B. cullen-morris.png (Ordner stats/)" style="flex:1; min-width:150px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:7px; padding:5px 8px; font-size:11.5px;" />
+            ${statsPreviewBtn}
           </div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <input type="text" id="ap2_${m.id}" value="${escapeAttr(m.player2 || '')}" placeholder="Spieler 2" style="flex:1; padding:6px 8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12px;" />
-            <input type="number" id="as2_${m.id}" value="${m.score2 ?? ''}" min="0" max="${maxSets}" style="width:44px; padding:6px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); text-align:center; font-weight:800;" />
+
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn" onclick="adminSaveMatch('${m.id}', ${maxSets}, false)">Speichern</button>
+            <button class="btn" style="background:var(--green); border-color:var(--green); color:#090d16;" onclick="adminSaveMatch('${m.id}', ${maxSets}, true)">Ergebnis werten & Sieger weiter</button>
+            <button class="btn btn-outline" onclick="adminToggleLock('${m.id}', '${m.status}')">${m.status === 'locked' ? 'Entsperren' : 'Sperren'}</button>
           </div>
-          <button class="btn" onclick="saveAdminMatch('${m.id}', ${maxSets})">Ergebnis speichern & Sieger weiterleiten</button>
         </div>
       `;
     }).join('');
   }
 
-  window.saveAdminDate = async (matchId) => {
+  window.adminToggleLock = async (matchId, currentStatus) => {
     if (!state.adminUnlocked) return;
-    const newDate = document.getElementById(`ad_${matchId}`).value.trim();
-    const { error } = await sb.from('wm_matches').update({ match_date: newDate || null }).eq('id', matchId);
-    if (error) {
-      alert('Fehler beim Speichern des Termins: ' + error.message);
-      return;
-    }
-    await loadAllData();
-  };
-
-  window.saveAdminOdds = async (matchId) => {
-    if (!state.adminUnlocked) return;
-    const o1 = normalizeOddString(document.getElementById(`ao1_${matchId}`).value);
-    const o2 = normalizeOddString(document.getElementById(`ao2_${matchId}`).value);
-
-    if (o1 || o2) {
-      state.localOdds[matchId] = { o1, o2 };
-    } else {
-      delete state.localOdds[matchId];
-    }
-    localStorage.setItem('wm_tipico_odds', JSON.stringify(state.localOdds));
-
-    const { error } = await sb.from('wm_matches').update({
-      odds1: o1 || null,
-      odds2: o2 || null
-    }).eq('id', matchId);
-
-    if (error) {
-      console.warn('Supabase odds update info:', error.message);
-      alert('Quote lokal gespeichert (Hinweis DB: ' + error.message + ').');
-    } else {
-      alert('Tipico-Quoten gespeichert!');
-    }
-    await loadAllData();
-  };
-
-  window.saveAdminStatsImage = async (matchId) => {
-    if (!state.adminUnlocked) return;
-    const rawVal = document.getElementById(`astats_${matchId}`).value.trim();
-
-    if (rawVal) {
-      state.statsImages[matchId] = rawVal;
-    } else {
-      delete state.statsImages[matchId];
-    }
-    localStorage.setItem('wm_stats_images', JSON.stringify(state.statsImages));
-
-    const { error } = await sb.from('wm_matches').update({
-      stats_image: rawVal || null
-    }).eq('id', matchId);
-
-    if (error) {
-      console.warn('Supabase stats_image update:', error.message);
-      alert('Statistikbild lokal gespeichert (Hinweis DB: ' + error.message + ').');
-    } else {
-      alert(rawVal ? 'Statistikbild in Datenbank gespeichert!' : 'Statistikbild entfernt!');
-    }
-    await loadAllData();
-  };
-
-  window.toggleLock = async (matchId, currentStatus) => {
-    if (!state.adminUnlocked) return;
-    const nextStatus = currentStatus === 'open' ? 'locked' : 'open';
+    const nextStatus = currentStatus === 'locked' ? 'open' : 'locked';
     await sb.from('wm_matches').update({ status: nextStatus }).eq('id', matchId);
     await loadAllData();
   };
 
-  window.saveAdminMatch = async (matchId, maxSets) => {
+  window.adminSaveMatch = async (matchId, maxSets, finalize) => {
     if (!state.adminUnlocked) return;
-    const p1Raw = document.getElementById(`ap1_${matchId}`).value.trim() || null;
-    const p2Raw = document.getElementById(`ap2_${matchId}`).value.trim() || null;
-    const p1 = p1Raw ? canonPlayerName(p1Raw) : null;
-    const p2 = p2Raw ? canonPlayerName(p2Raw) : null;
-    const s1Val = document.getElementById(`as1_${matchId}`).value;
-    const s2Val = document.getElementById(`as2_${matchId}`).value;
-    const dVal = document.getElementById(`ad_${matchId}`).value.trim();
-    const o1 = normalizeOddString(document.getElementById(`ao1_${matchId}`).value);
-    const o2 = normalizeOddString(document.getElementById(`ao2_${matchId}`).value);
-    const statsVal = document.getElementById(`astats_${matchId}`).value.trim();
+    const m = state.matches.find(x => x.id === matchId);
+    if (!m) return;
 
-    if (o1 || o2) {
-      state.localOdds[matchId] = { o1, o2 };
+    const selP1 = document.getElementById(`ap1_${matchId}`);
+    const selP2 = document.getElementById(`ap2_${matchId}`);
+    const p1Val = selP1 ? (selP1.value.trim() || null) : m.player1;
+    const p2Val = selP2 ? (selP2.value.trim() || null) : m.player2;
+
+    const s1Raw = document.getElementById(`as1_${matchId}`).value;
+    const s2Raw = document.getElementById(`as2_${matchId}`).value;
+    const s1 = s1Raw === '' ? null : parseInt(s1Raw, 10);
+    const s2 = s2Raw === '' ? null : parseInt(s2Raw, 10);
+    const dateVal = document.getElementById(`adate_${matchId}`).value.trim();
+
+    const o1Input = document.getElementById(`ao1_${matchId}`);
+    const o2Input = document.getElementById(`ao2_${matchId}`);
+    const o1Norm = o1Input ? normalizeOddString(o1Input.value) : '';
+    const o2Norm = o2Input ? normalizeOddString(o2Input.value) : '';
+
+    if (o1Norm || o2Norm) {
+      state.localOdds[matchId] = { o1: o1Norm, o2: o2Norm };
     } else {
       delete state.localOdds[matchId];
     }
     localStorage.setItem('wm_tipico_odds', JSON.stringify(state.localOdds));
 
-    if (statsVal) {
-      state.statsImages[matchId] = statsVal;
+    const statsInput = document.getElementById(`astats_${matchId}`);
+    const rawStatsVal = statsInput ? statsInput.value.trim() : '';
+    const cleanStatsVal = rawStatsVal.toLowerCase().startsWith('z.b.') ? '' : rawStatsVal;
+
+    if (cleanStatsVal) {
+      state.statsImages[matchId] = cleanStatsVal;
     } else {
       delete state.statsImages[matchId];
     }
     localStorage.setItem('wm_stats_images', JSON.stringify(state.statsImages));
 
-    const s1 = s1Val === '' ? null : parseInt(s1Val, 10);
-    const s2 = s2Val === '' ? null : parseInt(s2Val, 10);
-
-    let status = 'open';
-    let winner = null;
-    if (s1 !== null && s2 !== null && !isNaN(s1) && !isNaN(s2)) {
-      if (s1 === maxSets || s2 === maxSets) {
-        status = 'finished';
-        winner = s1 > s2 ? p1 : p2;
-      } else {
-        status = 'locked';
+    if (finalize) {
+      if (!p1Val || !p2Val) {
+        alert('Bitte beide Spieler für dieses Spiel auswählen.');
+        return;
+      }
+      if (s1 === null || s2 === null || (s1 !== maxSets && s2 !== maxSets) || s1 === s2) {
+        alert(`Zum Werten muss ein Spieler exakt ${maxSets} Sätze gewonnen haben (z. B. ${maxSets}:2).`);
+        return;
       }
     }
 
-    const currentMatch = state.matches.find(m => m.id === matchId);
-
-    const fullPayload = {
-      player1: p1,
-      player2: p2,
-      score1: isNaN(s1) ? null : s1,
-      score2: isNaN(s2) ? null : s2,
-      match_date: dVal || null,
-      odds1: o1 || null,
-      odds2: o2 || null,
-      stats_image: statsVal || null,
-      status
+    const updatePayload = {
+      player1: p1Val,
+      player2: p2Val,
+      score1: s1,
+      score2: s2,
+      match_date: dateVal || m.match_date,
+      stats_image: cleanStatsVal || null,
+      status: finalize ? 'finished' : m.status
     };
 
-    let { error } = await sb.from('wm_matches').update(fullPayload).eq('id', matchId);
-    if (error) {
-      delete fullPayload.odds1;
-      delete fullPayload.odds2;
-      delete fullPayload.stats_image;
-      const retry = await sb.from('wm_matches').update(fullPayload).eq('id', matchId);
+    let { error } = await sb.from('wm_matches').update(updatePayload).eq('id', matchId);
+    if (error && String(error.message || '').includes('stats_image')) {
+      const { stats_image, ...fallbackPayload } = updatePayload;
+      const retry = await sb.from('wm_matches').update(fallbackPayload).eq('id', matchId);
       error = retry.error;
     }
 
@@ -4955,30 +4977,21 @@
       return;
     }
 
-    if (status === 'finished' && winner && currentMatch && currentMatch.next_match_id) {
-      const slotField = currentMatch.next_slot === 1 ? 'player1' : 'player2';
-      await sb.from('wm_matches').update({ [slotField]: winner }).eq('id', currentMatch.next_match_id);
+    if (finalize && m.next_match_id && m.next_slot) {
+      const winner = s1 > s2 ? p1Val : p2Val;
+      const slotCol = m.next_slot === 1 ? 'player1' : 'player2';
+      await sb.from('wm_matches').update({ [slotCol]: winner }).eq('id', m.next_match_id);
     }
 
     await loadAllData();
   };
 
-  function renderAllViews() {
-    renderChatView();
-    renderSessionInspectors();
-    renderMatchesView();
-    renderBracketView();
-    renderLeaderboard();
-    if (state.adminUnlocked) {
-      renderAdminView();
-    }
-  }
-
-  function switchToTab(tabName) {
-    if (tabName === 'admin' && !state.adminUnlocked) {
-      const pin = prompt('Admin-PIN eingeben:');
-      if (pin !== ADMIN_PIN) {
-        alert('Falscher Admin-PIN!');
+  function switchToTab(tab) {
+    if (tab === 'admin' && !state.adminUnlocked) {
+      const enteredPin = prompt('Admin-Bereich: Bitte 4-stellige Admin-PIN eingeben:');
+      if (enteredPin === null) return;
+      if (enteredPin.trim() !== ADMIN_PIN) {
+        alert('Falsche Admin-PIN!');
         return;
       }
       state.adminUnlocked = true;
@@ -4986,59 +4999,73 @@
       updateAdminNavIcon();
     }
 
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tabName));
-    ['matches', 'bracket', 'leaderboard', 'admin'].forEach(t => {
-      document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
-    });
-    renderAllViews();
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.getElementById('view-matches').classList.toggle('hidden', tab !== 'matches');
+    document.getElementById('view-bracket').classList.toggle('hidden', tab !== 'bracket');
+    document.getElementById('view-leaderboard').classList.toggle('hidden', tab !== 'leaderboard');
+    document.getElementById('view-admin').classList.toggle('hidden', tab !== 'admin');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  document.querySelectorAll('.nav-item').forEach(item => {
-    item.onclick = () => switchToTab(item.dataset.tab);
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.onclick = () => switchToTab(btn.dataset.tab);
   });
 
-  document.querySelectorAll('#roundFilterBar .chip').forEach(chip => {
-    chip.onclick = () => {
+  document.querySelectorAll('#roundFilterBar .chip').forEach(ch => {
+    ch.onclick = () => {
       document.querySelectorAll('#roundFilterBar .chip').forEach(x => x.classList.remove('active'));
-      chip.classList.add('active');
-      state.selectedRound = parseInt(chip.dataset.round, 10);
+      ch.classList.add('active');
+      state.selectedRound = parseInt(ch.dataset.round, 10);
+      if (state.filterBySelectedSession && state.selectedSessionInspect) {
+        const catalog = getAllSessionsCatalog();
+        const entry = catalog.find(s => s.code === state.selectedSessionInspect);
+        if (!entry || entry.round !== state.selectedRound) {
+          state.filterBySelectedSession = false;
+          renderSessionInspectors();
+        }
+      }
       renderMatchesView();
     };
   });
 
-  document.querySelectorAll('#quickFilterBar .chip[data-qfilter]').forEach(chip => {
-    chip.onclick = () => {
+  document.querySelectorAll('#quickFilterBar .chip[data-qfilter]').forEach(ch => {
+    ch.onclick = () => {
       document.querySelectorAll('#quickFilterBar .chip[data-qfilter]').forEach(x => x.classList.remove('active'));
-      chip.classList.add('active');
-      state.quickFilter = chip.dataset.qfilter;
+      ch.classList.add('active');
+      state.quickFilter = ch.dataset.qfilter;
       renderMatchesView();
     };
   });
 
-  document.querySelectorAll('#bracketHalfBar .chip').forEach(chip => {
-    chip.onclick = () => {
+  document.querySelectorAll('#bracketHalfBar .chip').forEach(ch => {
+    ch.onclick = () => {
       document.querySelectorAll('#bracketHalfBar .chip').forEach(x => x.classList.remove('active'));
-      chip.classList.add('active');
-      state.bracketHalf = chip.dataset.half;
+      ch.classList.add('active');
+      state.bracketHalf = ch.dataset.half;
       renderBracketView();
     };
   });
 
-  document.querySelectorAll('#adminRoundBar .chip').forEach(chip => {
-    chip.onclick = () => {
+  document.querySelectorAll('#adminRoundBar .chip').forEach(ch => {
+    ch.onclick = () => {
       document.querySelectorAll('#adminRoundBar .chip').forEach(x => x.classList.remove('active'));
-      chip.classList.add('active');
-      state.adminRound = parseInt(chip.dataset.around, 10);
-      renderAdminView();
+      ch.classList.add('active');
+      state.adminRound = parseInt(ch.dataset.around, 10);
+      renderAdminMatches();
     };
   });
 
-  updateUserHeader();
-  updateAdminNavIcon();
-  populatePlayerSelects();
-  renderSessionInspectors();
-  renderAwardsSection();
+  function renderAllViews() {
+    renderSessionInspectors();
+    renderMatchesView();
+    renderBracketView();
+    renderLeaderboard();
+    renderChatView();
+    if (state.adminUnlocked) {
+      renderAdminMatches();
+    }
+  }
+
   loadAllData();
   setupRealtime();
 </script>
