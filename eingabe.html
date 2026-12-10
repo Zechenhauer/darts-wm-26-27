@@ -368,11 +368,11 @@
     }
 
     .user-tip-item.has-missing {
-      border-left: 3.5px solid var(--orange);
+      border-left: 3.5px solid #f59e0b;
     }
 
     .user-tip-item.all-done {
-      border-left: 3.5px solid var(--green);
+      border-left: 3.5px solid #22c55e;
     }
 
     .user-tip-header {
@@ -410,15 +410,20 @@
     }
 
     .progress-track {
+      width: 100%;
       flex: 1;
-      height: 7px;
-      background: rgba(148, 163, 184, 0.18);
+      height: 8px;
+      min-height: 8px;
+      flex-shrink: 0;
+      background: rgba(148, 163, 184, 0.24);
       border-radius: 999px;
       overflow: hidden;
     }
 
     .progress-fill {
+      display: block;
       height: 100%;
+      min-height: 8px;
       border-radius: 999px;
       transition: width 0.25s ease;
     }
@@ -520,13 +525,13 @@
     }
 
     .r1-match-card {
-      background: rgba(9, 13, 22, 0.62);
-      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(9, 13, 22, 0.68);
+      border: 1px solid rgba(148, 163, 184, 0.22);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 9px 11px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
 
     .r1-match-head {
@@ -1789,7 +1794,7 @@
         });
       }
 
-      const fillColor = isComplete ? 'var(--green)' : (pct >= 75 ? 'var(--gold-bright)' : 'var(--orange)');
+      const fillColor = isComplete ? '#22c55e' : (pct >= 75 ? '#facc15' : '#f59e0b');
       const badgeHtml = isComplete
         ? `<span class="badge badge-open">✅ Komplett</span>`
         : `<span class="badge badge-locked">⏳ ${missingCount} offen ${isExpanded ? '▲' : '▼'}</span>`;
@@ -1915,7 +1920,9 @@
       const tTxt = getKickoffTimeText(m);
       const dTxt = getKickoffDateText(m);
       const timeInfo = [dTxt, tTxt ? `${tTxt} Uhr` : ''].filter(Boolean).join(' ');
-      const barColor = pct === 100 ? 'var(--green)' : (pct >= 70 ? '#38bdf8' : (pct >= 40 ? 'var(--gold-bright)' : 'var(--orange)'));
+      const barColor = pct === 100
+        ? '#22c55e'
+        : (pct >= 70 ? '#38bdf8' : (pct >= 40 ? '#facc15' : '#f59e0b'));
 
       return `
         <div class="r1-match-card">
