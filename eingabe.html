@@ -137,6 +137,16 @@
       border-color: rgba(34, 197, 94, 0.42);
     }
 
+    .card-cyan-tint {
+      background: linear-gradient(180deg, rgba(16, 32, 52, 0.94) 0%, var(--bg-elevated) 100%);
+      border-color: rgba(56, 189, 248, 0.42);
+    }
+
+    .card-purple-tint {
+      background: linear-gradient(180deg, rgba(30, 22, 52, 0.94) 0%, var(--bg-elevated) 100%);
+      border-color: rgba(168, 85, 247, 0.42);
+    }
+
     .card-title {
       font-size: 15px;
       font-weight: 900;
@@ -225,6 +235,12 @@
     .btn:active { transform: scale(0.97); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 11.5px;
+      border-radius: 8px;
+    }
+
     .btn-outline {
       background: var(--surface-2);
       color: var(--text);
@@ -305,6 +321,236 @@
       background: #070b13;
       border-color: rgba(56, 189, 248, 0.35);
       color: #f1f5f9;
+    }
+
+    /* User Tip Status List */
+    .tip-stats-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tip-stats-toolbar select {
+      max-width: 340px;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .tip-summary-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .pill-stat {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(9, 13, 22, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .user-tip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .user-tip-item {
+      background: rgba(9, 13, 22, 0.62);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.15s ease;
+    }
+
+    .user-tip-item.has-missing {
+      border-left: 3.5px solid var(--orange);
+    }
+
+    .user-tip-item.all-done {
+      border-left: 3.5px solid var(--green);
+    }
+
+    .user-tip-header {
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .user-tip-header:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .user-tip-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 150px;
+    }
+
+    .user-tip-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 180px;
+      max-width: 340px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 7px;
+      background: rgba(148, 163, 184, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .user-tip-counts {
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      color: #cbd5e1;
+    }
+
+    .user-tip-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .user-missing-body {
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(6, 9, 16, 0.72);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .user-missing-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 2px;
+    }
+
+    .missing-match-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: rgba(21, 30, 48, 0.7);
+      border: 1px solid rgba(245, 158, 11, 0.22);
+    }
+
+    .missing-match-meta {
+      color: #7dd3fc;
+      font-weight: 800;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+
+    /* Runde 1 Statistik Box */
+    .r1-stats-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .r1-overall-box {
+      background: rgba(9, 13, 22, 0.65);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .r1-overall-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .r1-sort-select {
+      max-width: 250px;
+      border-color: rgba(168, 85, 247, 0.45);
+    }
+
+    .r1-match-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .r1-match-card {
+      background: rgba(9, 13, 22, 0.62);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .r1-match-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .r1-match-pct {
+      font-size: 11.5px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .r1-match-sub {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
     }
 
     /* Match Editor Box */
@@ -682,7 +928,49 @@
       </div>
     </section>
 
-    <!-- 2. WHATSAPP-TIPP-REMINDER PRO SESSION -->
+    <!-- 2. TIPP-STATUS PRO MITSPIELER -->
+    <section class="card card-cyan-tint">
+      <div class="card-title" style="color:#7dd3fc;">
+        <span>📊 Tipp-Übersicht & offene Spiele pro Mitspieler</span>
+      </div>
+      <p class="card-sub">
+        Zeigt für jeden Mitspieler, wie viele Spiele bereits getippt wurden und welche Partien noch fehlen. Klicke auf einen Spieler mit offenen Tipps, um die Spiele einzublenden und direkt für WhatsApp zu kopieren.
+      </p>
+
+      <div class="tip-stats-toolbar">
+        <select id="tipScopeSelect">
+          <option value="open_only">Nur noch offene Spiele (tippbar)</option>
+          <option value="round_active">Gewählte Turnierrunde (offen & gesperrt)</option>
+          <option value="all_scheduled">Alle bisher angesetzten Spiele (alle Runden)</option>
+        </select>
+        <div class="tip-summary-pills" id="tipSummaryPills"></div>
+      </div>
+
+      <div class="user-tip-list" id="userTipList"></div>
+    </section>
+
+    <!-- 3. STATISTIK RUNDE 1 – GETIPPTE SPIELE IN % -->
+    <section class="card card-purple-tint">
+      <div class="card-title" style="color:#d8b4fe;">
+        <span>📈 Statistik 1. Runde – getippte Spiele in %</span>
+      </div>
+      <p class="card-sub">
+        Zeigt für die Spiele der 1. Runde, wie viel Prozent der Mitspieler bereits einen Tipp abgegeben haben.
+      </p>
+
+      <div class="r1-stats-top">
+        <div class="r1-overall-box" id="r1OverallBox"></div>
+        <select id="r1SortSelect" class="r1-sort-select">
+          <option value="pct_asc">Wenigste Tipps zuerst (%)</option>
+          <option value="pct_desc">Meiste Tipps zuerst (%)</option>
+          <option value="schedule">Nach Session & Anwurfzeit</option>
+        </select>
+      </div>
+
+      <div class="r1-match-list" id="r1MatchList"></div>
+    </section>
+
+    <!-- 4. WHATSAPP-TIPP-REMINDER PRO SESSION -->
     <section class="card card-green-tint">
       <div class="card-title" style="color:#4ade80;">
         <span>📋 WhatsApp-Tipp-Reminder pro Session</span>
@@ -700,7 +988,7 @@
       <textarea id="reminderText" class="reminder-textarea" readonly></textarea>
     </section>
 
-    <!-- 3. SESSIONS SCHNELL SPERREN -->
+    <!-- 5. SESSIONS SCHNELL SPERREN -->
     <section class="card">
       <div class="card-title">
         <span>🔒 Sessions schnell sperren / öffnen</span>
@@ -709,7 +997,7 @@
       <div class="session-grid" id="sessionGrid"></div>
     </section>
 
-    <!-- 4. 5 € EINSATZ BEZAHLSTATUS -->
+    <!-- 6. 5 € EINSATZ BEZAHLSTATUS -->
     <section class="card">
       <div class="card-title">
         <span>💶 5 € Einsatz – Bezahlstatus</span>
@@ -853,7 +1141,11 @@
     selectedSession: 'all',
     statusFilter: 'active',
     selectedMatchId: '',
-    reminderSession: 'S1'
+    reminderSession: 'S1',
+    tipScope: 'open_only',
+    r1Sort: 'pct_asc',
+    expandedUserIds: new Set(),
+    userMissingCache: new Map()
   };
 
   function showToast(msg, isError = false) {
@@ -863,6 +1155,19 @@
     el.style.display = 'block';
     clearTimeout(el._timer);
     el._timer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+  }
+
+  async function copyTextToClipboard(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
   }
 
   function getSetsToWin(round) {
@@ -1097,6 +1402,8 @@
 
     renderSessionFilterOptions();
     renderMatchDropdown();
+    renderUserTipOverview();
+    renderRound1Stats();
     renderReminderSection();
     renderSessions();
     renderPaidUsers();
@@ -1228,6 +1535,9 @@
     appState.selectedSession = 'all';
     renderSessionFilterOptions();
     renderMatchDropdown();
+    if (appState.tipScope === 'round_active') {
+      renderUserTipOverview();
+    }
   };
 
   document.getElementById('sessionSelect').onchange = (e) => {
@@ -1362,6 +1672,274 @@
     await loadData();
   };
 
+  /* ================= TIPP-ÜBERSICHT & OFFENE SPIELE PRO MITSPIELER ================= */
+  function getTargetMatchesForTipOverview() {
+    const withPlayers = appState.matches.filter(m => (m.player1 || '').trim() && (m.player2 || '').trim());
+    let filtered = [];
+    if (appState.tipScope === 'open_only') {
+      filtered = withPlayers.filter(m => m.status === 'open');
+    } else if (appState.tipScope === 'round_active') {
+      filtered = withPlayers.filter(m => m.round === appState.selectedRound && m.status !== 'finished');
+    } else {
+      filtered = withPlayers;
+    }
+    return filtered.sort((a, b) => {
+      if (a.round !== b.round) return a.round - b.round;
+      return compareMatchesWithinSession(a, b);
+    });
+  }
+
+  function formatMissingMatchLine(m) {
+    const sCode = getMatchSessionCode(m) || `R${m.round}`;
+    const dTxt = getKickoffDateText(m);
+    const tTxt = getKickoffTimeText(m);
+    const timing = [dTxt, tTxt ? `${tTxt} Uhr` : ''].filter(Boolean).join(' ');
+    return {
+      matchTitle: `${m.player1 || 'TBD'} vs. ${m.player2 || 'TBD'}`,
+      metaLabel: `${sCode}${timing ? ` • ${timing}` : ''}`,
+      waLine: `- *${m.player1 || 'TBD'} vs. ${m.player2 || 'TBD'}* (${sCode}${timing ? `, ${timing}` : ''})`
+    };
+  }
+
+  function buildUserMissingWhatsAppText(userName, missingMatches) {
+    const lines = [
+      `🎯 *Darts WM Tippspiel – Offene Tipps für ${userName}*`,
+      `Dir fehlen noch *${missingMatches.length}* ${missingMatches.length === 1 ? 'Spiel' : 'Spiele'}:`,
+      ``
+    ];
+    missingMatches.forEach(m => {
+      lines.push(formatMissingMatchLine(m).waLine);
+    });
+    lines.push(``);
+    lines.push(`30 Minuten vor Session-Start wird gesperrt – gerne rechtzeitig eintragen! 🏆`);
+    return lines.join('\n');
+  }
+
+  window.copyUserMissingWhatsApp = async (event, userKey) => {
+    if (event) event.stopPropagation();
+    const cached = appState.userMissingCache.get(String(userKey));
+    if (!cached) return;
+    const text = buildUserMissingWhatsAppText(cached.userName, cached.missingMatches);
+    await copyTextToClipboard(text);
+    showToast(`Offene Spiele für ${cached.userName} (WhatsApp) kopiert!`);
+  };
+
+  function renderUserTipOverview() {
+    const listEl = document.getElementById('userTipList');
+    const pillsEl = document.getElementById('tipSummaryPills');
+    const targetMatches = getTargetMatchesForTipOverview();
+    const totalMatches = targetMatches.length;
+
+    appState.userMissingCache.clear();
+
+    const predSet = new Set(
+      appState.predictions
+        .filter(p => p.pred1 !== null && p.pred2 !== null)
+        .map(p => `${p.match_id}|${p.user_id}`)
+    );
+
+    const userStats = appState.users.map(u => {
+      const missingMatches = [];
+      let tippedCount = 0;
+      targetMatches.forEach(m => {
+        if (predSet.has(`${m.id}|${u.id}`)) {
+          tippedCount++;
+        } else {
+          missingMatches.push(m);
+        }
+      });
+      return {
+        user: u,
+        tippedCount,
+        missingMatches,
+        missingCount: missingMatches.length
+      };
+    });
+
+    userStats.sort((a, b) => {
+      if (a.missingCount !== b.missingCount) return b.missingCount - a.missingCount;
+      return a.user.name.localeCompare(b.user.name, 'de');
+    });
+
+    const completeUsersCount = userStats.filter(x => x.missingCount === 0).length;
+    const incompleteUsersCount = userStats.length - completeUsersCount;
+
+    pillsEl.innerHTML = `
+      <span class="pill-stat" style="color:#7dd3fc;">🎯 ${totalMatches} Spiele</span>
+      <span class="pill-stat" style="color:#4ade80;">✅ ${completeUsersCount} komplett</span>
+      <span class="pill-stat" style="color:#fbbf24;">⏳ ${incompleteUsersCount} offen</span>
+    `;
+
+    if (userStats.length === 0) {
+      listEl.innerHTML = `<div style="font-size:12.5px; color:var(--muted);">Keine Mitspieler gefunden.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = userStats.map(item => {
+      const { user, tippedCount, missingMatches, missingCount } = item;
+      const userKey = String(user.id);
+      const pct = totalMatches > 0 ? Math.round((tippedCount / totalMatches) * 100) : 100;
+      const isComplete = missingCount === 0;
+      const isExpanded = !isComplete && appState.expandedUserIds.has(userKey);
+
+      if (!isComplete) {
+        appState.userMissingCache.set(userKey, {
+          userName: user.name,
+          missingMatches
+        });
+      }
+
+      const fillColor = isComplete ? 'var(--green)' : (pct >= 75 ? 'var(--gold-bright)' : 'var(--orange)');
+      const badgeHtml = isComplete
+        ? `<span class="badge badge-open">✅ Komplett</span>`
+        : `<span class="badge badge-locked">⏳ ${missingCount} offen ${isExpanded ? '▲' : '▼'}</span>`;
+
+      const missingRowsHtml = isExpanded
+        ? `<div class="user-missing-body">
+            <div class="user-missing-toolbar">
+              <span style="font-size:11.5px; font-weight:800; color:#fbbf24;">Noch zu tippen (${missingCount}):</span>
+              <button type="button" class="btn btn-green btn-sm" onclick="copyUserMissingWhatsApp(event, '${userKey}')">📋 Für WhatsApp kopieren</button>
+            </div>
+            ${missingMatches.map(m => {
+              const info = formatMissingMatchLine(m);
+              return `
+                <div class="missing-match-row">
+                  <span><b>${info.matchTitle}</b></span>
+                  <span class="missing-match-meta">${info.metaLabel}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>`
+        : '';
+
+      return `
+        <div class="user-tip-item ${isComplete ? 'all-done' : 'has-missing'}">
+          <div class="user-tip-header" onclick="toggleUserMissingDetails('${userKey}', ${isComplete})">
+            <div class="user-tip-name">
+              <span>${user.name}</span>
+            </div>
+            <div class="user-tip-progress-wrap">
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${pct}%; background:${fillColor};"></div>
+              </div>
+              <span class="user-tip-counts">${tippedCount} / ${totalMatches}</span>
+            </div>
+            <div class="user-tip-status">
+              ${badgeHtml}
+            </div>
+          </div>
+          ${missingRowsHtml}
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.toggleUserMissingDetails = (userId, isComplete) => {
+    if (isComplete) return;
+    const key = String(userId);
+    if (appState.expandedUserIds.has(key)) {
+      appState.expandedUserIds.delete(key);
+    } else {
+      appState.expandedUserIds.add(key);
+    }
+    renderUserTipOverview();
+  };
+
+  document.getElementById('tipScopeSelect').onchange = (e) => {
+    appState.tipScope = e.target.value;
+    renderUserTipOverview();
+  };
+
+  /* ================= STATISTIK RUNDE 1 – GETIPPTE SPIELE IN % ================= */
+  function renderRound1Stats() {
+    const overallBox = document.getElementById('r1OverallBox');
+    const listEl = document.getElementById('r1MatchList');
+
+    const r1Matches = appState.matches.filter(m => m.round === 1);
+    const totalUsers = appState.users.length;
+
+    const predSet = new Set(
+      appState.predictions
+        .filter(p => p.pred1 !== null && p.pred2 !== null)
+        .map(p => `${p.match_id}|${p.user_id}`)
+    );
+
+    const matchStats = r1Matches.map(m => {
+      let tippedUsers = 0;
+      appState.users.forEach(u => {
+        if (predSet.has(`${m.id}|${u.id}`)) tippedUsers++;
+      });
+      const pct = totalUsers > 0 ? Math.round((tippedUsers / totalUsers) * 100) : 0;
+      return {
+        match: m,
+        tippedUsers,
+        totalUsers,
+        pct
+      };
+    });
+
+    const totalPossible = r1Matches.length * totalUsers;
+    const totalActual = matchStats.reduce((acc, x) => acc + x.tippedUsers, 0);
+    const overallPct = totalPossible > 0 ? Math.round((totalActual / totalPossible) * 100) : 0;
+
+    overallBox.innerHTML = `
+      <div class="r1-overall-line">
+        <span style="color:#e9d5ff;">Gesamt Runde 1 (${r1Matches.length} Spiele × ${totalUsers} Mitspieler)</span>
+        <span style="color:#d8b4fe;">${totalActual} / ${totalPossible} (${overallPct}%)</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width:${overallPct}%; background:linear-gradient(90deg, #a855f7, #38bdf8);"></div>
+      </div>
+    `;
+
+    const sorted = [...matchStats].sort((a, b) => {
+      if (appState.r1Sort === 'pct_asc') {
+        if (a.pct !== b.pct) return a.pct - b.pct;
+        return compareMatchesWithinSession(a.match, b.match);
+      }
+      if (appState.r1Sort === 'pct_desc') {
+        if (a.pct !== b.pct) return b.pct - a.pct;
+        return compareMatchesWithinSession(a.match, b.match);
+      }
+      return compareMatchesWithinSession(a.match, b.match);
+    });
+
+    if (sorted.length === 0) {
+      listEl.innerHTML = `<div style="font-size:12px; color:var(--muted);">Keine Spiele der 1. Runde gefunden.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = sorted.map(item => {
+      const { match: m, tippedUsers, totalUsers: tUsers, pct } = item;
+      const sCode = getMatchSessionCode(m) || 'R1';
+      const tTxt = getKickoffTimeText(m);
+      const dTxt = getKickoffDateText(m);
+      const timeInfo = [dTxt, tTxt ? `${tTxt} Uhr` : ''].filter(Boolean).join(' ');
+      const barColor = pct === 100 ? 'var(--green)' : (pct >= 70 ? '#38bdf8' : (pct >= 40 ? 'var(--gold-bright)' : 'var(--orange)'));
+
+      return `
+        <div class="r1-match-card">
+          <div class="r1-match-head">
+            <span>${m.player1 || 'TBD'} vs. ${m.player2 || 'TBD'}</span>
+            <span class="r1-match-pct" style="color:${barColor};">${pct}%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${pct}%; background:${barColor};"></div>
+          </div>
+          <div class="r1-match-sub">
+            <span>${sCode}${timeInfo ? ` • ${timeInfo}` : ''}</span>
+            <span>${tippedUsers}/${tUsers} getippt</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('r1SortSelect').onchange = (e) => {
+    appState.r1Sort = e.target.value;
+    renderRound1Stats();
+  };
+
   /* ================= WHATSAPP-TIPP-REMINDER PRO SESSION ================= */
   function buildReminderTextForSession(sessionObj) {
     if (!sessionObj) return '';
@@ -1457,15 +2035,8 @@
   document.getElementById('btnCopyReminder').onclick = async () => {
     const txt = document.getElementById('reminderText').value;
     if (!txt) return;
-    try {
-      await navigator.clipboard.writeText(txt);
-      showToast('WhatsApp-Reminder kopiert!');
-    } catch {
-      const ta = document.getElementById('reminderText');
-      ta.select();
-      document.execCommand('copy');
-      showToast('WhatsApp-Reminder kopiert!');
-    }
+    await copyTextToClipboard(txt);
+    showToast('WhatsApp-Reminder kopiert!');
   };
 
   document.getElementById('btnLockReminderSession').onclick = async () => {
