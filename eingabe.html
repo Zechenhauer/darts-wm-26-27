@@ -328,6 +328,17 @@
       color: #f1f5f9;
     }
 
+    .result-wa-textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      min-height: 205px;
+      resize: vertical;
+      background: #070b13;
+      border-color: rgba(250, 204, 21, 0.42);
+      color: #f1f5f9;
+    }
+
     /* Session Abschluss & Tabelle Box */
     .award-wa-grid {
       display: grid;
@@ -1008,6 +1019,18 @@
             <button type="button" class="btn btn-green" id="btnSaveMatch">💾 Ergebnis speichern & Sieger weiterleiten</button>
             <button type="button" class="btn btn-red" id="btnResetScore">↩️ Ergebnis zurücksetzen</button>
           </div>
+
+          <!-- WHATSAPP-POST FÜR ERGEBNIS + EXAKT (3 PKT) + TOP 5 -->
+          <div id="resultPostBox" class="hidden" style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(250, 204, 21, 0.25);">
+            <div class="section-box-title" style="margin-bottom:6px;">
+              <span style="color:#fde047;">📣 WhatsApp-Nachricht: Ergebnis &amp; Top 5</span>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" id="btnCopyResultPost">📋 Kopieren</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnOpenResultWhatsApp">💬 WhatsApp öffnen</button>
+              </div>
+            </div>
+            <textarea id="resultPostTextarea" class="result-wa-textarea"></textarea>
+          </div>
         </div>
       </div>
     </section>
@@ -1309,7 +1332,8 @@
     tipScope: 'open_only',
     r1Sort: 'pct_asc',
     expandedUserIds: new Set(),
-    userMissingCache: new Map()
+    userMissingCache: new Map(),
+    lastResultPost: localStorage.getItem('wm_last_result_post') || ''
   };
 
   function showToast(msg, isError = false) {
@@ -1536,6 +1560,82 @@
     checkGate();
   };
 
+  function renderResultPostBox() {
+    const box = document.getElementById('resultPostBox');
+    const area = document.getElementById('resultPostTextarea');
+    if (!box || !area) return;
+    if (appState.lastResultPost) {
+      box.classList.remove('hidden');
+      if (!area.value) area.value = appState.lastResultPost;
+    } else {
+      box.classList.add('hidden');
+    }
+  }
+
+  function buildResultAndTop5Text(matchObj, p1Name, p2Name, s1, s2) {
+    const rLabel = ROUND_NAMES[matchObj?.round] || `Runde ${matchObj?.round || ''}`.trim();
+    const sessCode = getMatchSessionCode(matchObj);
+    const headerTag = sessCode ? `${rLabel} • ${sessCode}` : rLabel;
+    const winner = s1 > s2 ? p1Name : p2Name;
+
+    // 1. Mitspieler mit genau diesem Ergebnis (3 Punkte = exakt)
+    const exactNames = appState.predictions
+      .filter(p =>
+        String(p.match_id) === String(matchObj.id) &&
+        p.pred1 === s1 &&
+        p.pred2 === s2
+      )
+      .map(p => appState.users.find(u => String(u.id) === String(p.user_id))?.name)
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b, 'de'));
+
+    const exactLine = exactNames.length > 0
+      ? `🔥 *Exakt (3 Pkt):* ${exactNames.join(', ')}`
+      : `🔥 *Exakt (3 Pkt):* Niemand`;
+
+    // 2. Aktuelle Top 5 aus allen bisher beendeten Spielen
+    const allFinishedIds = new Set(
+      appState.matches.filter(m => m.status === 'finished').map(m => m.id)
+    );
+    const top5 = computeStandingsForFinishedMatches(allFinishedIds).slice(0, 5);
+
+    const top5Lines = top5.length > 0
+      ? [
+          '',
+          '📊 *Aktuelle Top 5:*',
+          ...top5.map((row, idx) => {
+            const rankPrefix = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `*${idx + 1}.*`));
+            return `${rankPrefix} *${row.name}* – *${row.points} Pkt* (${row.exact}× exakt)`;
+          })
+        ]
+      : [];
+
+    return [
+      `🎯 *WM-Ergebnis (${headerTag})* 🎯`,
+      '',
+      `*${p1Name}* vs. *${p2Name}*`,
+      `🏁 Endstand: *${s1} : ${s2}* (Sieger: *${winner}*)`,
+      exactLine,
+      ...top5Lines
+    ].join('\n');
+  }
+
+  document.getElementById('btnCopyResultPost').onclick = async () => {
+    const area = document.getElementById('resultPostTextarea');
+    if (!area || !area.value.trim()) return;
+    appState.lastResultPost = area.value;
+    localStorage.setItem('wm_last_result_post', appState.lastResultPost);
+    await copyTextToClipboard(area.value);
+    showToast('Ergebnis + Exakt + Top 5 für WhatsApp kopiert!');
+  };
+
+  document.getElementById('btnOpenResultWhatsApp').onclick = () => {
+    const area = document.getElementById('resultPostTextarea');
+    if (!area || !area.value.trim()) return;
+    const url = `https://wa.me/?text=${encodeURIComponent(area.value)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
   async function loadData() {
     const [mRes, uRes, pRes] = await Promise.all([
       sb.from('wm_matches').select('*').order('round').order('match_order'),
@@ -1578,6 +1678,7 @@
 
     renderSessionFilterOptions();
     renderMatchDropdown();
+    renderResultPostBox();
     renderUserTipOverview();
     renderRoundStats();
     renderReminderSection();
@@ -1698,6 +1799,17 @@
 
     document.getElementById('presetsLabel').textContent = `Schnellauswahl Satzergebnis (First to ${maxSets} Sets)`;
     refreshScoreLabelsAndPresets();
+
+    if (m.status === 'finished' && m.player1 && m.player2 && m.score1 !== null && m.score2 !== null) {
+      const box = document.getElementById('resultPostBox');
+      const area = document.getElementById('resultPostTextarea');
+      if (box && area) {
+        box.classList.remove('hidden');
+        area.value = buildResultAndTop5Text(m, m.player1, m.player2, m.score1, m.score2);
+      }
+    } else {
+      renderResultPostBox();
+    }
   }
 
   window.applyPresetScore = (s1, s2) => {
@@ -1833,6 +1945,21 @@
     }
 
     await loadData();
+
+    if (status === 'finished' && p1 && p2 && s1 !== null && s2 !== null) {
+      const refreshedMatch = appState.matches.find(x => x.id === m.id) || { ...m, ...payload };
+      const waText = buildResultAndTop5Text(refreshedMatch, p1, p2, s1, s2);
+      appState.lastResultPost = waText;
+      localStorage.setItem('wm_last_result_post', waText);
+      const box = document.getElementById('resultPostBox');
+      const area = document.getElementById('resultPostTextarea');
+      if (box && area) {
+        box.classList.remove('hidden');
+        area.value = waText;
+      }
+      await copyTextToClipboard(waText);
+      showToast('Ergebnis gespeichert & WhatsApp-Post (Ergebnis + Top 5) kopiert!');
+    }
   };
 
   document.getElementById('btnToggleMatchLock').onclick = async () => {
@@ -2395,8 +2522,6 @@
         });
       }
     });
-
-
 
     const finalMatch = appState.matches.find(m => m.round === 7 && finishedMatchSet.has(m.id));
     let worldChampion = null;
