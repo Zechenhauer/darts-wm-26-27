@@ -9,6 +9,9 @@
   <title>Darts WM 2026/27 • Tippspiel & Turnierbaum – Webmanagement Jürgen Schützendorf</title>
   <link rel="icon" type="image/png" href="./logo01.png" />
   <link rel="apple-touch-icon" href="./logo01.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=Barlow:wght@600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -38,7 +41,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: 'Barlow Semi Condensed', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
         radial-gradient(circle at top left, rgba(234, 179, 8, 0.12), transparent 38%),
         radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.08), transparent 34%),
@@ -46,8 +49,25 @@
         var(--bg);
       color: var(--text);
       padding-bottom: 92px;
-      line-height: 1.45;
+      line-height: 1.42;
       min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .actual-score,
+    .odds-pill,
+    .wr-badge,
+    .b-score,
+    .peer-score,
+    .pot-amount,
+    .points-pill,
+    .tip-inputs input,
+    table td:last-child {
+      font-family: 'Barlow', 'Barlow Semi Condensed', sans-serif;
+      font-variant-numeric: tabular-nums;
     }
 
     /* Header */
@@ -101,8 +121,8 @@
       line-height: 1;
     }
     .brand h1 {
-      font-size: 15px;
-      font-weight: 900;
+      font-size: 17px;
+      font-weight: 800;
       letter-spacing: 0.3px;
       background: var(--gold-grad);
       -webkit-background-clip: text;
@@ -113,7 +133,7 @@
     }
     .brand small {
       display: block;
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
@@ -125,7 +145,7 @@
       border: none;
       border-radius: 12px;
       padding: 9px 14px;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
@@ -187,12 +207,12 @@
       align-items: center;
       gap: 8px;
       margin-bottom: 8px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--gold-bright);
     }
     .wm-stats-head span.sub {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--muted);
     }
@@ -232,19 +252,19 @@
       min-width: 0;
     }
     .champ-hero-kicker {
-      font-size: 10.5px;
-      font-weight: 900;
+      font-size: 11.5px;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.5px;
       color: var(--gold-bright);
     }
     .champ-hero-title {
-      font-size: 15px;
-      font-weight: 900;
+      font-size: 17px;
+      font-weight: 800;
       color: var(--text);
     }
     .champ-hero-sub {
-      font-size: 11.5px;
+      font-size: 12.5px;
       color: #cbd5e1;
     }
     .champ-hero-img {
@@ -277,7 +297,7 @@
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 800;
       text-align: left;
     }
@@ -288,7 +308,7 @@
       color: #7dd3fc;
     }
     .info-toggle span.arrow {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
       background: rgba(255, 255, 255, 0.06);
       padding: 3px 9px;
@@ -311,13 +331,13 @@
       border: 1px solid rgba(255, 255, 255, 0.07);
       border-radius: 10px;
       padding: 10px 12px;
-      font-size: 12px;
+      font-size: 13px;
       color: #cbd5e1;
     }
     .info-step strong {
       display: block;
       color: var(--gold-bright);
-      font-size: 12px;
+      font-size: 13px;
       margin-bottom: 4px;
     }
 
@@ -340,7 +360,7 @@
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 800;
       text-align: left;
     }
@@ -354,7 +374,7 @@
       background: var(--green-dim);
       color: #4ade80;
       border: 1px solid rgba(34, 197, 94, 0.35);
-      font-size: 10px;
+      font-size: 11px;
       padding: 2px 7px;
       border-radius: 999px;
       font-weight: 800;
@@ -364,7 +384,7 @@
       border-top: 1px solid rgba(34, 197, 94, 0.18);
     }
     .chat-hint {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
       margin-bottom: 9px;
     }
@@ -385,7 +405,7 @@
       border: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: 9px;
       padding: 7px 10px;
-      font-size: 12px;
+      font-size: 13px;
     }
     .chat-msg.mine {
       border-color: rgba(234, 179, 8, 0.45);
@@ -397,7 +417,7 @@
       align-items: center;
       gap: 8px;
       margin-bottom: 2px;
-      font-size: 11px;
+      font-size: 12px;
     }
     .chat-msg-author {
       font-weight: 800;
@@ -405,7 +425,7 @@
     }
     .chat-msg-time {
       color: var(--muted);
-      font-size: 10px;
+      font-size: 11px;
     }
     .chat-msg-text {
       color: var(--text);
@@ -422,7 +442,7 @@
       border-radius: 10px;
       color: var(--text);
       padding: 9px 12px;
-      font-size: 13px;
+      font-size: 14px;
     }
     .chat-form input:focus {
       outline: none;
@@ -448,7 +468,7 @@
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 800;
       text-align: left;
     }
@@ -459,7 +479,7 @@
       color: #86efac;
     }
     .prize-toggle span.arrow {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
       background: rgba(255, 255, 255, 0.06);
       padding: 3px 9px;
@@ -470,7 +490,7 @@
       border-top: 1px solid rgba(56, 189, 248, 0.18);
     }
     .prize-note {
-      font-size: 11px;
+      font-size: 12px;
       color: #cbd5e1;
       margin: 10px 0;
     }
@@ -497,12 +517,12 @@
       gap: 2px;
     }
     .session-inspector-title strong {
-      font-size: 13px;
-      font-weight: 900;
+      font-size: 14px;
+      font-weight: 800;
       color: #7dd3fc;
     }
     .session-inspector-title span {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
     }
     .session-inspector-controls {
@@ -519,7 +539,7 @@
       border: 1.5px solid var(--cyan);
       border-radius: 10px;
       padding: 7px 11px;
-      font-size: 12.5px;
+      font-size: 13.5px;
       font-weight: 700;
       min-width: 245px;
       max-width: 100%;
@@ -541,7 +561,7 @@
       align-items: center;
       gap: 8px;
       margin-bottom: 9px;
-      font-size: 11.5px;
+      font-size: 12.5px;
     }
     .session-games-grid {
       display: grid;
@@ -556,7 +576,7 @@
       display: flex;
       flex-direction: column;
       gap: 5px;
-      font-size: 12px;
+      font-size: 13px;
     }
     .session-mini-game.ger {
       border-left: 3px solid var(--gold-bright);
@@ -565,7 +585,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 10.5px;
+      font-size: 11.5px;
       color: #7dd3fc;
       font-weight: 800;
     }
@@ -588,7 +608,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      font-size: 10.5px;
+      font-size: 11.5px;
       color: var(--muted);
       padding-top: 2px;
     }
@@ -611,7 +631,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 12.5px;
+      font-size: 13.5px;
     }
     .tip-progress-stats {
       display: flex;
@@ -625,7 +645,7 @@
       gap: 5px;
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 12.5px;
       font-weight: 800;
       background: rgba(9, 13, 22, 0.65);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -666,7 +686,7 @@
       border: 1px solid rgba(245, 158, 11, 0.55);
       border-radius: 9px;
       padding: 5px 10px;
-      font-size: 11.5px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
       transition: background 0.15s ease, transform 0.12s ease;
@@ -684,7 +704,7 @@
       gap: 4px;
       padding: 3px 8px;
       border-radius: 999px;
-      font-size: 10.5px;
+      font-size: 11.5px;
       font-weight: 800;
     }
     .tip-status-tag.is-tipped {
@@ -714,7 +734,7 @@
       color: var(--muted);
       padding: 7px 14px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
@@ -769,16 +789,16 @@
       align-items: center;
       gap: 12px;
     }
-    .champion-box h3 { font-size: 14px; font-weight: 800; color: var(--gold-bright); }
-    .favorite-box h3 { font-size: 14px; font-weight: 800; color: #7dd3fc; }
-    .champion-box p, .favorite-box p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .champion-box h3 { font-size: 15px; font-weight: 800; color: var(--gold-bright); }
+    .favorite-box h3 { font-size: 15px; font-weight: 800; color: #7dd3fc; }
+    .champion-box p, .favorite-box p { font-size: 13px; color: var(--muted); margin-top: 2px; }
     .champion-box select {
       background: var(--bg);
       color: var(--text);
       border: 1.5px solid var(--gold);
       border-radius: 10px;
       padding: 8px 12px;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
       min-width: 225px;
     }
@@ -788,7 +808,7 @@
       border: 1.5px solid var(--cyan);
       border-radius: 10px;
       padding: 8px 12px;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
       min-width: 225px;
     }
@@ -851,7 +871,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
       font-weight: 600;
     }
@@ -871,12 +891,12 @@
       color: #7dd3fc;
       padding: 3px 9px;
       border-radius: 8px;
-      font-size: 11px;
-      font-weight: 800;
+      font-size: 12px;
+      font-weight: 700;
       width: fit-content;
     }
     .tipico-source-tag {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 800;
       color: #fda4af;
       background: rgba(225, 29, 72, 0.15);
@@ -886,7 +906,7 @@
       letter-spacing: 0.2px;
     }
     .stats-open-btn {
-      font-size: 10.5px;
+      font-size: 11.5px;
       color: #7dd3fc;
       font-weight: 800;
       background: rgba(56, 189, 248, 0.12);
@@ -907,7 +927,7 @@
       padding: 3px 9px;
       border-radius: 999px;
       font-weight: 800;
-      font-size: 10px;
+      font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.4px;
     }
@@ -918,7 +938,7 @@
     .paid-badge {
       padding: 2px 7px;
       border-radius: 999px;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 800;
       margin-left: 6px;
       display: inline-block;
@@ -940,15 +960,15 @@
       gap: 4px;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 11px;
-      font-weight: 900;
+      font-size: 12px;
+      font-weight: 800;
       background: linear-gradient(135deg, rgba(250, 204, 21, 0.24), rgba(168, 85, 247, 0.18));
       color: var(--gold-bright);
       border: 1px solid rgba(250, 204, 21, 0.48);
     }
     .award-col-empty {
       color: var(--muted);
-      font-size: 12px;
+      font-size: 13px;
     }
 
     /* Pott-Zähler */
@@ -963,11 +983,11 @@
       border-radius: 12px;
       padding: 10px 14px;
       margin-bottom: 12px;
-      font-size: 12px;
+      font-size: 13px;
     }
     .pot-amount {
-      font-size: 15px;
-      font-weight: 900;
+      font-size: 16px;
+      font-weight: 800;
       color: var(--gold-bright);
     }
     .pot-meta {
@@ -999,7 +1019,7 @@
       border: 1.5px solid var(--green);
       border-radius: 9px;
       padding: 7px 11px;
-      font-size: 12.5px;
+      font-size: 13.5px;
       font-weight: 700;
       min-width: 245px;
       max-width: 100%;
@@ -1041,17 +1061,17 @@
       margin-bottom: 10px;
     }
     .awards-header h3 {
-      font-size: 14px;
-      font-weight: 900;
+      font-size: 15.5px;
+      font-weight: 800;
       color: var(--gold-bright);
     }
     .awards-sub {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
     }
     .awards-section-title {
-      font-size: 11px;
-      font-weight: 900;
+      font-size: 12px;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.4px;
       color: #7dd3fc;
@@ -1089,7 +1109,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 800;
       color: #cbd5e1;
     }
@@ -1098,25 +1118,25 @@
       font-weight: 700;
     }
     .award-tile-time {
-      font-size: 10px;
+      font-size: 11px;
       color: var(--muted);
       font-weight: 600;
     }
     .award-tile-winner {
-      font-size: 13px;
-      font-weight: 900;
+      font-size: 14.5px;
+      font-weight: 800;
       color: var(--gold-bright);
       margin-top: 2px;
     }
     .award-tile-pending {
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 600;
       color: var(--muted);
       font-style: italic;
       margin-top: 2px;
     }
     .award-tile-pts {
-      font-size: 10.5px;
+      font-size: 11.5px;
       color: #86efac;
       font-weight: 700;
     }
@@ -1131,7 +1151,8 @@
       border: 1px solid rgba(148, 163, 184, 0.14);
       padding: 7px 11px;
       border-radius: 10px;
-      font-size: 13.5px;
+      font-size: 15px;
+      font-weight: 600;
     }
     .player-name-wrap {
       min-width: 0;
@@ -1190,15 +1211,15 @@
       display: block;
     }
     .player-avatar-fallback {
-      font-size: 10.5px;
-      font-weight: 900;
+      font-size: 11px;
+      font-weight: 800;
       letter-spacing: 0.3px;
       color: var(--gold-bright);
       line-height: 1;
       user-select: none;
     }
     .session-mini-player .player-avatar-fallback {
-      font-size: 9px;
+      font-size: 9.5px;
     }
 
     .player-right-group {
@@ -1214,9 +1235,8 @@
       min-width: 44px;
       padding: 2px 7px;
       border-radius: 7px;
-      font-size: 11.5px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 700;
       background: rgba(15, 23, 42, 0.85);
       border: 1px solid rgba(148, 163, 184, 0.28);
       color: #cbd5e1;
@@ -1265,9 +1285,8 @@
       min-width: 34px;
       padding: 1px 6px;
       border-radius: 6px;
-      font-size: 10.5px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 700;
       background: rgba(15, 23, 42, 0.78);
       border: 1px solid rgba(148, 163, 184, 0.25);
       color: var(--muted);
@@ -1277,7 +1296,7 @@
       border-color: rgba(250, 204, 21, 0.45);
       color: var(--gold-bright);
     }
-    .ger-tag { font-size: 12px; }
+    .ger-tag { font-size: 13px; }
     .fav-heart-tag {
       display: inline-flex;
       align-items: center;
@@ -1289,8 +1308,8 @@
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      font-size: 10px;
-      font-weight: 900;
+      font-size: 10.5px;
+      font-weight: 800;
       color: #090d16;
       background: linear-gradient(135deg, #fef08a, #facc15 60%, #eab308);
       padding: 1px 7px;
@@ -1299,8 +1318,8 @@
       box-shadow: 0 0 10px rgba(250, 204, 21, 0.35);
     }
     .actual-score {
-      font-weight: 900;
-      font-size: 15px;
+      font-weight: 800;
+      font-size: 16.5px;
       color: var(--gold-bright);
       min-width: 18px;
       text-align: right;
@@ -1325,7 +1344,7 @@
       border: 1.5px solid var(--border);
       border-radius: 9px;
       color: var(--text);
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 800;
     }
     .tip-inputs input:focus {
@@ -1343,7 +1362,7 @@
       padding-top: 2px;
     }
     .who-tipped-line {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
       line-height: 1.35;
       padding: 0 2px;
@@ -1365,7 +1384,7 @@
       border: 1px solid rgba(239, 68, 68, 0.48);
       border-radius: 8px;
       padding: 6px 9px;
-      font-size: 11px;
+      font-size: 12px;
       line-height: 1.38;
       color: #fca5a5;
     }
@@ -1381,7 +1400,7 @@
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 8px;
       padding: 6px 10px;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease;
@@ -1398,7 +1417,7 @@
       display: flex;
       flex-direction: column;
       gap: 5px;
-      font-size: 12px;
+      font-size: 13px;
     }
     .peer-row {
       display: flex;
@@ -1409,7 +1428,7 @@
     }
     .peer-row:last-child { border-bottom: none; }
     .peer-score {
-      font-weight: 900;
+      font-weight: 800;
       color: var(--gold-bright);
       background: var(--surface-2);
       padding: 2px 8px;
@@ -1423,7 +1442,7 @@
       border: 1px solid var(--gold-bright);
       border-radius: 9px;
       padding: 8px 13px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 3px 12px rgba(234, 179, 8, 0.25);
@@ -1440,7 +1459,7 @@
     }
 
     .points-pill {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 800;
       padding: 4px 9px;
       border-radius: 999px;
@@ -1462,7 +1481,7 @@
       border-radius: 12px;
       padding: 10px 14px;
       margin-bottom: 12px;
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
       font-weight: 600;
     }
@@ -1498,8 +1517,8 @@
     }
     .bracket-col-title {
       text-align: center;
-      font-size: 11px;
-      font-weight: 900;
+      font-size: 12px;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.5px;
       padding: 8px 10px;
@@ -1530,7 +1549,7 @@
       border: 1.5px solid rgba(148, 163, 184, 0.32);
       border-radius: 10px;
       padding: 6px 8px;
-      font-size: 11px;
+      font-size: 12px;
       position: relative;
       box-shadow:
         0 4px 12px rgba(0, 0, 0, 0.32),
@@ -1557,7 +1576,7 @@
         inset 0 0 0 1px rgba(250, 204, 21, 0.2);
     }
     .b-date {
-      font-size: 9.5px;
+      font-size: 10.5px;
       color: #7dd3fc;
       font-weight: 700;
       margin-bottom: 3px;
@@ -1628,7 +1647,7 @@
     }
     .b-row.loser { opacity: 0.58; }
     .b-score {
-      font-weight: 900;
+      font-weight: 800;
       color: var(--gold-bright);
       min-width: 14px;
       text-align: right;
@@ -1643,12 +1662,13 @@
       border-radius: 14px;
       overflow-x: auto;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
     th {
       background: var(--surface-2);
       color: var(--gold-bright);
-      font-size: 11px;
+      font-size: 12px;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.4px;
       white-space: nowrap;
@@ -1673,12 +1693,12 @@
       margin-bottom: 10px;
     }
     .medal-ranking-head h3 {
-      font-size: 14px;
-      font-weight: 900;
+      font-size: 15.5px;
+      font-weight: 800;
       color: var(--gold-bright);
     }
     .medal-detail-list {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
     }
 
@@ -1695,7 +1715,7 @@
       color: var(--text);
       border-radius: 10px;
       padding: 7px 11px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -1720,7 +1740,7 @@
       color: var(--text);
       border-radius: 10px;
       padding: 8px 10px;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -1767,13 +1787,13 @@
       gap: 8px;
     }
     .bottom-standings-header h3 {
-      font-size: 14px;
-      font-weight: 900;
+      font-size: 15.5px;
+      font-weight: 800;
       color: var(--gold-bright);
     }
     .mini-table th, .mini-table td {
       padding: 8px 9px;
-      font-size: 12px;
+      font-size: 13px;
     }
     .me-highlight td {
       background: rgba(234, 179, 8, 0.12) !important;
@@ -1798,7 +1818,7 @@
       background: none;
       border: none;
       color: var(--muted);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       display: flex;
       flex-direction: column;
@@ -1837,10 +1857,10 @@
       width: 100%;
       max-width: 400px;
     }
-    .modal h2 { font-size: 18px; font-weight: 900; color: var(--gold-bright); margin-bottom: 6px; }
-    .modal p { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+    .modal h2 { font-size: 19px; font-weight: 800; color: var(--gold-bright); margin-bottom: 6px; }
+    .modal p { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
     .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: #cbd5e1; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #cbd5e1; }
     .form-group input {
       width: 100%;
       padding: 10px 12px;
@@ -1848,7 +1868,7 @@
       border: 1.5px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 14px;
+      font-size: 15px;
     }
     .form-group input:focus { outline: none; border-color: var(--gold-bright); }
 
@@ -1923,7 +1943,7 @@
     }
     .photo-modal-fallback {
       font-size: 36px;
-      font-weight: 900;
+      font-weight: 800;
       color: var(--gold-bright);
       letter-spacing: 1px;
     }
@@ -1932,7 +1952,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
       margin-bottom: 12px;
       flex-wrap: wrap;
@@ -1945,7 +1965,7 @@
 
     footer {
       text-align: center;
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
       margin-top: 18px;
       padding: 12px;
@@ -2137,7 +2157,7 @@
               <td><b>Gesamtpool</b></td>
               <td><b>128</b></td>
               <td><b>–</b></td>
-              <td style="color:var(--gold-bright); font-weight:900;">5.000.000 £</td>
+              <td style="color:var(--gold-bright); font-weight:800;">5.000.000 £</td>
             </tr>
           </tbody>
         </table>
@@ -2199,7 +2219,7 @@
 
     <div id="emptyNotice" class="match-card hidden" style="text-align:center; padding:24px;">
       <p style="color:var(--gold-bright); font-weight:800; margin-bottom:6px;">Turnierbaum noch leer</p>
-      <p style="font-size:12px; color:var(--muted);">Bitte wechsle unten rechts in den <b>Admin</b>-Tab und klicke einmal auf „1. Alle 127 WM-Spiele + Termine speichern“.</p>
+      <p style="font-size:13px; color:var(--muted);">Bitte wechsle unten rechts in den <b>Admin</b>-Tab und klicke einmal auf „1. Alle 127 WM-Spiele + Termine speichern“.</p>
     </div>
 
     <div class="matches-grid" id="matchesGrid"></div>
@@ -2228,7 +2248,7 @@
   <section id="view-leaderboard" class="hidden">
     <div class="pot-banner" id="leaderboardPotBanner"></div>
     <div class="match-card" style="margin-bottom:12px;">
-      <div style="font-size:12px; color:var(--muted);">
+      <div style="font-size:13px; color:var(--muted);">
         <strong style="color:var(--gold-bright);">Punkteregeln & Einsatz:</strong>
         3 Punkte = Exaktes Satzergebnis • 1 Punkt = Richtiger Sieger • +5 Punkte = Weltmeister-Tipp • Einsatz: <b>5 €</b>
       </div>
@@ -2279,8 +2299,8 @@
     <div class="reminder-box">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
         <div>
-          <h3 style="color:#86efac; font-size:15px; font-weight:800;">📋 WhatsApp-Tipp-Reminder pro Session</h3>
-          <p style="font-size:12px; color:var(--muted); margin-top:2px;">
+          <h3 style="color:#86efac; font-size:16px; font-weight:800;">📋 WhatsApp-Tipp-Reminder pro Session</h3>
+          <p style="font-size:13px; color:var(--muted); margin-top:2px;">
             Session auswählen (S1–S16 sowie alle ab Runde 2 per Termin <code>(S17)</code> angelegten Sessions), kopieren und 15 Min. vor Anwurf sperren.
           </p>
         </div>
@@ -2294,24 +2314,24 @@
     </div>
 
     <div class="match-card" style="margin-bottom:14px;">
-      <h3 style="color:var(--gold-bright); font-size:15px; font-weight:800;">💶 5 € Einsatz – Bezahlstatus</h3>
-      <p style="font-size:12px; color:var(--muted);">
+      <h3 style="color:var(--gold-bright); font-size:16px; font-weight:800;">💶 5 € Einsatz – Bezahlstatus</h3>
+      <p style="font-size:13px; color:var(--muted);">
         Klicke auf einen Mitspieler, um den 5-€-Bezahlstatus zwischen offen und bezahlt umzuschalten.
       </p>
       <div class="paid-list" id="adminPaidList"></div>
     </div>
 
     <div class="match-card" style="margin-bottom:14px;">
-      <h3 style="color:var(--gold-bright); font-size:15px; font-weight:800;">🔒 Sessions schnell sperren (S1 – S16 & Runde 2+)</h3>
-      <p style="font-size:12px; color:var(--muted);">
+      <h3 style="color:var(--gold-bright); font-size:16px; font-weight:800;">🔒 Sessions schnell sperren (S1 – S16 & Runde 2+)</h3>
+      <p style="font-size:13px; color:var(--muted);">
         Sperrt oder öffnet alle Spiele der gewählten Session mit einem Klick. Sobald du ab Runde 2 im Terminfeld z. B. <code>(S17)</code> speicherst, erscheint die Session hier automatisch.
       </p>
       <div class="session-lock-grid" id="adminSessionLockGrid"></div>
     </div>
 
     <div class="match-card" style="margin-bottom:14px;">
-      <h3 style="color:var(--gold-bright); font-size:15px; font-weight:800;">⚙️ Turnier-Verwaltung (Admin)</h3>
-      <p style="font-size:12px; color:var(--muted);">
+      <h3 style="color:var(--gold-bright); font-size:16px; font-weight:800;">⚙️ Turnier-Verwaltung (Admin)</h3>
+      <p style="font-size:13px; color:var(--muted);">
         Initialisiert alle 127 Spiele inklusive Datum, MEZ-Anwurfzeiten und Tipico-Quoten. Ab Runde 2 kannst du hier Termine (inkl. Session-Kürzel wie <code>(S17)</code>), Quoten und Statistik-Bilder pro Spiel anpassen.
       </p>
       <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;">
@@ -2337,7 +2357,7 @@
   <section class="bottom-standings-card" id="bottomStandingsCard">
     <div class="bottom-standings-header">
       <h3>📊 Tabelle der Tipprunde</h3>
-      <button class="btn btn-outline" style="padding:5px 10px; font-size:11px;" onclick="switchToTab('leaderboard')">
+      <button class="btn btn-outline" style="padding:5px 10px; font-size:12px;" onclick="switchToTab('leaderboard')">
         Alle Details →
       </button>
     </div>
@@ -2483,7 +2503,7 @@
     </div>
     <div class="stats-modal-stage">
       <img id="statsModalImg" class="stats-modal-img" src="" alt="" />
-      <div id="statsModalFallback" class="photo-modal-fallback hidden" style="font-size:15px; padding:18px; text-align:center;">
+      <div id="statsModalFallback" class="photo-modal-fallback hidden" style="font-size:16px; padding:18px; text-align:center;">
         Statistikbild konnte nicht geladen werden.
       </div>
     </div>
@@ -3374,7 +3394,7 @@
     pill.textContent = String(state.chatMessages.length);
 
     if (state.chatMessages.length === 0) {
-      box.innerHTML = `<div style="color:var(--muted); font-size:12px; text-align:center; padding:8px;">Noch keine Nachrichten – macht den Anfang zur 5-€-Runde!</div>`;
+      box.innerHTML = `<div style="color:var(--muted); font-size:13px; text-align:center; padding:8px;">Noch keine Nachrichten – macht den Anfang zur 5-€-Runde!</div>`;
       return;
     }
 
@@ -3702,7 +3722,7 @@
       }
 
       const filterBtnHtml = placement === 'top'
-        ? `<button type="button" class="btn ${state.filterBySelectedSession ? '' : 'btn-outline'}" style="padding:5px 10px; font-size:11px;" onclick="toggleSessionListFilter()">
+        ? `<button type="button" class="btn ${state.filterBySelectedSession ? '' : 'btn-outline'}" style="padding:5px 10px; font-size:12px;" onclick="toggleSessionListFilter()">
              ${state.filterBySelectedSession ? `✓ Nur ${selCode} unten aktiv (Alle zeigen)` : `🎯 Nur diese ${gameCount} Spiele unten anzeigen`}
            </button>`
         : '';
@@ -3773,7 +3793,7 @@
             <option value="">-- Session auswählen (S1 – ${maxCode}) --</option>
             ${optionsHtml}
           </select>
-          ${selCode ? `<button type="button" class="btn btn-outline" style="padding:6px 10px; font-size:11px;" onclick="onSessionInspectorChange('')">Schließen ✕</button>` : ''}
+          ${selCode ? `<button type="button" class="btn btn-outline" style="padding:6px 10px; font-size:12px;" onclick="onSessionInspectorChange('')">Schließen ✕</button>` : ''}
         </div>
       </div>
       ${bodyHtml}
@@ -3865,9 +3885,9 @@
         <div class="tip-progress-top">
           <div class="tip-progress-stats">
             <span class="tip-stat-pill total">${roundMeta.title}: ${totalInRound} Spiele</span>
-            <span style="font-size:12px; color:var(--muted);">Melde dich an, um zu sehen, wie viele Tipps du schon abgegeben hast und welche fehlen.</span>
+            <span style="font-size:13px; color:var(--muted);">Melde dich an, um zu sehen, wie viele Tipps du schon abgegeben hast und welche fehlen.</span>
           </div>
-          <button type="button" class="btn" style="padding:6px 11px; font-size:11.5px;" onclick="document.getElementById('authModal').classList.add('open')">Jetzt anmelden</button>
+          <button type="button" class="btn" style="padding:6px 11px; font-size:12.5px;" onclick="document.getElementById('authModal').classList.add('open')">Jetzt anmelden</button>
         </div>
       `;
       return;
@@ -4135,7 +4155,7 @@
 
     if (state.quickFilter === 'unpicked') {
       if (!state.currentUser) {
-        grid.innerHTML = `<div class="match-card"><p style="color:#fbbf24; font-size:13px;">Bitte melde dich oben rechts an, um deine noch fehlenden Tipps zu sehen.</p></div>`;
+        grid.innerHTML = `<div class="match-card"><p style="color:#fbbf24; font-size:14px;">Bitte melde dich oben rechts an, um deine noch fehlenden Tipps zu sehen.</p></div>`;
         return;
       }
       filtered = filtered.filter(isMatchUnpickedByUser);
@@ -4148,7 +4168,7 @@
     }
     if (state.quickFilter === 'favorite') {
       if (!getFavoritePlayer()) {
-        grid.innerHTML = `<div class="match-card"><p style="color:#7dd3fc; font-size:13px;">Wähle oben zuerst deinen Lieblingsspieler aus, um nach ihm zu filtern.</p></div>`;
+        grid.innerHTML = `<div class="match-card"><p style="color:#7dd3fc; font-size:14px;">Wähle oben zuerst deinen Lieblingsspieler aus, um nach ihm zu filtern.</p></div>`;
         return;
       }
       filtered = filtered.filter(isFavoriteMatch);
@@ -4163,7 +4183,7 @@
         : (state.quickFilter === 'incomplete_round'
           ? 'Alle offenen Spiele in dieser Runde sind von allen Mitspielern getippt!'
           : 'Keine Spiele für diesen Filter in dieser Runde vorhanden.');
-      grid.innerHTML = `<div class="match-card"><p style="color:var(--muted); font-size:13px;">${emptyMsg}</p></div>`;
+      grid.innerHTML = `<div class="match-card"><p style="color:var(--muted); font-size:14px;">${emptyMsg}</p></div>`;
       return;
     }
 
@@ -4325,7 +4345,7 @@
           </div>
           <div class="tip-bar">
             <div class="tip-inputs">
-              <span style="font-size:11px; color:var(--muted);">Mein Tipp:</span>
+              <span style="font-size:12px; color:var(--muted);">Mein Tipp:</span>
               <input type="number" min="0" max="${maxSets}" id="p1_${m.id}" value="${myPred ? myPred.pred1 : ''}" ${isLocked ? 'disabled' : ''} />
               <span>:</span>
               <input type="number" min="0" max="${maxSets}" id="p2_${m.id}" value="${myPred ? myPred.pred2 : ''}" ${isLocked ? 'disabled' : ''} />
@@ -4429,11 +4449,11 @@
             </div>
             <div class="${r1Cls}">
               <span class="player-name-wrap">${formatPlayer(m.player1)}</span>
-              <span class="player-right-group">${o1Html}<b>${m.score1 ?? '-'}</b></span>
+              <span class="player-right-group">${o1Html}<b class="actual-score">${m.score1 ?? '-'}</b></span>
             </div>
             <div class="${r2Cls}">
               <span class="player-name-wrap">${formatPlayer(m.player2)}</span>
-              <span class="player-right-group">${o2Html}<b>${m.score2 ?? '-'}</b></span>
+              <span class="player-right-group">${o2Html}<b class="actual-score">${m.score2 ?? '-'}</b></span>
             </div>
           </div>
         `;
@@ -4550,9 +4570,9 @@
       return `
         <tr class="${isMe ? 'me-highlight' : ''}">
           <td><b>${medalRank}</b></td>
-          <td><b>${u.name}</b>${isMe ? ' <span style="color:var(--gold-bright); font-size:11px;">(Du)</span>' : ''}</td>
+          <td><b>${u.name}</b>${isMe ? ' <span style="color:var(--gold-bright); font-size:12px;">(Du)</span>' : ''}</td>
           <td>${badgeHtml}</td>
-          <td style="font-size:11.5px; color:#e2e8f0;">${labelsText}</td>
+          <td style="font-size:12.5px; color:#e2e8f0;">${labelsText}</td>
           <td style="font-weight:800;">${u.points}</td>
           <td>${u.exact}</td>
         </tr>
@@ -4569,7 +4589,7 @@
       return `
         <tr class="${isMe ? 'me-highlight' : ''}">
           <td><b>${medalRank}</b></td>
-          <td><b>${u.name}</b>${isMe ? ' <span style="color:var(--gold-bright); font-size:10px;">(Du)</span>' : ''}</td>
+          <td><b>${u.name}</b>${isMe ? ' <span style="color:var(--gold-bright); font-size:11px;">(Du)</span>' : ''}</td>
           <td>${badgeHtml}</td>
           <td style="color:var(--gold-bright); font-weight:800;">${u.points}</td>
         </tr>
@@ -4636,12 +4656,12 @@
       return `
         <tr class="${isMe ? 'me-highlight' : ''}">
           <td><b>${idx + 1}.</b></td>
-          <td><b>${u.name}</b>${isMe ? ' <span style="color:var(--gold-bright); font-size:11px;">(Du)</span>' : ''}${paidTag}</td>
+          <td><b>${u.name}</b>${isMe ? ' <span style="color:var(--gold-bright); font-size:12px;">(Du)</span>' : ''}${paidTag}</td>
           <td>${champPickHtml}</td>
           <td>${awardCell}</td>
           <td>${u.exact}</td>
           <td>${u.tendency}</td>
-          <td style="color:var(--gold-bright); font-weight:900; font-size:15px;">${u.points}</td>
+          <td style="color:var(--gold-bright); font-weight:800; font-size:16px;">${u.points}</td>
         </tr>
       `;
     }).join('');
@@ -4661,11 +4681,11 @@
       return `
         <tr class="${isMe ? 'me-highlight' : ''}">
           <td><b>${medal}</b></td>
-          <td><b>${u.name}</b>${isMe ? ' <span style="color:var(--gold-bright); font-size:10px;">(Du)</span>' : ''}${paidTag}</td>
+          <td><b>${u.name}</b>${isMe ? ' <span style="color:var(--gold-bright); font-size:11px;">(Du)</span>' : ''}${paidTag}</td>
           <td style="color:var(--muted);">${champPickHtml}</td>
           <td>${awardCell}</td>
           <td>${u.exact}</td>
-          <td style="color:var(--gold-bright); font-weight:900;">${u.points}</td>
+          <td style="color:var(--gold-bright); font-weight:800;">${u.points}</td>
         </tr>
       `;
     }).join('');
@@ -4800,19 +4820,19 @@
       return `<option value="sess:${s.code}">${s.code} • ${s.short} (${statusTag} / ${totalCnt})</option>`;
     };
 
-    const roundOptions = ROUND_META.slice(1).map(rm => {
+    const sessOptions = laterSess.length > 0
+      ? `<optgroup label="Sessions Runde 1 (S1 – S16)">${r1Sess.map(makeSessOption).join('')}</optgroup>
+         <optgroup label="Sessions ab Runde 2 (S17+)">${laterSess.map(makeSessOption).join('')}</optgroup>`
+      : `<optgroup label="Sessions Runde 1 (S1 – S16)">${r1Sess.map(makeSessOption).join('')}</optgroup>`;
+
+    const roundOptions = ROUND_META.filter(r => r.round >= 2).map(rm => {
       const openCnt = state.matches.filter(m => m.round === rm.round && m.status === 'open').length;
-      const totalCnt = state.matches.filter(m => m.round === rm.round).length;
-      return `<option value="round:${rm.round}">${rm.title} (${openCnt}/${totalCnt} offen)</option>`;
+      return `<option value="round:${rm.round}">${rm.title} (${openCnt} offen)</option>`;
     }).join('');
 
-    sel.innerHTML =
-      `<optgroup label="Runde 1 Sessions (S1 – S16)">${r1Sess.map(makeSessOption).join('')}</optgroup>` +
-      (laterSess.length > 0 ? `<optgroup label="Sessions ab Runde 2 (S17+)">${laterSess.map(makeSessOption).join('')}</optgroup>` : '') +
-      `<optgroup label="Turnierrunden (R2 – Finale)">${roundOptions}</optgroup>`;
+    sel.innerHTML = `${sessOptions}<optgroup label="Komplette Runden (ab Runde 2)">${roundOptions}</optgroup>`;
 
-    const validValues = [...sel.options].map(o => o.value);
-    if (validValues.includes(state.reminderTarget)) {
+    if ([...sel.options].some(o => o.value === state.reminderTarget)) {
       sel.value = state.reminderTarget;
     } else {
       state.reminderTarget = getDefaultReminderTarget();
@@ -4824,32 +4844,37 @@
 
   document.getElementById('reminderSessionSelect').onchange = (e) => {
     state.reminderTarget = e.target.value;
-    document.getElementById('reminderPreviewText').value = buildWhatsAppReminderText(state.reminderTarget);
+    const preview = document.getElementById('reminderPreviewText');
+    if (preview) preview.value = buildWhatsAppReminderText(state.reminderTarget);
   };
 
   document.getElementById('btnCopyWhatsAppReminder').onclick = async () => {
-    const text = document.getElementById('reminderPreviewText').value;
+    const preview = document.getElementById('reminderPreviewText');
+    const text = preview ? preview.value : buildWhatsAppReminderText(state.reminderTarget);
     if (!text) return;
+
     try {
-      await navigator.clipboard.writeText(text);
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else if (preview) {
+        preview.select();
+        document.execCommand('copy');
+      }
       const btn = document.getElementById('btnCopyWhatsAppReminder');
       const oldLabel = btn.textContent;
-      btn.textContent = '✅ Kopiert! In WhatsApp einfügen';
+      btn.textContent = '✅ In Zwischenablage kopiert!';
       setTimeout(() => { btn.textContent = oldLabel; }, 2200);
     } catch (err) {
-      const box = document.getElementById('reminderPreviewText');
-      box.select();
-      document.execCommand('copy');
-      alert('Reminder-Text in die Zwischenablage kopiert!');
+      if (preview) preview.select();
+      alert('Text markiert – bitte jetzt mit Strg+C / Kopieren übernehmen.');
     }
   };
 
   document.getElementById('btnLockReminderTarget').onclick = async () => {
-    if (!requireAdminPin()) return;
     const key = state.reminderTarget || getDefaultReminderTarget();
     const targetMatches = getReminderTargetMatches(key).filter(m => m.status === 'open');
     if (targetMatches.length === 0) {
-      alert('In dieser Auswahl sind keine offenen Spiele mehr vorhanden.');
+      alert('In dieser Auswahl sind bereits alle Spiele gesperrt oder beendet.');
       return;
     }
     const ids = targetMatches.map(m => m.id);
@@ -4859,170 +4884,179 @@
       return;
     }
     await loadAllData();
-    alert(`${ids.length} Spiele der Auswahl wurden gesperrt!`);
   };
 
-  function renderAdminSessionLocks() {
-    const grid = document.getElementById('adminSessionLockGrid');
-    const catalog = getAllSessionsCatalog();
+  /* =====================================================================
+     ADMIN PANEL
+     ===================================================================== */
+  function renderAdminView() {
+    renderReminderBox();
 
-    if (state.matches.length === 0) {
-      grid.innerHTML = `<span style="color:var(--muted); font-size:12px;">Bitte zuerst oben die 127 WM-Spiele speichern.</span>`;
-      return;
+    const paidListEl = document.getElementById('adminPaidList');
+    if (state.users.length === 0) {
+      paidListEl.innerHTML = `<span style="font-size:13px; color:var(--muted);">Noch keine Mitspieler angemeldet.</span>`;
+    } else {
+      paidListEl.innerHTML = state.users.map(u => {
+        const isPaid = !!u.paid;
+        return `
+          <button
+            type="button"
+            class="paid-chip-btn ${isPaid ? 'is-paid' : ''}"
+            onclick="toggleUserPaid('${u.id}', ${!isPaid})"
+          >
+            <span>${isPaid ? '✅' : '⏳'}</span>
+            <span>${u.name}</span>
+            <span style="font-size:11px; color:${isPaid ? '#4ade80' : '#fbbf24'};">${isPaid ? '(5 € bezahlt)' : '(offen)'}</span>
+          </button>
+        `;
+      }).join('');
     }
 
-    grid.innerHTML = catalog.map(s => {
+    const sessionGrid = document.getElementById('adminSessionLockGrid');
+    const catalog = getAllSessionsCatalog();
+    sessionGrid.innerHTML = catalog.map(s => {
       const sMatches = s.matches;
       const openCount = sMatches.filter(m => m.status === 'open').length;
+      const totalCount = sMatches.length || 4;
       const allClosed = sMatches.length > 0 && openCount === 0;
-      const nextAction = openCount > 0 ? 'lock' : 'open';
-      const statusHtml = openCount > 0
-        ? `<span class="session-badge-open">🟢 ${openCount}/${sMatches.length} offen</span>`
-        : `<span class="session-badge-closed">🔒 Gesperrt</span>`;
+      const actionMode = allClosed ? 'open' : 'locked';
 
       return `
         <button
           type="button"
           class="session-lock-btn ${allClosed ? 'all-closed' : ''}"
-          onclick="toggleSessionLock('${s.code}', '${nextAction}')"
-          title="Klicken um ${s.code} zu ${openCount > 0 ? 'sperren' : 'öffnen'}"
+          onclick="toggleSessionLock('${s.code}', '${actionMode}')"
+          title="${allClosed ? 'Klicken zum Wiederöffnen' : 'Klicken zum Sperren aller Spiele dieser Session'}"
         >
           <span><b>${s.code}</b> • ${escapeAttr(s.short)}</span>
-          ${statusHtml}
+          <span class="${allClosed ? 'session-badge-closed' : 'session-badge-open'}">
+            ${allClosed ? '🔒 Gesperrt' : `🟢 ${openCount}/${totalCount} offen`}
+          </span>
         </button>
       `;
     }).join('');
-  }
-
-  window.toggleSessionLock = async (sessionCode, action) => {
-    if (!requireAdminPin()) return;
-    const catalog = getAllSessionsCatalog();
-    const s = catalog.find(x => x.code === sessionCode);
-    if (!s) return;
-
-    const targetIds = s.matches
-      .filter(m => m.status !== 'finished')
-      .map(m => m.id);
-
-    if (targetIds.length === 0) {
-      alert(`Alle Spiele in ${sessionCode} sind bereits beendet.`);
-      return;
-    }
-
-    const newStatus = action === 'lock' ? 'locked' : 'open';
-    const { error } = await sb.from('wm_matches').update({ status: newStatus }).in('id', targetIds);
-    if (error) {
-      alert('Fehler beim Aktualisieren der Session: ' + error.message);
-      return;
-    }
-    await loadAllData();
-  };
-
-  function renderAdminView() {
-    renderReminderBox();
-
-    const paidList = document.getElementById('adminPaidList');
-    if (state.users.length === 0) {
-      paidList.innerHTML = `<span style="color:var(--muted); font-size:12px;">Noch keine Mitspieler registriert.</span>`;
-    } else {
-      paidList.innerHTML = state.users.map(u => `
-        <button class="paid-chip-btn ${u.paid ? 'is-paid' : ''}" onclick="toggleUserPaid('${u.id}', ${!u.paid})">
-          <span>${u.paid ? '✅' : '⏳'}</span>
-          <span>${u.name}</span>
-          <span style="font-size:11px; color:${u.paid ? '#4ade80' : '#fbbf24'};">${u.paid ? '5 € bezahlt' : 'offen'}</span>
-        </button>
-      `).join('');
-    }
-
-    renderAdminSessionLocks();
 
     const grid = document.getElementById('adminMatchesGrid');
     const filtered = state.matches
       .filter(m => m.round === state.adminRound)
       .sort((a, b) => getMatchTimestamp(a) - getMatchTimestamp(b) || a.match_order - b.match_order);
-    const maxSets = getSetsToWin(state.adminRound);
 
     grid.innerHTML = filtered.map(m => {
-      const dateStr = getMatchDisplayDate(m);
+      const displayDate = getMatchDisplayDate(m);
       const { o1, o2 } = getMatchOdds(m);
-      const rawStatsVal = getRawStatsValue(m);
-      const p1Esc = escapeAttr(m.player1 || '');
-      const p2Esc = escapeAttr(m.player2 || '');
-      const sessionHint = m.round >= 2
-        ? 'Datum, Uhrzeit & Session (z. B. So, 20.12. • 13:45 Uhr (S17)):'
-        : 'Datum & Uhrzeit (MEZ):';
+      const rawStats = getRawStatsValue(m);
+      const resolvedStats = normalizeStatsPath(rawStats);
+      const rawStatsAttr = escapeAttr(rawStats);
+      const safePreviewTitle = escapeAttr(`${canonPlayerName(m.player1 || 'Spieler 1')} vs. ${canonPlayerName(m.player2 || 'Spieler 2')}`);
       return `
-        <div class="match-card">
-          <div class="match-meta">
-            <span>${m.id} (Baum #${m.match_order})</span>
-            <span>Status: <b>${m.status}</b></span>
-          </div>
-          <div style="display:flex; flex-direction:column; gap:5px; font-size:11px; color:var(--muted);">
-            <label>${sessionHint}</label>
-            <input type="text" id="adm_date_${m.id}" value="${escapeAttr(dateStr)}" style="width:100%; height:32px; background:var(--bg); border:1.5px solid var(--border); border-radius:8px; color:#7dd3fc; padding:0 9px; font-size:12px; font-weight:700;" />
-          </div>
-          <div style="display:flex; flex-direction:column; gap:5px; font-size:11px; color:var(--muted);">
-            <label>📊 Spielstatistik-Bild (Dateiname aus Ordner <code>stats/</code>, z. B. <code>r1-m01.png</code>):</label>
+      <div class="match-card">
+        <div class="match-meta">
+          <span>${m.id} (Baum #${m.match_order})</span>
+          <select id="st_${m.id}" style="background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:3px 6px;">
+            <option value="open" ${m.status === 'open' ? 'selected' : ''}>open</option>
+            <option value="locked" ${m.status === 'locked' ? 'selected' : ''}>locked</option>
+            <option value="finished" ${m.status === 'finished' ? 'selected' : ''}>finished</option>
+          </select>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <label style="font-size:11px; color:#7dd3fc; font-weight:700;">🕒 Termin / Uhrzeit / Session (z. B. So, 20.12. • 13:45 Uhr (S17)):</label>
+          <input
+            type="text"
+            id="dt_${m.id}"
+            value="${escapeAttr(displayDate)}"
+            placeholder="z.B. So, 20.12. • 13:45 Uhr (S17)"
+            style="width:100%; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:7px; padding:6px 8px; font-size:12.5px;"
+          />
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <label style="font-size:11px; color:#7dd3fc; font-weight:700;">📊 Spielstatistik-Bild (Dateiname aus Ordner <code>stats/</code> oder URL):</label>
+          <div style="display:flex; gap:6px; align-items:center;">
             <input
               type="text"
-              id="adm_stats_${m.id}"
-              value="${escapeAttr(rawStatsVal)}"
-              placeholder="z.B. r1-m01.png (leer lassen = aus)"
-              style="width:100%; height:32px; background:var(--bg); border:1.5px solid var(--border); border-radius:8px; color:#38bdf8; padding:0 9px; font-size:12px; font-weight:700;"
+              id="stat_${m.id}"
+              value="${rawStatsAttr}"
+              placeholder="z.B. hopp-ritchie.png"
+              style="flex:1; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:7px; padding:6px 8px; font-size:12.5px;"
             />
+            ${resolvedStats ? `<button type="button" class="stats-open-btn" onclick="openMatchStatsModal(event, '${escapeAttr(m.id)}')" title="${safePreviewTitle}">Vorschau</button>` : ''}
           </div>
-          <div style="display:grid; grid-template-columns: 1fr auto; gap:8px; align-items:center; font-size:13px;">
-            <span class="player-name-wrap">${formatPlayer(m.player1)}</span>
-            <div style="display:inline-flex; align-items:center; gap:5px;">
-              <input type="text" id="adm_o1_${m.id}" value="${escapeAttr(o1)}" placeholder="Quote" title="Tipico Quote ${p1Esc}" style="width:58px; height:32px; text-align:center; background:var(--bg); border:1.5px solid var(--border); border-radius:8px; color:#fda4af; font-size:12px; font-weight:800;" />
-              <input type="number" min="0" max="${maxSets}" id="adm_s1_${m.id}" value="${m.score1 ?? ''}" placeholder="Sätze" style="width:52px; height:32px; text-align:center; background:var(--bg); border:1.5px solid var(--border); border-radius:8px; color:white; font-weight:800;" />
-            </div>
+          ${resolvedStats ? `<span style="font-size:11px; color:var(--muted);">Pfad: <code>${escapeAttr(resolvedStats)}</code></span>` : ''}
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="text" id="ap1_${m.id}" value="${escapeAttr(m.player1 || '')}" placeholder="Spieler 1" style="flex:1; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:7px; padding:6px 8px; font-size:13px;" />
+            <input type="text" id="ao1_${m.id}" value="${escapeAttr(o1)}" placeholder="Quote" title="Tipico-Quote Spieler 1" style="width:54px; text-align:center; background:var(--bg); color:#fda4af; border:1px solid rgba(244,63,94,0.45); border-radius:7px; padding:6px 4px; font-size:12.5px; font-weight:700;" />
+            <input type="number" id="as1_${m.id}" value="${m.score1 ?? ''}" placeholder="S" style="width:44px; text-align:center; background:var(--bg); color:var(--gold-bright); border:1px solid var(--border); border-radius:7px; padding:6px 4px; font-weight:800;" />
           </div>
-          <div style="display:grid; grid-template-columns: 1fr auto; gap:8px; align-items:center; font-size:13px;">
-            <span class="player-name-wrap">${formatPlayer(m.player2)}</span>
-            <div style="display:inline-flex; align-items:center; gap:5px;">
-              <input type="text" id="adm_o2_${m.id}" value="${escapeAttr(o2)}" placeholder="Quote" title="Tipico Quote ${p2Esc}" style="width:58px; height:32px; text-align:center; background:var(--bg); border:1.5px solid var(--border); border-radius:8px; color:#fda4af; font-size:12px; font-weight:800;" />
-              <input type="number" min="0" max="${maxSets}" id="adm_s2_${m.id}" value="${m.score2 ?? ''}" placeholder="Sätze" style="width:52px; height:32px; text-align:center; background:var(--bg); border:1.5px solid var(--border); border-radius:8px; color:white; font-weight:800;" />
-            </div>
-          </div>
-          <div style="display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap; margin-top:4px;">
-            <button class="btn btn-outline" onclick="adminSaveMeta('${m.id}')">Termin / Quoten / Bild</button>
-            <button class="btn btn-outline" onclick="adminSetStatus('${m.id}', 'locked')">Sperren</button>
-            <button class="btn btn-outline" onclick="adminSetStatus('${m.id}', 'open')">Öffnen</button>
-            <button class="btn" onclick="adminSaveResult('${m.id}', ${m.round}, ${m.match_order})">Ergebnis & Weiter</button>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="text" id="ap2_${m.id}" value="${escapeAttr(m.player2 || '')}" placeholder="Spieler 2" style="flex:1; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:7px; padding:6px 8px; font-size:13px;" />
+            <input type="text" id="ao2_${m.id}" value="${escapeAttr(o2)}" placeholder="Quote" title="Tipico-Quote Spieler 2" style="width:54px; text-align:center; background:var(--bg); color:#fda4af; border:1px solid rgba(244,63,94,0.45); border-radius:7px; padding:6px 4px; font-size:12.5px; font-weight:700;" />
+            <input type="number" id="as2_${m.id}" value="${m.score2 ?? ''}" placeholder="S" style="width:44px; text-align:center; background:var(--bg); color:var(--gold-bright); border:1px solid var(--border); border-radius:7px; padding:6px 4px; font-weight:800;" />
           </div>
         </div>
-      `;
+        <button class="btn" onclick="adminSaveMatch('${m.id}', '${m.next_match_id || ''}', ${m.next_slot || 0})">Speichern & Weiterleiten</button>
+      </div>
+    `;
     }).join('');
   }
 
-  function requireAdminPin() {
-    if (state.adminUnlocked) return true;
-    const entered = prompt('Admin-PIN eingeben:');
-    if (entered !== ADMIN_PIN) {
-      alert('Falsche Admin-PIN!');
-      return false;
+  window.toggleSessionLock = async (sessionCode, newStatus) => {
+    const sMatches = state.matches.filter(m => getMatchSessionCode(m) === sessionCode);
+    if (sMatches.length === 0) {
+      alert('Für diese Session sind noch keine Spiele angelegt.');
+      return;
     }
-    state.adminUnlocked = true;
-    sessionStorage.setItem('wm_admin_unlocked', '1');
-    updateAdminNavIcon();
-    return true;
-  }
 
-  window.toggleUserPaid = async (userId, newPaidState) => {
-    if (!requireAdminPin()) return;
-    await sb.from('wm_users').update({ paid: newPaidState }).eq('id', userId);
+    const idsToUpdate = sMatches
+      .filter(m => m.status !== 'finished')
+      .map(m => m.id);
+
+    if (idsToUpdate.length === 0) {
+      alert(`Alle Spiele in ${sessionCode} sind bereits beendet (finished).`);
+      return;
+    }
+
+    const { error } = await sb
+      .from('wm_matches')
+      .update({ status: newStatus })
+      .in('id', idsToUpdate);
+
+    if (error) {
+      alert('Fehler beim Aktualisieren der Session: ' + error.message);
+      return;
+    }
+
     await loadAllData();
   };
 
-  function collectAdminMetaInputs(matchId) {
-    const newDate = document.getElementById(`adm_date_${matchId}`).value.trim();
-    const rawO1 = document.getElementById(`adm_o1_${matchId}`).value;
-    const rawO2 = document.getElementById(`adm_o2_${matchId}`).value;
-    const rawStats = document.getElementById(`adm_stats_${matchId}`).value.trim();
-    const o1 = normalizeOddString(rawO1);
-    const o2 = normalizeOddString(rawO2);
-    const cleanStats = rawStats.toLowerCase().startsWith('z.b.') ? '' : rawStats;
+  window.toggleUserPaid = async (userId, nextPaid) => {
+    const { error } = await sb.from('wm_users').update({ paid: nextPaid }).eq('id', userId);
+    if (error) {
+      alert('Bezahlstatus konnte nicht geändert werden: ' + error.message);
+      return;
+    }
+    await loadAllData();
+  };
+
+  window.adminSaveMatch = async (matchId, nextMatchId, nextSlot) => {
+    const p1 = canonPlayerName(document.getElementById(`ap1_${matchId}`).value.trim()) || null;
+    const p2 = canonPlayerName(document.getElementById(`ap2_${matchId}`).value.trim()) || null;
+    const dt = document.getElementById(`dt_${matchId}`).value.trim() || null;
+    const o1 = normalizeOddString(document.getElementById(`ao1_${matchId}`).value);
+    const o2 = normalizeOddString(document.getElementById(`ao2_${matchId}`).value);
+    const s1Raw = document.getElementById(`as1_${matchId}`).value;
+    const s2Raw = document.getElementById(`as2_${matchId}`).value;
+    const status = document.getElementById(`st_${matchId}`).value;
+
+    const statInput = document.getElementById(`stat_${matchId}`);
+    let statVal = statInput ? statInput.value.trim() : '';
+    if (statVal.toLowerCase().startsWith('z.b.')) statVal = '';
+
+    const s1 = s1Raw === '' ? null : parseInt(s1Raw, 10);
+    const s2 = s2Raw === '' ? null : parseInt(s2Raw, 10);
 
     if (o1 || o2) {
       state.localOdds[matchId] = { o1, o2 };
@@ -5031,204 +5065,149 @@
     }
     localStorage.setItem('wm_tipico_odds', JSON.stringify(state.localOdds));
 
-    if (cleanStats) {
-      state.statsImages[matchId] = cleanStats;
+    if (statVal) {
+      state.statsImages[matchId] = statVal;
     } else {
       delete state.statsImages[matchId];
     }
     localStorage.setItem('wm_stats_images', JSON.stringify(state.statsImages));
 
-    return { newDate, o1, o2, cleanStats };
-  }
-
-  window.adminSaveMeta = async (matchId) => {
-    if (!requireAdminPin()) return;
-    const { newDate, o1, o2, cleanStats } = collectAdminMetaInputs(matchId);
-
-    let dbError = null;
-
-    if (newDate) {
-      const { error } = await sb.from('wm_matches').update({ match_date: newDate }).eq('id', matchId);
-      if (error) dbError = error;
-    }
-
-    const { error: statsErr } = await sb
-      .from('wm_matches')
-      .update({ stats_image: cleanStats || null })
-      .eq('id', matchId);
-
-    if (statsErr) {
-      console.error('Supabase stats_image save error:', statsErr);
-      dbError = statsErr;
-    }
-
-    await sb
-      .from('wm_matches')
-      .update({ odds1: o1 || null, odds2: o2 || null })
-      .eq('id', matchId)
-      .then(() => {})
-      .catch(() => {});
-
-    await loadAllData();
-
-    if (dbError) {
-      alert('Hinweis beim Speichern in Supabase: ' + dbError.message + '\n(Lokal auf diesem Gerät gespeichert.)');
-    } else {
-      alert(cleanStats
-        ? `Termin, Quoten & Statistik-Bild (${cleanStats}) für alle gespeichert!`
-        : 'Termin, Quoten & Statistik-Bild für alle gespeichert!');
-    }
-  };
-
-  window.adminSetStatus = async (matchId, status) => {
-    if (!requireAdminPin()) return;
-    await sb.from('wm_matches').update({ status }).eq('id', matchId);
-    await loadAllData();
-  };
-
-  window.adminSaveResult = async (matchId, round, order) => {
-    if (!requireAdminPin()) return;
-    const { newDate, o1, o2, cleanStats } = collectAdminMetaInputs(matchId);
-    const s1 = parseInt(document.getElementById(`adm_s1_${matchId}`).value, 10);
-    const s2 = parseInt(document.getElementById(`adm_s2_${matchId}`).value, 10);
-    if (isNaN(s1) || isNaN(s2) || s1 === s2) {
-      alert('Bitte gültiges Endergebnis ohne Unentschieden eingeben.');
-      return;
-    }
-
-    const curr = state.matches.find(m => m.id === matchId);
-    const updatePayload = {
+    const baseUpdate = {
+      player1: p1,
+      player2: p2,
+      match_date: dt,
       score1: s1,
       score2: s2,
-      status: 'finished',
-      stats_image: cleanStats || null
+      status
     };
-    if (newDate) updatePayload.match_date = newDate;
 
-    const { error: resErr } = await sb.from('wm_matches').update(updatePayload).eq('id', matchId);
-    if (resErr) {
-      console.error('adminSaveResult error:', resErr);
-      alert('Fehler beim Speichern des Ergebnisses: ' + resErr.message);
+    const fullPayload = {
+      ...baseUpdate,
+      stats_image: statVal || null
+    };
+
+    let { error } = await sb
+      .from('wm_matches')
+      .update(fullPayload)
+      .eq('id', matchId);
+
+    if (error && (error.message?.includes('stats_image') || error.code === '42703' || error.code === 'PGRST204')) {
+      const retry = await sb
+        .from('wm_matches')
+        .update(baseUpdate)
+        .eq('id', matchId);
+      error = retry.error;
+    }
+
+    if (error) {
+      alert('Fehler beim Speichern: ' + error.message);
       return;
     }
 
-    await sb
-      .from('wm_matches')
-      .update({ odds1: o1 || null, odds2: o2 || null })
-      .eq('id', matchId)
-      .then(() => {})
-      .catch(() => {});
-
-    if (round < 7 && curr) {
-      const winnerName = s1 > s2 ? curr.player1 : curr.player2;
-      const winnerSeed = s1 > s2 ? curr.seed1 : curr.seed2;
-      const nextRound = round + 1;
-      const nextOrder = Math.ceil(order / 2);
-      const nextId = `r${nextRound}-m${nextOrder}`;
-      const isFirstSlot = order % 2 === 1;
-
-      const patch = isFirstSlot
-        ? { player1: winnerName, seed1: winnerSeed }
-        : { player2: winnerName, seed2: winnerSeed };
-
-      await sb.from('wm_matches').update(patch).eq('id', nextId);
+    if (status === 'finished' && s1 !== null && s2 !== null && nextMatchId) {
+      const winner = s1 > s2 ? p1 : p2;
+      const updateField = nextSlot === 1 ? { player1: winner } : { player2: winner };
+      await sb.from('wm_matches').update(updateField).eq('id', nextMatchId);
     }
 
     await loadAllData();
-  };
-
-  document.getElementById('btnLockRound1').onclick = async () => {
-    if (!requireAdminPin()) return;
-    await sb.from('wm_matches').update({ status: 'locked' }).eq('round', 1).eq('status', 'open');
-    await loadAllData();
-    alert('Alle offenen Spiele aus Runde 1 wurden gesperrt.');
   };
 
   document.getElementById('btnSeedTournament').onclick = async () => {
-    if (!requireAdminPin()) return;
-    if (!confirm('Alle 127 WM-Spiele inklusive offiziellem Spielplan & Uhrzeiten anlegen / Termine aktualisieren?')) return;
-
     const rows = [];
-    const savedOdds = {};
 
     ROUND1_DRAW.forEach((m, idx) => {
       const order = idx + 1;
-      const id = `r1-m${order}`;
+      const nextOrder = Math.ceil(order / 2);
+      const nextSlot = order % 2 === 1 ? 1 : 2;
+      const half = order <= 32 ? 'left' : 'right';
       const sched = ROUND1_SCHEDULE.find(s =>
         (samePlayer(s.p1, m.p1) && samePlayer(s.p2, m.p2)) ||
         (samePlayer(s.p1, m.p2) && samePlayer(s.p2, m.p1))
       );
-      const fallbackSess = SESSION_GUIDE_R1.find(x => order >= x.from && order <= x.to);
-      const o1 = (sched && sched.o1) || m.o1 || '';
-      const o2 = (sched && sched.o2) || m.o2 || '';
-      if (o1 || o2) savedOdds[id] = { o1, o2 };
-
+      const fallbackSession = SESSION_GUIDE_R1.find(x => order >= x.from && order <= x.to);
       rows.push({
-        id,
+        id: `R1_M${order}`,
         round: 1,
         match_order: order,
-        half: order <= 32 ? 'left' : 'right',
-        match_date: sched ? sched.label : (fallbackSess ? fallbackSess.label : '11.–19.12.2026'),
-        player1: m.p1,
+        half,
+        match_date: sched ? sched.label : (fallbackSession ? fallbackSession.label : '11.–19.12.2026'),
+        player1: canonPlayerName(m.p1),
         seed1: m.s1,
-        player2: m.p2,
+        player2: canonPlayerName(m.p2),
         seed2: m.s2,
-        status: 'open'
+        status: 'open',
+        next_match_id: `R2_M${nextOrder}`,
+        next_slot: nextSlot
       });
     });
 
-    const roundCounts = [
-      { r: 2, count: 32, date: 'So, 20.12. – Mi, 23.12. (S17–S24)' },
-      { r: 3, count: 16, date: 'So, 27.12. – Di, 29.12. (S25–S30)' },
-      { r: 4, count: 8,  date: 'Di, 29.12. – Mi, 30.12. (S30–S32)' },
-      { r: 5, count: 4,  date: 'Fr, 01.01. • 13:45 / 20:15 Uhr (S33–S34)' },
-      { r: 6, count: 2,  date: 'Sa, 02.01. • 20:30 Uhr (S35)' },
-      { r: 7, count: 1,  date: 'So, 03.01. • 21:00 Uhr (S36)' }
+    const roundConfigs = [
+      { round: 2, count: 32, date: "So, 20.12. – Mi, 23.12. (S17–S24)" },
+      { round: 3, count: 16, date: "So, 27.12. – Di, 29.12. (S25–S30)" },
+      { round: 4, count: 8,  date: "Di, 29.12. – Mi, 30.12. (S30–S32)" },
+      { round: 5, count: 4,  date: "Fr, 01.01. • 13:45 / 20:15 Uhr (S33–S34)" },
+      { round: 6, count: 2,  date: "Sa, 02.01. • 20:30 Uhr (S35)" },
+      { round: 7, count: 1,  date: "So, 03.01. • 21:00 Uhr (S36)" }
     ];
 
-    roundCounts.forEach(rc => {
-      for (let i = 1; i <= rc.count; i++) {
-        let half = 'final';
-        if (rc.r < 7) half = i <= rc.count / 2 ? 'left' : 'right';
+    roundConfigs.forEach(cfg => {
+      for (let i = 1; i <= cfg.count; i++) {
+        const isFinal = cfg.round === 7;
+        const half = isFinal ? 'final' : (i <= cfg.count / 2 ? 'left' : 'right');
+        const nextOrder = isFinal ? null : Math.ceil(i / 2);
+        const nextSlot = isFinal ? null : (i % 2 === 1 ? 1 : 2);
         rows.push({
-          id: `r${rc.r}-m${i}`,
-          round: rc.r,
+          id: `R${cfg.round}_M${i}`,
+          round: cfg.round,
           match_order: i,
           half,
-          match_date: rc.date,
+          match_date: cfg.date,
           player1: null,
           seed1: null,
           player2: null,
           seed2: null,
-          status: 'open'
+          status: 'open',
+          next_match_id: isFinal ? null : `R${cfg.round + 1}_M${nextOrder}`,
+          next_slot: nextSlot
         });
       }
     });
-
-    state.localOdds = { ...savedOdds, ...state.localOdds };
-    localStorage.setItem('wm_tipico_odds', JSON.stringify(state.localOdds));
 
     const { error } = await sb.from('wm_matches').upsert(rows, { onConflict: 'id' });
     if (error) {
       alert('Fehler beim Speichern: ' + error.message);
       return;
     }
+    alert('Alle 127 WM-Spiele inkl. Uhrzeiten & Tipico-Quoten erfolgreich gespeichert!');
     await loadAllData();
-    alert('Alle 127 WM-Spiele inklusive Datum, MEZ-Uhrzeiten & Tipico-Quoten gespeichert!');
   };
 
-  function switchToTab(tab) {
-    if (tab === 'admin') {
-      if (!requireAdminPin()) return;
+  document.getElementById('btnLockRound1').onclick = async () => {
+    await sb.from('wm_matches').update({ status: 'locked' }).eq('round', 1).eq('status', 'open');
+    await loadAllData();
+  };
+
+  window.switchToTab = (target) => {
+    if (target === 'admin' && !state.adminUnlocked) {
+      const entered = prompt('Admin-Bereich geschützt – bitte Admin-PIN eingeben:');
+      if (entered === null) return;
+      if (entered.trim() !== ADMIN_PIN) {
+        alert('Falsche Admin-PIN.');
+        return;
+      }
+      state.adminUnlocked = true;
+      sessionStorage.setItem('wm_admin_unlocked', '1');
+      updateAdminNavIcon();
     }
-    document.querySelectorAll('.nav-item').forEach(x => {
-      x.classList.toggle('active', x.dataset.tab === tab);
+
+    document.querySelectorAll('.nav-item').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === target);
     });
     ['matches', 'bracket', 'leaderboard', 'admin'].forEach(v => {
-      document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
+      document.getElementById(`view-${v}`).classList.toggle('hidden', v !== target);
     });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
+  };
 
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.onclick = () => switchToTab(btn.dataset.tab);
@@ -5244,9 +5223,9 @@
         const entry = catalog.find(s => s.code === state.selectedSessionInspect);
         if (!entry || entry.round !== state.selectedRound) {
           state.filterBySelectedSession = false;
+          renderSessionInspectors();
         }
       }
-      renderSessionInspectors();
       renderMatchesView();
     };
   });
@@ -5285,12 +5264,6 @@
     renderBracketView();
     renderLeaderboard();
     renderAdminView();
-  }
-
-  // Cache-Buster für wm-stats.png, damit ein überschriebener Screenshot nach jeder Session sofort neu geladen wird
-  const statsOverviewImg = document.getElementById('wmStatsOverviewImg');
-  if (statsOverviewImg) {
-    statsOverviewImg.src = `./wm-stats.png?v=${Math.floor(Date.now() / 60000)}`;
   }
 
   loadAllData();
