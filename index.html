@@ -59,6 +59,7 @@
 
     .actual-score,
     .odds-pill,
+    .avg-pill,
     .wr-badge,
     .b-score,
     .peer-score,
@@ -996,15 +997,17 @@
       padding: 8px 10px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
     }
     .post-stats-admin-row {
       display: flex;
       gap: 6px;
       align-items: center;
+      flex-wrap: wrap;
     }
     .post-stats-admin-row input {
       flex: 1;
+      min-width: 140px;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
@@ -1013,6 +1016,39 @@
       font-size: 12.5px;
     }
     .post-stats-admin-row input:focus {
+      outline: none;
+      border-color: var(--gold-bright);
+    }
+    .post-stats-avg-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .post-stats-avg-field {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .post-stats-avg-field span {
+      font-size: 11px;
+      color: #cbd5e1;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .post-stats-avg-field input {
+      width: 100%;
+      background: var(--bg);
+      color: #67e8f9;
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      border-radius: 7px;
+      padding: 5px 7px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .post-stats-avg-field input:focus {
       outline: none;
       border-color: var(--gold-bright);
     }
@@ -1319,8 +1355,21 @@
     .player-right-group {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
+    }
+    .avg-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 6px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #67e8f9;
+      white-space: nowrap;
     }
     .odds-pill {
       display: inline-flex;
@@ -2388,7 +2437,7 @@
     </section>
   </section>
 
-  <!-- VIEW 4: MATCH-STATS (STATISTIKEN GESPIELTER MATCHES AUS ./match-stats/) -->
+  <!-- VIEW 4: MATCH-STATS (STATISTIKEN GESPIELTER MATCHES AUS ./match-stats/ + AVG) -->
   <section id="view-poststats" class="hidden">
     <div class="post-stats-header-card">
       <div>
@@ -3347,6 +3396,24 @@
     }
   }
 
+  function loadCleanLocalAvgs() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('wm_match_avgs') || '{}');
+      if (!raw || typeof raw !== 'object') return {};
+      const cleaned = {};
+      for (const [key, val] of Object.entries(raw)) {
+        if (val && typeof val === 'object') {
+          const a1 = String(val.avg1 ?? '').trim();
+          const a2 = String(val.avg2 ?? '').trim();
+          if (a1 || a2) cleaned[key] = { avg1: a1, avg2: a2 };
+        }
+      }
+      return cleaned;
+    } catch (e) {
+      return {};
+    }
+  }
+
   let state = {
     currentUser: JSON.parse(localStorage.getItem('wm_user') || 'null'),
     adminUnlocked: sessionStorage.getItem('wm_admin_unlocked') === '1',
@@ -3355,6 +3422,7 @@
     predictions: [],
     chatMessages: [],
     localOdds: loadCleanLocalOdds(),
+    localAvgs: loadCleanLocalAvgs(),
     statsImages: loadCleanImageMap('wm_stats_images'),
     postStatsImages: loadCleanImageMap('wm_post_stats_images'),
     openPeers: {},
@@ -3375,6 +3443,33 @@
     const num = Number(cleaned);
     if (!Number.isFinite(num) || num <= 0) return '';
     return num.toFixed(2).replace('.', ',');
+  }
+
+  function normalizeAvgValue(raw) {
+    const cleaned = String(raw ?? '').trim().replace(',', '.');
+    if (!cleaned) return null;
+    const num = Number(cleaned);
+    if (!Number.isFinite(num) || num <= 0 || num > 200) return null;
+    return Number(num.toFixed(2));
+  }
+
+  function formatAvgBadgeText(val) {
+    if (val === null || val === undefined || val === '') return '';
+    const num = Number(String(val).replace(',', '.'));
+    if (!Number.isFinite(num) || num <= 0) return '';
+    return `AVG ${num.toFixed(2)}`;
+  }
+
+  function getMatchAvgs(m) {
+    if (!m) return { avg1: null, avg2: null };
+    const local = state.localAvgs?.[m.id] || {};
+    const a1 = m.avg1 !== null && m.avg1 !== undefined && m.avg1 !== ''
+      ? normalizeAvgValue(m.avg1)
+      : normalizeAvgValue(local.avg1);
+    const a2 = m.avg2 !== null && m.avg2 !== undefined && m.avg2 !== ''
+      ? normalizeAvgValue(m.avg2)
+      : normalizeAvgValue(local.avg2);
+    return { avg1: a1, avg2: a2 };
   }
 
   function getMatchOdds(m) {
@@ -3516,7 +3611,9 @@
       state.matches = mRes.data.map(m => ({
         ...m,
         stats_image: m.stats_image ?? null,
-        match_stats_image: m.match_stats_image ?? null
+        match_stats_image: m.match_stats_image ?? null,
+        avg1: m.avg1 ?? null,
+        avg2: m.avg2 ?? null
       }));
     }
     if (pRes.data) state.predictions = pRes.data;
@@ -4380,6 +4477,12 @@
       const o2Html = o2 ? `<span class="odds-pill ${o2IsFav ? 'odds-fav' : ''}" title="Tipico Siegquote">${escapeAttr(o2)}</span>` : '';
       const tipicoTagHtml = hasOdds ? `<span class="tipico-source-tag">Tipico</span>` : '';
 
+      const { avg1, avg2 } = getMatchAvgs(m);
+      const avg1Text = m.status === 'finished' ? formatAvgBadgeText(avg1) : '';
+      const avg2Text = m.status === 'finished' ? formatAvgBadgeText(avg2) : '';
+      const avg1Html = avg1Text ? `<span class="avg-pill" title="Gespielter 3-Dart-Average">${escapeAttr(avg1Text)}</span>` : '';
+      const avg2Html = avg2Text ? `<span class="avg-pill" title="Gespielter 3-Dart-Average">${escapeAttr(avg2Text)}</span>` : '';
+
       const statsImg = getMatchStatsImage(m);
       const statsBadgeHtml = statsImg
         ? `<button type="button" class="stats-open-btn" onclick="openMatchStatsModal(event, '${escapeAttr(m.id)}', 'pre')">📊 Vorab-Stats</button>`
@@ -4495,6 +4598,7 @@
             <div class="${p1Classes}">
               <span class="player-name-wrap">${formatPlayer(m.player1)}</span>
               <span class="player-right-group">
+                ${avg1Html}
                 ${o1Html}
                 <span class="actual-score">${m.score1 !== null ? m.score1 : '-'}</span>
               </span>
@@ -4502,6 +4606,7 @@
             <div class="${p2Classes}">
               <span class="player-name-wrap">${formatPlayer(m.player2)}</span>
               <span class="player-right-group">
+                ${avg2Html}
                 ${o2Html}
                 <span class="actual-score">${m.score2 !== null ? m.score2 : '-'}</span>
               </span>
@@ -4527,7 +4632,7 @@
   }
 
   /* =====================================================================
-     VIEW 4: MATCH-STATS (STATISTIKEN GESPIELTER MATCHES AUS ./match-stats/)
+     VIEW 4: MATCH-STATS (STATISTIKEN GESPIELTER MATCHES AUS ./match-stats/ + AVG)
      ===================================================================== */
   window.togglePostStatsAdminMode = () => {
     if (!state.adminUnlocked) {
@@ -4554,6 +4659,11 @@
     let val = input.value.trim();
     if (val.toLowerCase().startsWith('z.b.')) val = '';
 
+    const avg1Raw = document.getElementById(`postavg1_${matchId}`)?.value ?? '';
+    const avg2Raw = document.getElementById(`postavg2_${matchId}`)?.value ?? '';
+    const avg1Val = normalizeAvgValue(avg1Raw);
+    const avg2Val = normalizeAvgValue(avg2Raw);
+
     if (val) {
       state.postStatsImages[matchId] = val;
     } else {
@@ -4561,18 +4671,35 @@
     }
     localStorage.setItem('wm_post_stats_images', JSON.stringify(state.postStatsImages));
 
+    if (avg1Val !== null || avg2Val !== null) {
+      state.localAvgs[matchId] = {
+        avg1: avg1Val !== null ? String(avg1Val) : '',
+        avg2: avg2Val !== null ? String(avg2Val) : ''
+      };
+    } else {
+      delete state.localAvgs[matchId];
+    }
+    localStorage.setItem('wm_match_avgs', JSON.stringify(state.localAvgs));
+
+    const payload = {
+      match_stats_image: val || null,
+      avg1: avg1Val,
+      avg2: avg2Val
+    };
+
     const { error } = await sb
       .from('wm_matches')
-      .update({ match_stats_image: val || null })
+      .update(payload)
       .eq('id', matchId);
 
     if (error) {
       alert(
         'Hinweis beim Speichern in Supabase:\n' +
         error.message +
-        '\n\nFalls die Spalte "match_stats_image" noch fehlt, führe in Supabase SQL einmal aus:\nALTER TABLE public.wm_matches ADD COLUMN IF NOT EXISTS match_stats_image text;'
+        '\n\nFalls die Spalten noch fehlen, führe in Supabase SQL einmal aus:\n' +
+        'ALTER TABLE public.wm_matches ADD COLUMN IF NOT EXISTS match_stats_image text, ADD COLUMN IF NOT EXISTS avg1 numeric(5,2), ADD COLUMN IF NOT EXISTS avg2 numeric(5,2);'
       );
-      renderPostStatsView();
+      renderAllViews();
       return;
     }
 
@@ -4627,6 +4754,12 @@
       const p1Win = m.score1 > m.score2;
       const p2Win = m.score2 > m.score1;
 
+      const { avg1, avg2 } = getMatchAvgs(m);
+      const avg1Text = formatAvgBadgeText(avg1);
+      const avg2Text = formatAvgBadgeText(avg2);
+      const avg1Html = avg1Text ? `<span class="avg-pill" title="Gespielter 3-Dart-Average">${escapeAttr(avg1Text)}</span>` : '';
+      const avg2Html = avg2Text ? `<span class="avg-pill" title="Gespielter 3-Dart-Average">${escapeAttr(avg2Text)}</span>` : '';
+
       const rawVal = getRawPostStatsValue(m);
       const imgUrl = getPostMatchStatsImage(m);
 
@@ -4644,6 +4777,9 @@
         `
         : `<div class="post-stats-empty-placeholder">Noch keine Match-Statistik hinterlegt.</div>`;
 
+      const p1Label = canonPlayerName(m.player1 || 'Spieler 1');
+      const p2Label = canonPlayerName(m.player2 || 'Spieler 2');
+
       const adminEditorHtml = state.adminUnlocked
         ? `
           <div class="post-stats-admin-bar">
@@ -4657,8 +4793,32 @@
                 value="${escapeAttr(rawVal)}"
                 placeholder="z.B. cullen-morris.png"
               />
-              <button type="button" class="btn" style="padding:6px 11px; font-size:12px;" onclick="savePostMatchStatsImage('${escapeAttr(m.id)}')">
-                Speichern
+            </div>
+            <div class="post-stats-avg-inputs">
+              <label class="post-stats-avg-field">
+                <span>AVG ${escapeAttr(p1Label)}:</span>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="postavg1_${escapeAttr(m.id)}"
+                  value="${avg1 !== null ? avg1.toFixed(2) : ''}"
+                  placeholder="z.B. 96.96"
+                />
+              </label>
+              <label class="post-stats-avg-field">
+                <span>AVG ${escapeAttr(p2Label)}:</span>
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="postavg2_${escapeAttr(m.id)}"
+                  value="${avg2 !== null ? avg2.toFixed(2) : ''}"
+                  placeholder="z.B. 91.54"
+                />
+              </label>
+            </div>
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="button" class="btn" style="padding:6px 12px; font-size:12px;" onclick="savePostMatchStatsImage('${escapeAttr(m.id)}')">
+                Bild &amp; AVG speichern
               </button>
             </div>
           </div>
@@ -4685,11 +4845,17 @@
           <div class="players-row">
             <div class="player-line ${p1Win ? 'winner' : ''}">
               <span class="player-name-wrap">${formatPlayer(m.player1)}</span>
-              <span class="actual-score">${m.score1 ?? '-'}</span>
+              <span class="player-right-group">
+                ${avg1Html}
+                <span class="actual-score">${m.score1 ?? '-'}</span>
+              </span>
             </div>
             <div class="player-line ${p2Win ? 'winner' : ''}">
               <span class="player-name-wrap">${formatPlayer(m.player2)}</span>
-              <span class="actual-score">${m.score2 ?? '-'}</span>
+              <span class="player-right-group">
+                ${avg2Html}
+                <span class="actual-score">${m.score2 ?? '-'}</span>
+              </span>
             </div>
           </div>
           ${previewHtml}
@@ -4704,52 +4870,31 @@
       document.getElementById('authModal').classList.add('open');
       return;
     }
-    const inp1 = document.getElementById(`p1_${matchId}`);
-    const inp2 = document.getElementById(`p2_${matchId}`);
-    const v1 = parseInt(inp1.value, 10);
-    const v2 = parseInt(inp2.value, 10);
+    const v1 = parseInt(document.getElementById(`p1_${matchId}`).value, 10);
+    const v2 = parseInt(document.getElementById(`p2_${matchId}`).value, 10);
 
-    if (
-      isNaN(v1) || isNaN(v2) ||
-      v1 < 0 || v2 < 0 ||
-      v1 > maxSets || v2 > maxSets ||
-      (v1 !== maxSets && v2 !== maxSets) ||
-      v1 === v2
-    ) {
-      alert(`Bitte ein gültiges Satzergebnis eingeben (ein Spieler muss exakt ${maxSets} Sätze gewinnen, z. B. ${maxSets}:1).`);
+    if (isNaN(v1) || isNaN(v2) || v1 < 0 || v2 < 0 || v1 > maxSets || v2 > maxSets) {
+      alert(`Bitte gültige Satzzahlen zwischen 0 und ${maxSets} eingeben.`);
+      return;
+    }
+    if (v1 === v2) {
+      alert('Unentschieden ist beim Darts nicht möglich – ein Spieler muss gewinnen.');
+      return;
+    }
+    if (Math.max(v1, v2) !== maxSets) {
+      alert(`In dieser Runde gewinnt der Sieger mit exakt ${maxSets} Sätzen (z. B. ${maxSets}:0, ${maxSets}:1 oder ${maxSets}:2).`);
       return;
     }
 
-    const payload = {
-      user_id: state.currentUser.id,
-      match_id: matchId,
-      pred1: v1,
-      pred2: v2,
-      updated_at: new Date().toISOString()
-    };
-
-    const { data, error } = await sb
-      .from('wm_predictions')
-      .upsert(payload, { onConflict: 'user_id,match_id' })
-      .select();
-
+    const { error } = await sb.from('wm_predictions').upsert(
+      { user_id: state.currentUser.id, match_id: matchId, pred1: v1, pred2: v2 },
+      { onConflict: 'user_id,match_id' }
+    );
     if (error) {
-      console.error('savePrediction error:', error);
-      alert('Fehler beim Speichern: ' + error.message);
+      alert('Fehler beim Speichern des Tipps: ' + error.message);
       return;
     }
-
-    if (data && data[0]) {
-      const saved = data[0];
-      const idx = state.predictions.findIndex(
-        p => p.user_id === saved.user_id && p.match_id === saved.match_id
-      );
-      if (idx >= 0) state.predictions[idx] = saved;
-      else state.predictions.push(saved);
-      renderMatchesView();
-    } else {
-      await loadAllData();
-    }
+    await loadAllData();
   };
 
   function renderBracketView() {
@@ -4757,109 +4902,41 @@
     const roundNames = ["Runde 1", "Runde 2", "Runde 3", "Achtelfinale", "Viertelfinale", "Halbfinale", "🏆 Finale"];
 
     if (state.bracketHalf === 'german') {
-      const gerMatches = [...state.matches.filter(isGermanMatch)]
-        .sort((a, b) => a.round - b.round || getMatchTimestamp(a) - getMatchTimestamp(b));
+      const gerMatches = state.matches.filter(isGermanMatch);
       grid.style.minWidth = '100%';
-      grid.innerHTML = `<div class="matches-grid" style="width:100%">` + gerMatches.map(m => {
-        const dateStr = getMatchDisplayDate(m);
-        const { o1, o2 } = getMatchOdds(m);
-        const o1Html = o1 ? `<span class="odds-pill">${escapeAttr(o1)}</span>` : '';
-        const o2Html = o2 ? `<span class="odds-pill">${escapeAttr(o2)}</span>` : '';
-        const p1Fav = isFavoritePlayer(m.player1);
-        const p2Fav = isFavoritePlayer(m.player2);
-        const p1Champ = isChampionPick(m.player1);
-        const p2Champ = isChampionPick(m.player2);
-        const cardCls = [
-          'match-card',
-          'german-highlight',
-          isFavoriteMatch(m) ? 'favorite-highlight' : '',
-          isChampionMatch(m) ? 'champion-highlight' : ''
-        ].filter(Boolean).join(' ');
-        const r1Cls = ['player-line', p1Fav ? 'fav-player' : '', p1Champ ? 'champ-player' : '', m.status === 'finished' && m.score1 > m.score2 ? 'winner' : ''].filter(Boolean).join(' ');
-        const r2Cls = ['player-line', p2Fav ? 'fav-player' : '', p2Champ ? 'champ-player' : '', m.status === 'finished' && m.score2 > m.score1 ? 'winner' : ''].filter(Boolean).join(' ');
-        return `
-          <div class="${cardCls}">
-            <div class="match-meta"><span>${roundNames[m.round - 1]}</span><span>${m.status}</span></div>
-            <div class="sub-meta-row">
-              <div class="date-pill">🕒 ${escapeAttr(dateStr)}</div>
-              ${(o1 || o2) ? `<span class="tipico-source-tag">Tipico</span>` : ''}
-            </div>
-            <div class="${r1Cls}">
-              <span class="player-name-wrap">${formatPlayer(m.player1)}</span>
-              <span class="player-right-group">${o1Html}<b class="actual-score">${m.score1 ?? '-'}</b></span>
-            </div>
-            <div class="${r2Cls}">
-              <span class="player-name-wrap">${formatPlayer(m.player2)}</span>
-              <span class="player-right-group">${o2Html}<b class="actual-score">${m.score2 ?? '-'}</b></span>
-            </div>
+      grid.innerHTML = `
+        <div class="bracket-col r-col-1" style="max-width:560px; margin:0 auto;">
+          <div class="bracket-col-title">🇩🇪 Spiele mit deutscher Beteiligung (${gerMatches.length})</div>
+          <div class="bracket-nodes" style="gap:10px;">
+            ${gerMatches.length === 0
+              ? '<div class="b-node">Noch keine Spiele angelegt.</div>'
+              : gerMatches.map(m => renderBracketNode(m, false)).join('')}
           </div>
-        `;
-      }).join('') + `</div>`;
+        </div>
+      `;
       return;
     }
 
     grid.style.minWidth = '1440px';
+    const isLeft = state.bracketHalf === 'left';
+
     let html = '';
     for (let r = 1; r <= 7; r++) {
-      const colMatches = state.matches.filter(m =>
-        m.round === r && (m.half === state.bracketHalf || m.half === 'final')
-      );
+      const rMatches = state.matches
+        .filter(m => m.round === r)
+        .sort((a, b) => a.match_order - b.match_order);
+
+      let halfMatches = rMatches;
+      if (r < 7) {
+        const mid = Math.ceil(rMatches.length / 2);
+        halfMatches = isLeft ? rMatches.slice(0, mid) : rMatches.slice(mid);
+      }
+
       html += `
         <div class="bracket-col r-col-${r}">
           <div class="bracket-col-title">${roundNames[r - 1]}</div>
           <div class="bracket-nodes">
-            ${colMatches.map(m => {
-              const hasWin = m.status === 'finished' && m.score1 !== null && m.score2 !== null;
-              const w1 = hasWin && m.score1 > m.score2;
-              const w2 = hasWin && m.score2 > m.score1;
-              const f1 = isFavoritePlayer(m.player1);
-              const f2 = isFavoritePlayer(m.player2);
-              const c1 = isChampionPick(m.player1);
-              const c2 = isChampionPick(m.player2);
-              const cName1 = canonPlayerName(m.player1);
-              const cName2 = canonPlayerName(m.player2);
-              const jsName1 = cName1.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-              const jsName2 = cName2.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-              const wr1 = getWorldRank(cName1);
-              const wr2 = getWorldRank(cName2);
-              const wr1Html = cName1 ? `<b style="color:${wr1 && wr1 <= 32 ? 'var(--gold-bright)' : 'var(--muted)'};">#${wr1 ?? '–'}</b> ` : '';
-              const wr2Html = cName2 ? `<b style="color:${wr2 && wr2 <= 32 ? 'var(--gold-bright)' : 'var(--muted)'};">#${wr2 ?? '–'}</b> ` : '';
-              const label1 = cName1 ? `<span class="player-name-btn" onclick="openPlayerPhotoModal(event, '${jsName1}')" title="Foto anzeigen">${cName1}</span>` : `<span style="color:var(--muted)">TBD</span>`;
-              const label2 = cName2 ? `<span class="player-name-btn" onclick="openPlayerPhotoModal(event, '${jsName2}')" title="Foto anzeigen">${cName2}</span>` : `<span style="color:var(--muted)">TBD</span>`;
-              const g1 = GERMAN_PLAYERS.some(g => samePlayer(cName1, g)) ? ' 🇩🇪' : '';
-              const g2 = GERMAN_PLAYERS.some(g => samePlayer(cName2, g)) ? ' 🇩🇪' : '';
-              const h1 = f1 ? ' ❤️' : '';
-              const h2 = f2 ? ' ❤️' : '';
-              const ch1 = c1 ? ' 🏆' : '';
-              const ch2 = c2 ? ' 🏆' : '';
-              const { o1, o2 } = getMatchOdds(m);
-              const q1Html = o1 ? `<span style="font-size:10px; color:#fda4af; margin-right:4px;">(${escapeAttr(o1)})</span>` : '';
-              const q2Html = o2 ? `<span style="font-size:10px; color:#fda4af; margin-right:4px;">(${escapeAttr(o2)})</span>` : '';
-              const dShort = getMatchDisplayDate(m).replace(/ • /g, ' ');
-              const nodeClasses = [
-                'b-node',
-                isGermanMatch(m) ? 'ger' : '',
-                isFavoriteMatch(m) ? 'fav-node' : '',
-                isChampionMatch(m) ? 'champ-node' : '',
-                r === 7 ? 'final-node' : '',
-                hasWin ? 'has-winner' : ''
-              ].filter(Boolean).join(' ');
-              const r1Classes = ['b-row', f1 ? 'fav-row' : '', c1 ? 'champ-row' : '', w1 ? 'win' : (w2 ? 'loser' : '')].filter(Boolean).join(' ');
-              const r2Classes = ['b-row', f2 ? 'fav-row' : '', c2 ? 'champ-row' : '', w2 ? 'win' : (w1 ? 'loser' : '')].filter(Boolean).join(' ');
-              return `
-                <div class="${nodeClasses}">
-                  <div class="b-date">${escapeAttr(dShort)}</div>
-                  <div class="${r1Classes}">
-                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${wr1Html}${label1}${g1}${h1}${ch1}</span>
-                    <span style="display:inline-flex;align-items:center;flex-shrink:0;">${q1Html}<span class="b-score">${m.score1 ?? ''}</span></span>
-                  </div>
-                  <div class="${r2Classes}">
-                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${wr2Html}${label2}${g2}${h2}${ch2}</span>
-                    <span style="display:inline-flex;align-items:center;flex-shrink:0;">${q2Html}<span class="b-score">${m.score2 ?? ''}</span></span>
-                  </div>
-                </div>
-              `;
-            }).join('')}
+            ${halfMatches.map(m => renderBracketNode(m, r === 7)).join('')}
           </div>
         </div>
       `;
@@ -4867,597 +4944,672 @@
     grid.innerHTML = html;
   }
 
-  function calculateLeaderboardRows() {
-    const finalMatch = state.matches.find(m => m.round === 7 && m.status === 'finished');
-    let worldChampion = null;
-    if (finalMatch) {
-      worldChampion = finalMatch.score1 > finalMatch.score2 ? finalMatch.player1 : finalMatch.player2;
-    }
+  function renderBracketNode(m, isFinal) {
+    const p1Win = m.status === 'finished' && m.score1 > m.score2;
+    const p2Win = m.status === 'finished' && m.score2 > m.score1;
+    const p1Fav = isFavoritePlayer(m.player1);
+    const p2Fav = isFavoritePlayer(m.player2);
+    const p1Champ = isChampionPick(m.player1);
+    const p2Champ = isChampionPick(m.player2);
+    const hasWinner = p1Win || p2Win;
+    const dateStr = getMatchDisplayDate(m);
 
-    const awardCounts = computeUserAwardCounts();
+    const nodeClasses = [
+      'b-node',
+      isFinal ? 'final-node' : '',
+      isGermanMatch(m) ? 'ger' : '',
+      isFavoriteMatch(m) ? 'fav-node' : '',
+      isChampionMatch(m) ? 'champ-node' : '',
+      hasWinner ? 'has-winner' : ''
+    ].filter(Boolean).join(' ');
+
+    const r1Classes = [
+      'b-row',
+      p1Fav ? 'fav-row' : '',
+      p1Champ ? 'champ-row' : '',
+      p1Win ? 'win' : (p2Win ? 'loser' : '')
+    ].filter(Boolean).join(' ');
+
+    const r2Classes = [
+      'b-row',
+      p2Fav ? 'fav-row' : '',
+      p2Champ ? 'champ-row' : '',
+      p2Win ? 'win' : (p1Win ? 'loser' : '')
+    ].filter(Boolean).join(' ');
+
+    return `
+      <div class="${nodeClasses}">
+        <div class="b-date">${escapeAttr(dateStr)}</div>
+        <div class="${r1Classes}">
+          <span class="player-name-wrap">${formatPlayer(m.player1)}</span>
+          <span class="b-score">${m.score1 !== null ? m.score1 : ''}</span>
+        </div>
+        <div class="${r2Classes}">
+          <span class="player-name-wrap">${formatPlayer(m.player2)}</span>
+          <span class="b-score">${m.score2 !== null ? m.score2 : ''}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function computeLeaderboardRows() {
+    const awardDetails = collectUserAwardDetails();
 
     return state.users.map(u => {
       let points = 0;
       let exact = 0;
-      let tendency = 0;
+      let tend = 0;
 
-      const userPreds = state.predictions.filter(p => p.user_id === u.id);
-      userPreds.forEach(p => {
+      state.predictions.forEach(p => {
+        if (p.user_id !== u.id) return;
         const m = state.matches.find(x => x.id === p.match_id);
         if (!m) return;
         const pts = calcMatchPoints(m, p);
-        if (pts === 3) { points += 3; exact++; }
-        else if (pts === 1) { points += 1; tendency++; }
+        if (pts === 3) { points += 3; exact += 1; }
+        else if (pts === 1) { points += 1; tend += 1; }
       });
 
-      const champBonus = (worldChampion && u.champion_pick && samePlayer(u.champion_pick, worldChampion));
-      if (champBonus) points += 5;
-
-      const awards = awardCounts[u.id] || 0;
-
-      return { ...u, points, exact, tendency, champBonus, awards };
-    }).sort((a, b) => b.points - a.points || b.exact - a.exact || b.awards - a.awards);
-  }
-
-  function renderMedalRankings(rows) {
-    const detailsMap = collectUserAwardDetails();
-    const medalRows = [...rows].sort((a, b) =>
-      b.awards - a.awards || b.points - a.points || b.exact - a.exact || a.name.localeCompare(b.name, 'de')
-    );
-
-    const fullMedalBody = document.getElementById('medalLeaderboardBody');
-    const bottomMedalBody = document.getElementById('bottomMedalLeaderboardBody');
-
-    if (medalRows.length === 0) {
-      if (fullMedalBody) {
-        fullMedalBody.innerHTML = `<tr><td colspan="6" style="color:var(--muted); text-align:center;">Noch keine Mitspieler registriert.</td></tr>`;
+      const finalMatch = state.matches.find(m => m.round === 7 && m.status === 'finished' && m.score1 !== null && m.score2 !== null);
+      if (finalMatch && u.champion_pick) {
+        const actualChamp = finalMatch.score1 > finalMatch.score2 ? finalMatch.player1 : finalMatch.player2;
+        if (samePlayer(u.champion_pick, actualChamp)) {
+          points += 5;
+        }
       }
-      if (bottomMedalBody) {
-        bottomMedalBody.innerHTML = `<tr><td colspan="4" style="color:var(--muted); text-align:center;">Noch keine Mitspieler registriert.</td></tr>`;
-      }
-      return;
-    }
 
-    if (fullMedalBody) {
-      fullMedalBody.innerHTML = medalRows.map((r, idx) => {
-        const isMe = state.currentUser && r.id === state.currentUser.id;
-        const det = detailsMap[r.id] || { count: 0, labels: [] };
-        const ordenPill = r.awards > 0
-          ? `<span class="award-col-pill">🏅 ${r.awards}x</span>`
-          : `<span class="award-col-empty">0</span>`;
-        const wonNames = det.labels.length > 0
-          ? `<span style="color:#e2e8f0; font-weight:700;">${det.labels.join(', ')}</span>`
-          : `<span style="color:var(--muted); font-size:12px;">Noch kein Session-/Rundensieg</span>`;
-
-        return `
-          <tr class="${isMe ? 'me-highlight' : ''}">
-            <td><b>${idx + 1}.</b></td>
-            <td><b>${r.name}</b>${isMe ? ' <span style="font-size:11px;color:var(--gold-bright);">(Du)</span>' : ''}</td>
-            <td>${ordenPill}</td>
-            <td>${wonNames}</td>
-            <td style="font-weight:700; color:#cbd5e1;">${r.points} Pkt</td>
-            <td>${r.exact}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    if (bottomMedalBody) {
-      bottomMedalBody.innerHTML = medalRows.map((r, idx) => {
-        const isMe = state.currentUser && r.id === state.currentUser.id;
-        const ordenPill = r.awards > 0
-          ? `<span class="award-col-pill">🏅 ${r.awards}x</span>`
-          : `<span class="award-col-empty">0</span>`;
-
-        return `
-          <tr class="${isMe ? 'me-highlight' : ''}">
-            <td><b>${idx + 1}.</b></td>
-            <td><b>${r.name}</b>${isMe ? ' <span style="font-size:11px;color:var(--gold-bright);">(Du)</span>' : ''}</td>
-            <td>${ordenPill}</td>
-            <td style="font-weight:700; color:var(--gold-bright);">${r.points} Pkt</td>
-          </tr>
-        `;
-      }).join('');
-    }
+      const info = awardDetails[u.id] || { count: 0, labels: [] };
+      return {
+        id: u.id,
+        name: u.name,
+        paid: !!u.paid,
+        champ: u.champion_pick,
+        awards: info.count,
+        awardLabels: info.labels,
+        exact,
+        tend,
+        points
+      };
+    }).sort((a, b) => b.points - a.points || b.awards - a.awards || b.exact - a.exact || a.name.localeCompare(b.name, 'de'));
   }
 
   function renderLeaderboardView() {
     const potHtml = renderPotBannerHtml();
-    document.getElementById('leaderboardPotBanner').innerHTML = potHtml;
-    document.getElementById('bottomPotBanner').innerHTML = potHtml;
+    const topPot = document.getElementById('leaderboardPotBanner');
+    const bottomPot = document.getElementById('bottomPotBanner');
+    if (topPot) topPot.innerHTML = potHtml;
+    if (bottomPot) bottomPot.innerHTML = potHtml;
 
-    const rows = calculateLeaderboardRows();
+    const rows = computeLeaderboardRows();
     const tbody = document.getElementById('leaderboardBody');
-    const bottomBody = document.getElementById('bottomLeaderboardBody');
+    const bottomTbody = document.getElementById('bottomLeaderboardBody');
+    const medalTbody = document.getElementById('medalLeaderboardBody');
+    const bottomMedalTbody = document.getElementById('bottomMedalLeaderboardBody');
 
     if (rows.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted); text-align:center;">Noch keine Mitspieler registriert.</td></tr>`;
-      bottomBody.innerHTML = `<tr><td colspan="6" style="color:var(--muted); text-align:center;">Noch keine Mitspieler registriert.</td></tr>`;
-      renderMedalRankings([]);
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">Noch keine Mitspieler angemeldet.</td></tr>`;
+      bottomTbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Noch keine Mitspieler angemeldet.</td></tr>`;
+      medalTbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Noch keine Mitspieler angemeldet.</td></tr>`;
+      bottomMedalTbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Noch keine Mitspieler angemeldet.</td></tr>`;
       return;
     }
 
     tbody.innerHTML = rows.map((r, idx) => {
-      const paidBadge = r.paid
+      const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
+      const isMe = state.currentUser && r.id === state.currentUser.id;
+      const paidTag = r.paid
         ? `<span class="paid-badge paid-yes">5 € ✓</span>`
         : `<span class="paid-badge paid-no">5 € offen</span>`;
-      const isMe = state.currentUser && r.id === state.currentUser.id;
-      const favNote = r.favorite_player ? `<div style="font-size:11.5px; color:#7dd3fc;">❤️ ${canonPlayerName(r.favorite_player)}</div>` : '';
-      const awardHtml = r.awards > 0
-        ? `<span class="award-col-pill" title="Gewonnene Sessions & Runden">🏅 ${r.awards}x</span>`
+      const champLabel = r.champ ? `${canonPlayerName(r.champ)}${getWorldRank(r.champ) ? ` (#${getWorldRank(r.champ)})` : ''}` : '-';
+      const awardsCell = r.awards > 0
+        ? `<span class="award-col-pill" title="${escapeAttr(r.awardLabels.join(', '))}">🏅 ${r.awards}</span>`
         : `<span class="award-col-empty">–</span>`;
+
       return `
         <tr class="${isMe ? 'me-highlight' : ''}">
-          <td><b>${idx + 1}.</b></td>
-          <td>
-            <b>${r.name}</b>${isMe ? ' <span style="font-size:11px;color:var(--gold-bright);">(Du)</span>' : ''}${paidBadge}
-            ${favNote}
-          </td>
-          <td style="font-size:12px;">${r.champion_pick ? canonPlayerName(r.champion_pick) : '-'} ${r.champBonus ? '🏆' : ''}</td>
-          <td>${awardHtml}</td>
+          <td><b>${medal}</b></td>
+          <td><b>${r.name}</b>${paidTag}</td>
+          <td style="font-size:12.5px; color:var(--muted);">${champLabel}</td>
+          <td>${awardsCell}</td>
           <td>${r.exact}</td>
-          <td>${r.tendency}</td>
-          <td style="font-weight:800; color:var(--gold-bright); font-size:16px;">${r.points}</td>
+          <td>${r.tend}</td>
+          <td><b style="color:var(--gold-bright); font-size:15px;">${r.points}</b></td>
         </tr>
       `;
     }).join('');
 
-    bottomBody.innerHTML = rows.map((r, idx) => {
-      const paidBadge = r.paid
+    bottomTbody.innerHTML = rows.map((r, idx) => {
+      const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}.`;
+      const isMe = state.currentUser && r.id === state.currentUser.id;
+      const paidTag = r.paid
         ? `<span class="paid-badge paid-yes">5 € ✓</span>`
         : `<span class="paid-badge paid-no">5 € offen</span>`;
-      const isMe = state.currentUser && r.id === state.currentUser.id;
-      const awardHtml = r.awards > 0
-        ? `<span class="award-col-pill" title="Gewonnene Sessions & Runden">🏅 ${r.awards}x</span>`
+      const champLabel = r.champ ? `${canonPlayerName(r.champ)}${getWorldRank(r.champ) ? ` (#${getWorldRank(r.champ)})` : ''}` : '-';
+      const awardsCell = r.awards > 0
+        ? `<span class="award-col-pill" title="${escapeAttr(r.awardLabels.join(', '))}">🏅 ${r.awards}</span>`
         : `<span class="award-col-empty">–</span>`;
+
       return `
         <tr class="${isMe ? 'me-highlight' : ''}">
-          <td><b>${idx + 1}.</b></td>
-          <td><b>${r.name}</b>${isMe ? ' <span style="font-size:11px;color:var(--gold-bright);">(Du)</span>' : ''}${paidBadge}</td>
-          <td style="font-size:12px; color:#cbd5e1;">${r.champion_pick ? canonPlayerName(r.champion_pick) : '-'} ${r.champBonus ? '🏆' : ''}</td>
-          <td>${awardHtml}</td>
+          <td><b>${medal}</b></td>
+          <td><b>${r.name}</b>${paidTag}</td>
+          <td style="font-size:12px; color:var(--muted);">${champLabel}</td>
+          <td>${awardsCell}</td>
           <td>${r.exact}</td>
-          <td style="font-weight:800; color:var(--gold-bright); font-size:15px;">${r.points}</td>
+          <td><b style="color:var(--gold-bright); font-size:14.5px;">${r.points}</b></td>
         </tr>
       `;
     }).join('');
 
-    renderMedalRankings(rows);
-  }
+    const medalRows = [...rows].sort((a, b) =>
+      b.awards - a.awards ||
+      b.points - a.points ||
+      b.exact - a.exact ||
+      a.name.localeCompare(b.name, 'de')
+    );
 
-  window.toggleUserPaid = async (userId, nextPaid) => {
-    const { error } = await sb.from('wm_users').update({ paid: nextPaid }).eq('id', userId);
-    if (error) {
-      alert('Fehler beim Speichern des Bezahlstatus: ' + error.message);
-      return;
-    }
-    await loadAllData();
-  };
+    medalTbody.innerHTML = medalRows.map((r, idx) => {
+      const rankLbl = idx === 0 && r.awards > 0 ? '🥇' : idx === 1 && r.awards > 0 ? '🥈' : idx === 2 && r.awards > 0 ? '🥉' : `${idx + 1}.`;
+      const isMe = state.currentUser && r.id === state.currentUser.id;
+      const awardsPill = r.awards > 0
+        ? `<span class="award-col-pill">🏅 ${r.awards}</span>`
+        : `<span class="award-col-empty">0</span>`;
+      const wonListText = r.awardLabels.length > 0
+        ? r.awardLabels.join(', ')
+        : '<span style="color:var(--muted);">Noch kein Orden gewonnen</span>';
 
-  function renderAdminPaidList() {
-    const container = document.getElementById('adminPaidList');
-    if (state.users.length === 0) {
-      container.innerHTML = `<span style="color:var(--muted); font-size:13px;">Noch keine Mitspieler registriert.</span>`;
-      return;
-    }
-    container.innerHTML = state.users.map(u => {
-      const isPaid = !!u.paid;
       return `
-        <button class="paid-chip-btn ${isPaid ? 'is-paid' : ''}" onclick="toggleUserPaid('${u.id}', ${!isPaid})">
-          <span>${isPaid ? '✅' : '⏳'}</span>
-          <span>${u.name}</span>
-          <span style="font-size:11px; opacity:0.85;">(${isPaid ? '5 € bezahlt' : 'offen'})</span>
-        </button>
+        <tr class="${isMe ? 'me-highlight' : ''}">
+          <td><b>${rankLbl}</b></td>
+          <td><b>${r.name}</b></td>
+          <td>${awardsPill}</td>
+          <td style="font-size:12px; color:#e2e8f0;">${wonListText}</td>
+          <td><b>${r.points}</b></td>
+          <td>${r.exact}</td>
+        </tr>
+      `;
+    }).join('');
+
+    bottomMedalTbody.innerHTML = medalRows.map((r, idx) => {
+      const rankLbl = idx === 0 && r.awards > 0 ? '🥇' : idx === 1 && r.awards > 0 ? '🥈' : idx === 2 && r.awards > 0 ? '🥉' : `${idx + 1}.`;
+      const isMe = state.currentUser && r.id === state.currentUser.id;
+      const awardsPill = r.awards > 0
+        ? `<span class="award-col-pill" title="${escapeAttr(r.awardLabels.join(', '))}">🏅 ${r.awards}</span>`
+        : `<span class="award-col-empty">0</span>`;
+
+      return `
+        <tr class="${isMe ? 'me-highlight' : ''}">
+          <td><b>${rankLbl}</b></td>
+          <td><b>${r.name}</b></td>
+          <td>${awardsPill}</td>
+          <td><b style="color:var(--gold-bright);">${r.points}</b></td>
+        </tr>
       `;
     }).join('');
   }
 
-  function getReminderTargetOptions() {
-    const options = [];
+  function getSessionLockMatches(targetKey) {
+    if (!targetKey) return [];
+    if (targetKey.startsWith('round:')) {
+      const rnd = parseInt(targetKey.split(':')[1], 10);
+      return state.matches.filter(m => m.round === rnd);
+    }
+    return state.matches.filter(m => getMatchSessionCode(m) === targetKey);
+  }
+
+  function buildWhatsAppReminderText(targetKey) {
     const catalog = getAllSessionsCatalog();
+    let titleLabel = '';
+    let sessMatches = [];
 
-    catalog.forEach(s => {
-      const mList = s.matches;
-      const openCount = mList.filter(m => m.status === 'open').length;
-      const missingUserIds = new Set();
-      mList.filter(m => m.status === 'open').forEach(m => {
-        getMissingUsersForMatch(m.id).forEach(u => missingUserIds.add(u.id));
-      });
-      options.push({
-        key: `session:${s.code}`,
-        label: `Session ${s.code} (${s.short}) • ${openCount}/${mList.length || 4} offen • ${missingUserIds.size} fehlen`,
-        matches: mList,
-        title: `Session ${s.code} (${s.label})`,
-        isSession: true
-      });
-    });
-
-    ROUND_META.forEach(rm => {
-      const mList = state.matches
-        .filter(m => m.round === rm.round)
+    if (targetKey && targetKey.startsWith('round:')) {
+      const rnd = parseInt(targetKey.split(':')[1], 10);
+      const rMeta = ROUND_META.find(r => r.round === rnd);
+      titleLabel = rMeta ? `${rMeta.title} (${rMeta.sub})` : `Runde ${rnd}`;
+      sessMatches = [...state.matches.filter(m => m.round === rnd)]
         .sort((a, b) => getMatchTimestamp(a) - getMatchTimestamp(b) || a.match_order - b.match_order);
-      const openCount = mList.filter(m => m.status === 'open').length;
-      const missingUserIds = new Set();
-      mList.filter(m => m.status === 'open').forEach(m => {
-        getMissingUsersForMatch(m.id).forEach(u => missingUserIds.add(u.id));
-      });
-      options.push({
-        key: `round:${rm.round}`,
-        label: `${rm.title} • ${openCount}/${mList.length} offen • ${missingUserIds.size} fehlen`,
-        matches: mList,
-        title: `${rm.title} (${rm.sub})`,
-        isSession: false
-      });
-    });
-
-    return options;
-  }
-
-  function buildWhatsAppReminderMessage(target) {
-    if (!target) return '';
-    const allMatches = target.matches || [];
-    const openMatches = allMatches.filter(m => m.status === 'open');
-    const checkMatches = openMatches.length > 0 ? openMatches : allMatches;
-
-    const missingByUser = new Map();
-    checkMatches.forEach(m => {
-      const missingUsers = getMissingUsersForMatch(m.id);
-      missingUsers.forEach(u => {
-        if (!missingByUser.has(u.id)) {
-          missingByUser.set(u.id, { name: u.name, count: 0 });
-        }
-        missingByUser.get(u.id).count += 1;
-      });
-    });
-
-    const missingList = [...missingByUser.values()]
-      .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+    } else {
+      const sess = catalog.find(s => s.code === targetKey) || catalog[0];
+      if (!sess) return 'Noch keine Spiele im Turnierbaum angelegt.';
+      titleLabel = `${sess.code} • ${sess.label}`;
+      sessMatches = sess.matches;
+    }
 
     const lines = [
-      `🎯 *Darts WM 2026/27 Tippspiel – Reminder*`,
-      `📅 *${target.title}*`,
+      `🎯 *Darts WM 2026/27 Tippspiel – Tipp-Reminder*`,
+      `📅 *${titleLabel}*`,
       ``
     ];
 
-    if (checkMatches.length === 0) {
-      lines.push(`Aktuell sind noch keine Spiele für diese Auswahl angelegt.`);
-    } else if (missingList.length === 0) {
-      lines.push(`✅ Stark! Alle *${state.users.length} Mitspieler* haben ihre Tipps für diese ${checkMatches.length} Spiele schon abgegeben.`);
+    if (sessMatches.length === 0) {
+      lines.push(`_(Für diese Auswahl sind aktuell noch keine Paarungen im Turnierbaum eingetragen.)_`);
     } else {
-      lines.push(`⏳ Folgende Tipps fehlen noch (Sperre ca. 15 Min. vor Anwurf):`);
-      missingList.forEach(item => {
-        lines.push(`• *${item.name}* (${item.count} ${item.count === 1 ? 'Spiel' : 'Spiele'} offen)`);
+      sessMatches.forEach((m, idx) => {
+        const p1 = canonPlayerName(m.player1 || 'TBD');
+        const p2 = canonPlayerName(m.player2 || 'TBD');
+        const w1 = getWorldRank(p1);
+        const w2 = getWorldRank(p2);
+        const b1 = w1 ? ` (#${w1})` : '';
+        const b2 = w2 ? ` (#${w2})` : '';
+        const dStr = getMatchDisplayDate(m);
+        const tStr = dStr.includes('•') ? dStr.split('•')[1].replace(/\s*\(S\d+\)\s*/gi, '').trim() : dStr;
+        const lockIcon = m.status === 'open' ? '🟢' : (m.status === 'locked' ? '🔒' : '🏁');
+        lines.push(`${idx + 1}. ${lockIcon} *${p1}*${b1} vs. *${p2}*${b2} _(${tStr})_`);
       });
     }
 
-    const unpaidUsers = state.users.filter(u => !u.paid).sort((a, b) => a.name.localeCompare(b.name, 'de'));
-    if (unpaidUsers.length > 0) {
-      lines.push(``);
-      lines.push(`💶 5 € Einsatz noch offen bei: ${unpaidUsers.map(u => u.name).join(', ')}`);
+    lines.push(``);
+
+    if (state.users.length === 0) {
+      lines.push(`Noch keine Mitspieler registriert.`);
+    } else if (sessMatches.length === 0) {
+      lines.push(`Mitspieler (${state.users.length}): ${state.users.map(u => u.name).join(', ')}`);
+    } else {
+      const missingPerUser = state.users.map(u => {
+        const missingGames = sessMatches.filter(m =>
+          !state.predictions.some(p => p.user_id === u.id && p.match_id === m.id)
+        );
+        return { user: u, missingGames };
+      });
+
+      const allDoneUsers = missingPerUser.filter(x => x.missingGames.length === 0).map(x => x.user.name);
+      const pendingUsers = missingPerUser.filter(x => x.missingGames.length > 0);
+
+      if (allDoneUsers.length > 0) {
+        lines.push(`✅ *Komplett getippt (${allDoneUsers.length}):* ${allDoneUsers.join(', ')}`);
+      }
+
+      if (pendingUsers.length === 0) {
+        lines.push(`🎉 *Alle haben für diese Auswahl komplett getippt!*`);
+      } else {
+        lines.push(`⏳ *Tipps fehlen noch bei (${pendingUsers.length}):*`);
+        pendingUsers.forEach(item => {
+          const gameSummary = item.missingGames
+            .map(gm => {
+              const a = canonPlayerName(gm.player1 || 'TBD').split(' ').pop();
+              const b = canonPlayerName(gm.player2 || 'TBD').split(' ').pop();
+              return `${a}–${b}`;
+            })
+            .join(', ');
+          lines.push(`• *${item.user.name}* (${item.missingGames.length}/${sessMatches.length}): ${gameSummary}`);
+        });
+      }
     }
 
     lines.push(``);
-    lines.push(`👉 Direkt tippen: ${window.location.href.split('#')[0]}`);
+    lines.push(`👉 Bitte rechtzeitig vor Anwurf tippen!`);
 
     return lines.join('\n');
   }
 
-  function renderAdminReminderBox() {
+  function populateReminderSelect() {
     const sel = document.getElementById('reminderSessionSelect');
-    const preview = document.getElementById('reminderPreviewText');
-    if (!sel || !preview) return;
+    if (!sel) return;
 
-    const opts = getReminderTargetOptions();
-    if (!state.reminderTarget || !opts.some(o => o.key === state.reminderTarget)) {
-      const firstOpen = opts.find(o => o.matches.some(m => m.status === 'open')) || opts[0];
-      state.reminderTarget = firstOpen ? firstOpen.key : '';
+    const catalog = getAllSessionsCatalog();
+    const r1Sess = catalog.filter(s => s.round === 1);
+    const laterSess = catalog.filter(s => s.round >= 2);
+    const roundsWithMatches = ROUND_META.filter(rm => rm.round >= 2 && state.matches.some(m => m.round === rm.round));
+
+    const validKeys = [
+      ...catalog.map(s => s.code),
+      ...roundsWithMatches.map(rm => `round:${rm.round}`)
+    ];
+
+    if (!state.reminderTarget || !validKeys.includes(state.reminderTarget)) {
+      const nextOpenSess = catalog.find(s => s.matches.some(m => m.status === 'open'));
+      state.reminderTarget = nextOpenSess ? nextOpenSess.code : (catalog[0]?.code || 'S1');
     }
 
-    sel.innerHTML = opts.map(o =>
-      `<option value="${escapeAttr(o.key)}" ${o.key === state.reminderTarget ? 'selected' : ''}>${escapeAttr(o.label)}</option>`
-    ).join('');
+    let html = `<optgroup label="Runde 1 Sessions (S1 – S16)">`;
+    html += r1Sess.map(s => {
+      const openCnt = s.matches.filter(m => m.status === 'open').length;
+      const statusTag = openCnt === 0 && s.matches.length > 0 ? ' [gesperrt/fertig]' : ` [${openCnt} offen]`;
+      return `<option value="${s.code}" ${state.reminderTarget === s.code ? 'selected' : ''}>${s.code} • ${s.short}${statusTag}</option>`;
+    }).join('');
+    html += `</optgroup>`;
 
-    const currentTarget = opts.find(o => o.key === state.reminderTarget);
-    preview.value = buildWhatsAppReminderMessage(currentTarget);
+    if (laterSess.length > 0) {
+      html += `<optgroup label="Sessions ab Runde 2 (S17+)">`;
+      html += laterSess.map(s => {
+        const openCnt = s.matches.filter(m => m.status === 'open').length;
+        return `<option value="${s.code}" ${state.reminderTarget === s.code ? 'selected' : ''}>${s.code} • ${s.short} (${s.matches.length} Sp. • ${openCnt} offen)</option>`;
+      }).join('');
+      html += `</optgroup>`;
+    }
+
+    if (roundsWithMatches.length > 0) {
+      html += `<optgroup label="Komplette Runden (ab R2)">`;
+      html += roundsWithMatches.map(rm => {
+        const key = `round:${rm.round}`;
+        const cnt = state.matches.filter(m => m.round === rm.round).length;
+        return `<option value="${key}" ${state.reminderTarget === key ? 'selected' : ''}>${rm.title} komplett (${cnt} Spiele)</option>`;
+      }).join('');
+      html += `</optgroup>`;
+    }
+
+    sel.innerHTML = html;
+    const previewEl = document.getElementById('reminderPreviewText');
+    if (previewEl) {
+      previewEl.value = buildWhatsAppReminderText(state.reminderTarget);
+    }
   }
 
   document.getElementById('reminderSessionSelect').onchange = (e) => {
     state.reminderTarget = e.target.value;
-    renderAdminReminderBox();
+    const previewEl = document.getElementById('reminderPreviewText');
+    if (previewEl) {
+      previewEl.value = buildWhatsAppReminderText(state.reminderTarget);
+    }
   };
 
   document.getElementById('btnCopyWhatsAppReminder').onclick = async () => {
-    const preview = document.getElementById('reminderPreviewText');
-    if (!preview || !preview.value) return;
+    const previewEl = document.getElementById('reminderPreviewText');
+    const txt = previewEl ? previewEl.value : buildWhatsAppReminderText(state.reminderTarget);
     try {
-      await navigator.clipboard.writeText(preview.value);
-      const btn = document.getElementById('btnCopyWhatsAppReminder');
-      const orig = btn.textContent;
-      btn.textContent = '✅ Kopiert! Jetzt in WhatsApp einfügen';
-      setTimeout(() => { btn.textContent = orig; }, 2200);
+      await navigator.clipboard.writeText(txt);
+      alert('WhatsApp-Reminder in die Zwischenablage kopiert!');
     } catch (e) {
-      preview.select();
-      document.execCommand('copy');
-      alert('Reminder-Text in die Zwischenablage kopiert!');
+      if (previewEl) {
+        previewEl.focus();
+        previewEl.select();
+        document.execCommand('copy');
+        alert('WhatsApp-Reminder markiert/kopiert!');
+      }
     }
   };
 
   document.getElementById('btnLockReminderTarget').onclick = async () => {
-    const opts = getReminderTargetOptions();
-    const currentTarget = opts.find(o => o.key === state.reminderTarget);
-    if (!currentTarget || currentTarget.matches.length === 0) return;
-
-    const openIds = currentTarget.matches.filter(m => m.status === 'open').map(m => m.id);
-    if (openIds.length === 0) {
-      alert('Alle Spiele dieser Auswahl sind bereits gesperrt oder beendet.');
+    const targetMatches = getSessionLockMatches(state.reminderTarget).filter(m => m.status === 'open');
+    if (targetMatches.length === 0) {
+      alert('In dieser Auswahl gibt es aktuell keine offenen Spiele zum Sperren.');
       return;
     }
-
-    if (!confirm(`${openIds.length} offene Spiele von "${currentTarget.title}" jetzt für Tipps sperren?`)) return;
-
-    const { error } = await sb.from('wm_matches').update({ status: 'locked' }).in('id', openIds);
-    if (error) {
-      alert('Fehler beim Sperren: ' + error.message);
-      return;
+    if (!confirm(`${targetMatches.length} offene Spiele für "${state.reminderTarget}" jetzt sperren (locked)?`)) return;
+    for (const m of targetMatches) {
+      await sb.from('wm_matches').update({ status: 'locked' }).eq('id', m.id);
     }
     await loadAllData();
   };
 
-  window.toggleSessionLock = async (sessionCode, lockNow) => {
+  window.toggleSessionLock = async (sessionCode) => {
     const catalog = getAllSessionsCatalog();
     const sess = catalog.find(s => s.code === sessionCode);
-    const sessionMatches = sess ? sess.matches : [];
-    const targetIds = sessionMatches
-      .filter(m => m.status !== 'finished')
-      .map(m => m.id);
-
-    if (targetIds.length === 0) {
-      alert(`Alle Spiele in Session ${sessionCode} sind bereits beendet.`);
+    const sessMatches = sess ? sess.matches : [];
+    if (sessMatches.length === 0) {
+      alert(`Für ${sessionCode} sind noch keine Spiele im Turnierbaum angelegt.`);
       return;
     }
+    const hasOpen = sessMatches.some(m => m.status === 'open');
+    const nextStatus = hasOpen ? 'locked' : 'open';
+    const actionLabel = hasOpen ? 'sperren' : 'wieder öffnen';
+    if (!confirm(`${sessionCode} (${sessMatches.length} Spiele) jetzt ${actionLabel}?`)) return;
 
-    const nextStatus = lockNow ? 'locked' : 'open';
-    const { error } = await sb
-      .from('wm_matches')
-      .update({ status: nextStatus })
-      .in('id', targetIds);
+    for (const m of sessMatches) {
+      if (m.status !== 'finished') {
+        await sb.from('wm_matches').update({ status: nextStatus }).eq('id', m.id);
+      }
+    }
+    await loadAllData();
+  };
 
+  window.togglePaidStatus = async (userId, currentPaid) => {
+    const { error } = await sb.from('wm_users').update({ paid: !currentPaid }).eq('id', userId);
     if (error) {
-      alert(`Fehler beim Aktualisieren von ${sessionCode}: ` + error.message);
+      alert('Fehler beim Aktualisieren des Bezahlstatus: ' + error.message);
       return;
     }
     await loadAllData();
   };
 
-  function renderAdminSessionLocks() {
-    const grid = document.getElementById('adminSessionLockGrid');
-    const catalog = getAllSessionsCatalog();
-    if (state.matches.length === 0 || catalog.length === 0) {
-      grid.innerHTML = `<span style="color:var(--muted); font-size:13px;">Zuerst die 127 Spiele initialisieren.</span>`;
-      return;
+  function renderAdminView() {
+    updateAdminNavIcon();
+    populateReminderSelect();
+
+    const paidList = document.getElementById('adminPaidList');
+    if (state.users.length === 0) {
+      paidList.innerHTML = `<span style="color:var(--muted); font-size:13px;">Noch keine Mitspieler vorhanden.</span>`;
+    } else {
+      paidList.innerHTML = state.users.map(u => {
+        const isPaid = !!u.paid;
+        return `
+          <button type="button" class="paid-chip-btn ${isPaid ? 'is-paid' : ''}" onclick="togglePaidStatus('${u.id}', ${isPaid})">
+            <span>${isPaid ? '✅' : '⏳'}</span>
+            <span>${u.name}</span>
+            <span class="paid-badge ${isPaid ? 'paid-yes' : 'paid-no'}">${isPaid ? '5 € bezahlt' : '5 € offen'}</span>
+          </button>
+        `;
+      }).join('');
     }
 
-    grid.innerHTML = catalog.map(s => {
-      const sMatches = s.matches;
-      const openCount = sMatches.filter(m => m.status === 'open').length;
-      const finishedCount = sMatches.filter(m => m.status === 'finished').length;
-      const totalCount = sMatches.length || 4;
-      const hasOpen = openCount > 0;
-      const lockAction = hasOpen ? 'true' : 'false';
-
-      let badgeHtml = `<span class="session-badge-open">🔓 ${openCount}/${totalCount} offen</span>`;
-      if (!hasOpen && finishedCount === totalCount) {
-        badgeHtml = `<span class="session-badge-closed">🏁 beendet</span>`;
-      } else if (!hasOpen) {
-        badgeHtml = `<span class="session-badge-closed">🔒 gesperrt</span>`;
-      }
+    const sessGrid = document.getElementById('adminSessionLockGrid');
+    const catalog = getAllSessionsCatalog();
+    sessGrid.innerHTML = catalog.map(s => {
+      const total = s.matches.length;
+      const openCnt = s.matches.filter(m => m.status === 'open').length;
+      const allClosed = total > 0 && openCnt === 0;
+      const statusHtml = total === 0
+        ? `<span style="color:var(--muted); font-size:11px;">leer</span>`
+        : (allClosed
+          ? `<span class="session-badge-closed">🔒 Zu</span>`
+          : `<span class="session-badge-open">🟢 ${openCnt}/${total}</span>`);
 
       return `
-        <button
-          type="button"
-          class="session-lock-btn ${!hasOpen ? 'all-closed' : ''}"
-          onclick="toggleSessionLock('${s.code}', ${lockAction})"
-          title="${hasOpen ? `Alle offenen Spiele von ${s.code} sperren` : `Nicht-beendete Spiele von ${s.code} wieder öffnen`}"
-        >
+        <button type="button" class="session-lock-btn ${allClosed ? 'all-closed' : ''}" onclick="toggleSessionLock('${s.code}')">
           <span><b>${s.code}</b> • ${escapeAttr(s.short)}</span>
-          ${badgeHtml}
+          ${statusHtml}
         </button>
       `;
     }).join('');
-  }
-
-  function renderAdminView() {
-    renderAdminReminderBox();
-    renderAdminPaidList();
-    renderAdminSessionLocks();
 
     const grid = document.getElementById('adminMatchesGrid');
-    const list = [...state.matches.filter(m => m.round === state.adminRound)]
-      .sort((a, b) => getMatchTimestamp(a) - getMatchTimestamp(b) || a.match_order - b.match_order);
-
-    if (list.length === 0) {
-      grid.innerHTML = `<div class="match-card"><p style="color:var(--muted);">Keine Spiele geladen. Bitte oben auf „1. Alle 127 WM-Spiele + Termine speichern“ klicken.</p></div>`;
-      return;
-    }
+    const list = state.matches
+      .filter(m => m.round === state.adminRound)
+      .sort((a, b) => a.match_order - b.match_order);
 
     grid.innerHTML = list.map(m => {
       const { o1, o2 } = getMatchOdds(m);
-      const rawStatsVal = getRawStatsValue(m);
+      const rawStats = getRawStatsValue(m);
       return `
         <div class="match-card">
-          <div class="match-meta"><span>${m.id} (${m.half})</span><span>Baum #${m.match_order}</span></div>
-          <div style="display:flex; flex-direction:column; gap:4px;">
-            <label style="font-size:11px; color:var(--muted);">Termin / Session (ab R2 z. B. <code>So, 20.12. • 13:45 Uhr (S17)</code>):</label>
-            <input type="text" id="ad_${m.id}" value="${escapeAttr(getMatchDisplayDate(m))}" style="width:100%; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:5px 7px; font-size:12px;" />
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <span style="font-size:13px; flex:1;">${m.player1 || 'TBD'}</span>
-            <input type="text" id="ao1_${m.id}" value="${escapeAttr(o1)}" placeholder="Quote" title="Tipico Quote Spieler 1" style="width:54px; text-align:center; background:var(--bg); color:#fda4af; border:1px solid rgba(244,63,94,0.45); border-radius:6px; padding:4px; font-size:12px; font-weight:700;" />
-            <input type="number" id="as1_${m.id}" value="${m.score1 ?? ''}" placeholder="-" style="width:46px; text-align:center; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:4px;" />
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-            <span style="font-size:13px; flex:1;">${m.player2 || 'TBD'}</span>
-            <input type="text" id="ao2_${m.id}" value="${escapeAttr(o2)}" placeholder="Quote" title="Tipico Quote Spieler 2" style="width:54px; text-align:center; background:var(--bg); color:#fda4af; border:1px solid rgba(244,63,94,0.45); border-radius:6px; padding:4px; font-size:12px; font-weight:700;" />
-            <input type="number" id="as2_${m.id}" value="${m.score2 ?? ''}" placeholder="-" style="width:46px; text-align:center; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:4px;" />
-          </div>
-          <div style="display:flex; flex-direction:column; gap:4px;">
-            <label style="font-size:11px; color:#7dd3fc;">📊 Vorab-Statistik-Bild (Ordner <code>stats/</code>):</label>
-            <input type="text" id="astats_${m.id}" value="${escapeAttr(rawStatsVal)}" placeholder="z.B. s1cullen.png" style="width:100%; background:var(--bg); color:var(--text); border:1px solid rgba(56,189,248,0.45); border-radius:6px; padding:5px 7px; font-size:12px;" />
-          </div>
-          <div style="display:flex; gap:6px; justify-content:space-between; align-items:center; margin-top:4px;">
-            <select id="ast_${m.id}" style="background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:5px; font-size:12px;">
-              <option value="open" ${m.status === 'open' ? 'selected' : ''}>open (Tipps erlaubt)</option>
-              <option value="locked" ${m.status === 'locked' ? 'selected' : ''}>locked (Gesperrt)</option>
-              <option value="finished" ${m.status === 'finished' ? 'selected' : ''}>finished (Beendet + Weiter)</option>
+          <div class="match-meta">
+            <span>${m.id} (R${m.round} • #${m.match_order})</span>
+            <select id="st_${m.id}" style="background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:3px 6px;">
+              <option value="open" ${m.status === 'open' ? 'selected' : ''}>open</option>
+              <option value="locked" ${m.status === 'locked' ? 'selected' : ''}>locked</option>
+              <option value="finished" ${m.status === 'finished' ? 'selected' : ''}>finished</option>
             </select>
-            <button class="btn" onclick="adminSaveMatch('${m.id}')">Speichern</button>
           </div>
+          <div class="form-group" style="margin-bottom:6px;">
+            <label style="font-size:11px;">Termin / Session-Label (z. B. So, 20.12. • 20:15 Uhr (S17))</label>
+            <input type="text" id="dt_${m.id}" value="${escapeAttr(getMatchDisplayDate(m))}" style="padding:6px 8px; font-size:12.5px;" />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:6px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:11px;">Quote Spieler 1 (Tipico)</label>
+              <input type="text" id="o1_${m.id}" value="${escapeAttr(o1)}" placeholder="z.B. 1,45" style="padding:6px 8px; font-size:12.5px;" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label style="font-size:11px;">Quote Spieler 2 (Tipico)</label>
+              <input type="text" id="o2_${m.id}" value="${escapeAttr(o2)}" placeholder="z.B. 2,70" style="padding:6px 8px; font-size:12.5px;" />
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label style="font-size:11px;">Vorab-Statistikbild (Dateiname in stats/ oder URL)</label>
+            <input type="text" id="stat_${m.id}" value="${escapeAttr(rawStats)}" placeholder="z.B. littler-kist.png" style="padding:6px 8px; font-size:12.5px;" />
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <input type="text" id="p1n_${m.id}" value="${escapeAttr(m.player1 || '')}" placeholder="Spieler 1" style="flex:1; padding:6px 8px; border-radius:7px; border:1px solid var(--border); background:var(--bg); color:var(--text);" />
+              <input type="number" id="p1s_${m.id}" value="${m.score1 ?? ''}" placeholder="Sätze" style="width:58px; padding:6px; text-align:center; border-radius:7px; border:1px solid var(--border); background:var(--bg); color:var(--text);" />
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <input type="text" id="p2n_${m.id}" value="${escapeAttr(m.player2 || '')}" placeholder="Spieler 2" style="flex:1; padding:6px 8px; border-radius:7px; border:1px solid var(--border); background:var(--bg); color:var(--text);" />
+              <input type="number" id="p2s_${m.id}" value="${m.score2 ?? ''}" placeholder="Sätze" style="width:58px; padding:6px; text-align:center; border-radius:7px; border:1px solid var(--border); background:var(--bg); color:var(--text);" />
+            </div>
+          </div>
+          <button class="btn" style="margin-top:8px;" onclick="adminSaveMatch('${m.id}', ${m.round}, ${m.match_order})">Spiel speichern & Sieger weiterleiten</button>
         </div>
       `;
     }).join('');
   }
 
-  window.adminSaveMatch = async (matchId) => {
-    const match = state.matches.find(m => m.id === matchId);
-    const s1Raw = document.getElementById(`as1_${matchId}`).value;
-    const s2Raw = document.getElementById(`as2_${matchId}`).value;
-    const dateVal = document.getElementById(`ad_${matchId}`).value.trim();
-    const o1Val = normalizeOddString(document.getElementById(`ao1_${matchId}`).value);
-    const o2Val = normalizeOddString(document.getElementById(`ao2_${matchId}`).value);
-    let statsVal = document.getElementById(`astats_${matchId}`).value.trim();
-    if (statsVal.toLowerCase().startsWith('z.b.')) statsVal = '';
-    const status = document.getElementById(`ast_${matchId}`).value;
+  function buildAll127MatchesPayload() {
+    const existingById = new Map((state.matches || []).map(m => [m.id, m]));
+    const rows = [];
+    const roundCounts = [64, 32, 16, 8, 4, 2, 1];
 
+    for (let r = 1; r <= 7; r++) {
+      const count = roundCounts[r - 1];
+      for (let order = 1; order <= count; order++) {
+        const id = `r${r}_m${order}`;
+        const prev = existingById.get(id);
+
+        let p1 = prev ? prev.player1 : null;
+        let p2 = prev ? prev.player2 : null;
+        let s1 = null;
+        let s2 = null;
+        let matchDate = prev ? prev.match_date : '';
+        let odds1 = prev ? prev.odds1 : null;
+        let odds2 = prev ? prev.odds2 : null;
+
+        if (r === 1) {
+          const draw = ROUND1_DRAW[order - 1];
+          p1 = draw.p1;
+          s1 = draw.s1;
+          p2 = draw.p2;
+          s2 = draw.s2;
+          const sched = ROUND1_SCHEDULE.find(x =>
+            (samePlayer(x.p1, p1) && samePlayer(x.p2, p2)) ||
+            (samePlayer(x.p1, p2) && samePlayer(x.p2, p1))
+          );
+          matchDate = sched ? sched.label : (prev?.match_date || `Runde 1 • Spiel ${order}`);
+          odds1 = (sched && sched.o1) ? sched.o1 : (draw.o1 || prev?.odds1 || null);
+          odds2 = (sched && sched.o2) ? sched.o2 : (draw.o2 || prev?.odds2 || null);
+        } else if (!matchDate) {
+          if (r === 2) matchDate = "So, 20.12. – Mi, 23.12. (S17–S24)";
+          else if (r === 3) matchDate = "So, 27.12. – Di, 29.12. (S25–S30)";
+          else if (r === 4) matchDate = "Di, 29.12. – Mi, 30.12. (S30–S32)";
+          else if (r === 5) matchDate = "Fr, 01.01. • 13:45 / 20:15 Uhr (S33–S34)";
+          else if (r === 6) matchDate = "Sa, 02.01. • 20:30 Uhr (S35)";
+          else if (r === 7) matchDate = "So, 03.01. • 21:00 Uhr (S36)";
+        }
+
+        rows.push({
+          id,
+          round: r,
+          match_order: order,
+          match_date: matchDate,
+          player1: p1,
+          player2: p2,
+          seed1: s1,
+          seed2: s2,
+          odds1,
+          odds2,
+          score1: prev ? prev.score1 : null,
+          score2: prev ? prev.score2 : null,
+          status: prev ? prev.status : 'open'
+        });
+      }
+    }
+    return rows;
+  }
+
+  document.getElementById('btnSeedTournament').onclick = async () => {
+    if (!confirm('Alle 127 WM-Spiele inklusive Termine und Tipico-Quoten in Supabase anlegen/aktualisieren? Bestehende Ergebnisse & Tipps bleiben erhalten.')) return;
+    const payload = buildAll127MatchesPayload();
+    const { error } = await sb.from('wm_matches').upsert(payload, { onConflict: 'id' });
+    if (error) {
+      alert('Fehler beim Anlegen der Spiele: ' + error.message);
+      return;
+    }
+    alert('Alle 127 Spiele inklusive Termine & Tipico-Quoten wurden gespeichert!');
+    await loadAllData();
+  };
+
+  document.getElementById('btnLockRound1').onclick = async () => {
+    if (!confirm('Alle Spiele der Runde 1 jetzt auf „locked“ setzen?')) return;
+    await sb.from('wm_matches').update({ status: 'locked' }).eq('round', 1).eq('status', 'open');
+    await loadAllData();
+  };
+
+  window.adminSaveMatch = async (matchId, round, matchOrder) => {
+    const p1Name = document.getElementById(`p1n_${matchId}`).value.trim() || null;
+    const p2Name = document.getElementById(`p2n_${matchId}`).value.trim() || null;
+    const s1Raw = document.getElementById(`p1s_${matchId}`).value;
+    const s2Raw = document.getElementById(`p2s_${matchId}`).value;
     const score1 = s1Raw === '' ? null : parseInt(s1Raw, 10);
     const score2 = s2Raw === '' ? null : parseInt(s2Raw, 10);
+    const status = document.getElementById(`st_${matchId}`).value;
+    const matchDate = document.getElementById(`dt_${matchId}`).value.trim() || null;
+    const odds1 = normalizeOddString(document.getElementById(`o1_${matchId}`).value) || null;
+    const odds2 = normalizeOddString(document.getElementById(`o2_${matchId}`).value) || null;
+    let statsImage = document.getElementById(`stat_${matchId}`).value.trim();
+    if (statsImage.toLowerCase().startsWith('z.b.')) statsImage = '';
 
-    if (o1Val || o2Val) {
-      state.localOdds[matchId] = { o1: o1Val, o2: o2Val };
+    if (odds1 || odds2) {
+      state.localOdds[matchId] = { o1: odds1 || '', o2: odds2 || '' };
     } else {
       delete state.localOdds[matchId];
     }
     localStorage.setItem('wm_tipico_odds', JSON.stringify(state.localOdds));
 
-    if (statsVal) {
-      state.statsImages[matchId] = statsVal;
+    if (statsImage) {
+      state.statsImages[matchId] = statsImage;
     } else {
       delete state.statsImages[matchId];
     }
     localStorage.setItem('wm_stats_images', JSON.stringify(state.statsImages));
 
     const baseUpdate = {
+      player1: p1Name,
+      player2: p2Name,
       score1,
       score2,
       status,
-      match_date: dateVal || match.match_date,
-      stats_image: statsVal || null
+      match_date: matchDate,
+      odds1,
+      odds2
     };
-    const fullUpdate = {
+
+    let res = await sb.from('wm_matches').update({
       ...baseUpdate,
-      odds1: o1Val || null,
-      odds2: o2Val || null
-    };
+      stats_image: statsImage || null
+    }).eq('id', matchId);
 
-    let { error } = await sb.from('wm_matches').update(fullUpdate).eq('id', matchId);
-    if (error) {
-      const fallback = await sb.from('wm_matches').update(baseUpdate).eq('id', matchId);
-      if (fallback.error) {
-        alert('Fehler beim Speichern: ' + fallback.error.message);
-        return;
-      }
+    if (res.error && String(res.error.message || '').includes('stats_image')) {
+      res = await sb.from('wm_matches').update(baseUpdate).eq('id', matchId);
     }
 
-    if (status === 'finished' && score1 !== null && score2 !== null && match.next_match_id) {
-      const winnerName = score1 > score2 ? match.player1 : match.player2;
-      const winnerSeed = score1 > score2 ? match.seed1 : match.seed2;
-      const slotField = match.next_slot === 1 ? 'player1' : 'player2';
-      const seedField = match.next_slot === 1 ? 'seed1' : 'seed2';
-      await sb.from('wm_matches')
-        .update({ [slotField]: winnerName, [seedField]: winnerSeed })
-        .eq('id', match.next_match_id);
-    }
-
-    await loadAllData();
-  };
-
-  document.getElementById('btnSeedTournament').onclick = async () => {
-    if (!confirm('Alle 127 WM-Spiele (Runde 1 bis Finale) inklusive Datum, Anwurfzeiten und Tipico-Quoten in Supabase speichern?')) return;
-
-    const allMatches = [];
-    const roundConfigs = [
-      { r: 1, count: 64, prefix: 'R1', nextPrefix: 'R2', defaultDate: '11.–19.12.2026' },
-      { r: 2, count: 32, prefix: 'R2', nextPrefix: 'R3', defaultDate: 'So, 20.12. – Mi, 23.12. (S17–S24)' },
-      { r: 3, count: 16, prefix: 'R3', nextPrefix: 'AF', defaultDate: 'So, 27.12. – Di, 29.12. (S25–S30)' },
-      { r: 4, count: 8,  prefix: 'AF', nextPrefix: 'VF', defaultDate: 'Di, 29.12. – Mi, 30.12. (S30–S32)' },
-      { r: 5, count: 4,  prefix: 'VF', nextPrefix: 'HF', defaultDate: 'Fr, 01.01. • 13:45 / 20:15 Uhr (S33–S34)' },
-      { r: 6, count: 2,  prefix: 'HF', nextPrefix: 'FIN', defaultDate: 'Sa, 02.01. • 20:30 Uhr (S35)' },
-      { r: 7, count: 1,  prefix: 'FIN', nextPrefix: null, defaultDate: 'So, 03.01. • 21:00 Uhr (S36)' }
-    ];
-
-    roundConfigs.forEach(cfg => {
-      for (let i = 1; i <= cfg.count; i++) {
-        const id = `${cfg.prefix}_${String(i).padStart(2, '0')}`;
-        const nextIdx = Math.ceil(i / 2);
-        const next_match_id = cfg.nextPrefix ? `${cfg.nextPrefix}_${String(nextIdx).padStart(2, '0')}` : null;
-        const next_slot = cfg.nextPrefix ? (i % 2 === 1 ? 1 : 2) : null;
-        const half = cfg.r === 7 ? 'final' : (i <= cfg.count / 2 ? 'left' : 'right');
-
-        let player1 = null, seed1 = null, player2 = null, seed2 = null;
-        let match_date = cfg.defaultDate;
-
-        if (cfg.r === 1) {
-          const d = ROUND1_DRAW[i - 1];
-          player1 = d.p1;
-          seed1 = d.s1;
-          player2 = d.p2;
-          seed2 = d.s2;
-          const sched = findScheduleEntry({ player1, player2 });
-          if (sched) match_date = sched.label;
-        }
-
-        allMatches.push({
-          id,
-          round: cfg.r,
-          match_order: i,
-          half,
-          match_date,
-          player1,
-          seed1,
-          player2,
-          seed2,
-          score1: null,
-          score2: null,
-          status: 'open',
-          next_match_id,
-          next_slot
-        });
-      }
-    });
-
-    const { error } = await sb.from('wm_matches').upsert(allMatches);
-    if (error) {
-      alert('Fehler beim Initialisieren: ' + error.message);
+    if (res.error) {
+      alert('Fehler beim Speichern: ' + res.error.message);
       return;
     }
 
-    const oddsEntries = allMatches.map(m => {
-      const o = getMatchOdds(m);
-      return { id: m.id, odds1: o.o1 || null, odds2: o.o2 || null };
-    }).filter(x => x.odds1 || x.odds2);
-
-    if (oddsEntries.length > 0) {
-      await sb.from('wm_matches').upsert(oddsEntries);
+    if (status === 'finished' && score1 !== null && score2 !== null && score1 !== score2 && round < 7) {
+      const winner = score1 > score2 ? p1Name : p2Name;
+      const nextRound = round + 1;
+      const nextOrder = Math.ceil(matchOrder / 2);
+      const nextId = `r${nextRound}_m${nextOrder}`;
+      const slotField = matchOrder % 2 === 1 ? 'player1' : 'player2';
+      await sb.from('wm_matches').update({ [slotField]: winner }).eq('id', nextId);
     }
 
-    alert('Erfolgreich! Alle 127 WM-Spiele inklusive Anwurfzeiten und Quoten sind gespeichert.');
     await loadAllData();
+    alert('Spiel gespeichert!');
   };
 
-  document.getElementById('btnLockRound1').onclick = async () => {
-    if (!confirm('Alle offenen Spiele in Runde 1 jetzt sperren?')) return;
-    await sb.from('wm_matches').update({ status: 'locked' }).eq('round', 1).eq('status', 'open');
-    await loadAllData();
-  };
+  function renderAllViews() {
+    renderChatView();
+    renderSessionInspectors();
+    renderMatchesView();
+    renderBracketView();
+    renderLeaderboardView();
+    renderPostStatsView();
+    renderAwardsSection();
+    if (!document.getElementById('view-admin').classList.contains('hidden')) {
+      renderAdminView();
+    }
+  }
 
   function switchToTab(tab) {
     if (tab === 'admin' && !state.adminUnlocked) {
@@ -5472,83 +5624,80 @@
       updateAdminNavIcon();
     }
 
-    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-    const targetNav = document.querySelector(`.nav-item[data-tab="${tab}"]`);
-    if (targetNav) targetNav.classList.add('active');
-
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     ['matches', 'bracket', 'leaderboard', 'poststats', 'admin'].forEach(v => {
       document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
     });
+    if (tab === 'admin') renderAdminView();
+    if (tab === 'leaderboard') renderLeaderboardView();
+    if (tab === 'poststats') renderPostStatsView();
+    if (tab === 'bracket') renderBracketView();
+    if (tab === 'matches') renderMatchesView();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.onclick = () => switchToTab(btn.dataset.tab);
   });
 
-  document.querySelectorAll('#roundFilterBar .chip').forEach(c => {
-    c.onclick = () => {
+  document.querySelectorAll('#roundFilterBar .chip').forEach(ch => {
+    ch.onclick = () => {
       document.querySelectorAll('#roundFilterBar .chip').forEach(x => x.classList.remove('active'));
-      c.classList.add('active');
-      state.selectedRound = parseInt(c.dataset.round, 10);
-      if (state.filterBySelectedSession) {
-        state.filterBySelectedSession = false;
-        renderSessionInspectors();
+      ch.classList.add('active');
+      state.selectedRound = parseInt(ch.dataset.round, 10);
+      if (state.filterBySelectedSession && state.selectedSessionInspect) {
+        const entry = getAllSessionsCatalog().find(s => s.code === state.selectedSessionInspect);
+        if (!entry || entry.round !== state.selectedRound) {
+          state.filterBySelectedSession = false;
+          renderSessionInspectors();
+        }
       }
       renderMatchesView();
     };
   });
 
-  document.querySelectorAll('#quickFilterBar .chip[data-qfilter]').forEach(c => {
-    c.onclick = () => {
+  document.querySelectorAll('#quickFilterBar .chip[data-qfilter]').forEach(ch => {
+    ch.onclick = () => {
       document.querySelectorAll('#quickFilterBar .chip[data-qfilter]').forEach(x => x.classList.remove('active'));
-      c.classList.add('active');
-      state.quickFilter = c.dataset.qfilter;
+      ch.classList.add('active');
+      state.quickFilter = ch.dataset.qfilter;
       renderMatchesView();
     };
   });
 
-  document.querySelectorAll('#postStatsFilterBar .chip[data-psfilter]').forEach(c => {
-    c.onclick = () => {
+  document.querySelectorAll('#postStatsFilterBar .chip[data-psfilter]').forEach(ch => {
+    ch.onclick = () => {
       document.querySelectorAll('#postStatsFilterBar .chip[data-psfilter]').forEach(x => x.classList.remove('active'));
-      c.classList.add('active');
-      state.postStatsFilter = c.dataset.psfilter;
+      ch.classList.add('active');
+      state.postStatsFilter = ch.dataset.psfilter;
       renderPostStatsView();
     };
   });
 
-  document.querySelectorAll('#bracketHalfBar .chip').forEach(c => {
-    c.onclick = () => {
+  document.querySelectorAll('#bracketHalfBar .chip').forEach(ch => {
+    ch.onclick = () => {
       document.querySelectorAll('#bracketHalfBar .chip').forEach(x => x.classList.remove('active'));
-      c.classList.add('active');
-      state.bracketHalf = c.dataset.half;
+      ch.classList.add('active');
+      state.bracketHalf = ch.dataset.half;
       renderBracketView();
     };
   });
 
-  document.querySelectorAll('#adminRoundBar .chip').forEach(c => {
-    c.onclick = () => {
+  document.querySelectorAll('#adminRoundBar .chip').forEach(ch => {
+    ch.onclick = () => {
       document.querySelectorAll('#adminRoundBar .chip').forEach(x => x.classList.remove('active'));
-      c.classList.add('active');
-      state.adminRound = parseInt(c.dataset.around, 10);
+      ch.classList.add('active');
+      state.adminRound = parseInt(ch.dataset.around, 10);
       renderAdminView();
     };
   });
 
-  function renderAllViews() {
-    renderChatView();
-    renderSessionInspectors();
-    renderMatchesView();
-    renderBracketView();
-    renderLeaderboardView();
-    renderPostStatsView();
-    renderAdminView();
-    renderAwardsSection();
-  }
-
-  (async function init() {
-    await loadAllData();
-    setupRealtime();
-  })();
+  updateUserHeader();
+  updateAdminNavIcon();
+  populatePlayerSelects();
+  renderAllViews();
+  loadAllData();
+  setupRealtime();
 </script>
 </body>
 </html>
